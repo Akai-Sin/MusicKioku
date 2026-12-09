@@ -439,7 +439,6 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Aggiornamenti
-}
 settings-status = Stato
 settings-restart-to-update = Riavvia per aggiornare
 settings-download = Scarica

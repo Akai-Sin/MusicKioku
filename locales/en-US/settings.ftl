@@ -545,7 +545,6 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Updates
-}
 settings-status = Status
 settings-restart-to-update = Restart to update
 settings-download = Download

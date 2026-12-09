@@ -439,7 +439,6 @@ settings-esc = Échap
 ## Updates
 
 settings-updates = Mises à jour
-}
 settings-status = État
 settings-restart-to-update = Redémarrer pour mettre à jour
 settings-download = Télécharger

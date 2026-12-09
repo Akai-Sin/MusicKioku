@@ -439,7 +439,6 @@ settings-esc = एस्क
 ## Updates
 
 settings-updates = अद्यतन
-}
 settings-status = स्थिति
 settings-restart-to-update = अद्यतन करने के लिए पुनः आरंभ करें
 settings-download = डाउनलोड करें
