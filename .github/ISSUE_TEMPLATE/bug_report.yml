@@ -25,11 +25,11 @@ body:
     validations:
       required: true
   - type: input
-    id: version
+    id: build
     attributes:
       label: MusicKioku build
-      description: Under Settings › About, where Copy copies it. Please check it still happens on the latest release.
-      placeholder: "0.2.34"
+      description: Provide the GitHub release link or commit SHA, and check whether the issue still occurs in the latest download.
+      placeholder: "MusicKioku release or Git commit"
     validations:
       required: true
   - type: dropdown

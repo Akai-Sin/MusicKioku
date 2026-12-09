@@ -6,9 +6,18 @@ fn main() {
         println!("cargo::rustc-cfg=has_payload_zip");
     }
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        // The application has no public version number. Compile only its icon and
+        // manifest resources; do not generate a Windows VERSIONINFO resource.
+        let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
+        let manifest = out.join("musickioku.manifest");
+        let rc = out.join("musickioku.rc");
+        std::fs::write(&manifest, MANIFEST).expect("write Windows manifest");
+        let icon = std::env::current_dir().expect("build directory").join("../assets/icon/icon.ico");
+        let resource_path = |p: &std::path::Path| p.to_string_lossy().replace('\\', "/");
+        let script = format!("1 ICON \"{}\"\n1 24 \"{}\"\n", resource_path(&icon), resource_path(&manifest));
+        std::fs::write(&rc, script).expect("write Windows resource script");
         winresource::WindowsResource::new()
-            .set_icon("../assets/icon/icon.ico")
-            .set_manifest(MANIFEST)
+            .set_resource_file(rc.to_str().expect("resource path"))
             .compile()
             .expect("failed to embed installer icon/manifest");
     }

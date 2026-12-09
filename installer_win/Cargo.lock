@@ -231,6 +231,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "musickioku-installer"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "directories",
+ "rfd",
+ "sys-locale",
+ "windows",
+ "winresource",
+ "zip",
+]
+
+[[package]]
 name = "nix"
 version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -831,19 +844,6 @@ checksum = "0986a8b1d586b7d3e4fe3d9ea39fb451ae22869dcea4aa109d287a374d866087"
 dependencies = [
  "toml",
  "version_check",
-]
-
-[[package]]
-name = "musickioku-installer"
-version = "0.4.3"
-dependencies = [
- "anyhow",
- "directories",
- "rfd",
- "sys-locale",
- "windows",
- "winresource",
- "zip",
 ]
 
 [[package]]
