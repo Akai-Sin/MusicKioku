@@ -1,0 +1,169 @@
+name: Rebrand MusicKioku source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rebrand-musickioku-once.yml']
+permissions:
+  contents: write
+jobs:
+  rebrand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename project and remove visible app version labels
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, re
+          paths=[Path(x.decode()) for x in subprocess.check_output(['git','ls-files','-z']).split(b'\0') if x]
+          changed=[]
+          allowed={'.rs','.toml','.lock','.md','.ftl','.yml','.yaml','.ps1','.sh','.html','.js','.json','.css','.xml','.desktop','.plist'}
+          def change(p,s):
+              n=p.as_posix()
+              protected=[]
+              def stash(m):
+                  protected.append(m.group(0))
+                  return f'__MK_EXTERNAL_{len(protected)-1}__'
+              # Keep actual external service URLs and external repository identifiers intact.
+              s=re.sub(r'vtungo7/ytm-rs-extensions|https?://grapedjuice\.github\.io/ytm-rs(?:/[^\s"<>)]*)?|grapedjuice\.github\.io/ytm-rs/jam|(?:wss|https)://ytm-rs-jam\.grapedjuice\.workers\.dev',stash,s)
+              s=s.replace('https://api.github.com/repos/grapedjuice/ytm-rs','https://api.github.com/repos/Akai-Sin/MusicKioku')
+              s=s.replace('https://github.com/grapedjuice/ytm-rs','https://github.com/Akai-Sin/MusicKioku').replace('https://github.com/vtungo7/ytm-rs-lossless','https://github.com/Akai-Sin/MusicKioku')
+              s=s.replace('https://github.com/Akai-Sin/YTM-RS','https://github.com/Akai-Sin/MusicKioku').replace('Akai-Sin/YTM-RS','Akai-Sin/MusicKioku')
+              s=s.replace('io.github.grapedjuice.ytm-rs','io.github.akaisin.musickioku').replace('io.github.vtungo7.ytm-rs-lossless','io.github.akaisin.musickioku')
+              # Preserve copyright/provenance separately; change application identities only.
+              s=s.replace('ytm-rs Lossless + Spotify Edition','MusicKioku').replace('ytm-rs (Lossless + Spotify)','MusicKioku').replace('ytm-rs (Lossless)','MusicKioku').replace('ytm-rs Lossless','MusicKioku').replace('ytm-rs Experimental','MusicKioku')
+              s=s.replace('YtmRsExpSetupWnd','MusicKiokuSetupWnd').replace('YtmRs','MusicKioku')
+              s=s.replace('ytm-rs-exp','musickioku').replace('ytm-rs-lossless','musickioku').replace('ytm_rs','musickioku').replace('ytmrs','musickioku')
+              s=s.replace('YTM%20RS','MusicKioku').replace('YTM RS','MusicKioku').replace('YTM-RS','MusicKioku').replace('ytm-rs','musickioku')
+              if n in ['Cargo.toml','installer_win/Cargo.toml']:
+                  s=s.replace(' (fork of musickioku)','')
+              if n in ['README.md','docs/readme/README_vi.md','CONTRIBUTING.md','PRIVACY.md','SECURITY.md','TRANSLATING.md']:
+                  s=s.replace('musickioku','MusicKioku')
+              if n in ['src/main.rs','src/media.rs','src/tray.rs','src/autostart.rs','src/ui/integrations.rs','src/ui/mod.rs','src/awake.rs','src/appicon.rs']:
+                  if n=='src/ui/mod.rs':
+                      s=s.replace('window_title: "YT Music".to_owned()','window_title: "MusicKioku".to_owned()')
+                  elif n=='src/appicon.rs':
+                      s=s.replace('Name=YT Music','Name=MusicKioku')
+                  else:
+                      s=s.replace('YT Music','MusicKioku')
+              if n=='src/tray.rs':
+                  s=s.replace('127 - 9','127 - 11').replace('"a".repeat(117)','"a".repeat(115)').replace('"😀".repeat(58)','"😀".repeat(57)')
+              if n=='src/main.rs':
+                  s=s.replace('        "musickioku",\n','        "MusicKioku",\n',1)
+              if n=='installer_win/src/main.rs':
+                  s=re.sub(r'(?m)^const APP_VERSION:.*\n','',s)
+                  s=re.sub(r'(?m)^\s*reg_set_sz\(UNINSTALL_KEY, "DisplayVersion", APP_VERSION\)\?;\n','',s)
+                  s=s.replace('Cài đặt MusicKioku 0.4.2','Cài đặt MusicKioku').replace('MusicKioku 0.4.2 Setup','MusicKioku Setup').replace('MusicKioku (v0.4.2)','MusicKioku')
+                  s=s.replace('musickioku-setup-0.4.2-win64.exe','MusicKioku-Setup.exe')
+                  s=s.replace('Launch musickioku when','Launch MusicKioku when').replace('Uninstall musickioku from','Uninstall MusicKioku from').replace('gỡ cài đặt musickioku','gỡ cài đặt MusicKioku').replace('musickioku has been uninstalled','MusicKioku has been uninstalled')
+                  s=s.replace('musickioku.exe','MusicKioku.exe')
+              if n=='installer_win/build.rs':
+                  s=s.replace('version="0.4.1.0"','version="0.0.0.0"').replace('name="musickioku.Setup"','name="MusicKioku.Setup"')
+              if n=='scripts/package-win.ps1':
+                  s=re.sub(r'(?m)^\$Version = .*\n','',s)
+                  s=s.replace(' (v$Version)','').replace('musickioku-portable-$Version-win64.zip','MusicKioku-Portable.zip').replace('musickioku-setup-$Version-win64.exe','MusicKioku-Setup.exe').replace('musickioku-$Version-source.zip','MusicKioku-Source.zip').replace('--prefix="musickioku-$Version/"','--prefix="MusicKioku/"')
+                  s=s.replace('(Join-Path $StagePort "musickioku.exe")','(Join-Path $StagePort "MusicKioku.exe")').replace('(Join-Path $StagePay "musickioku.exe")','(Join-Path $StagePay "MusicKioku.exe")').replace('musickioku portable:','MusicKioku portable:')
+                  assert '$Version' not in s
+              V='$'+'{VERSION}'
+              A='$'+'{ARCH}'
+              if n=='scripts/package-linux.sh':
+                  s=s.replace('musickioku-portable-'+V+'-linux-'+A+'.tar.gz','MusicKioku-Portable-linux-'+A+'.tar.gz')
+                  s=s.replace('musickioku_'+V+'_'+'$'+'{DEB_ARCH}.deb','MusicKioku_'+'$'+'{DEB_ARCH}.deb')
+                  s=s.replace('musickioku-'+V,'MusicKioku').replace('MusicKioku v'+V,'MusicKioku').replace('Name=musickioku','Name=MusicKioku')
+                  s=s.replace('Experimental fork of grapedjuice/musickioku','Native music client').replace('musickioku portable:','MusicKioku portable:')
+              if n=='scripts/package-macos.sh':
+                  s=s.replace('musickioku-'+V+'-macos-'+A+'.app.zip','MusicKioku-macos-'+A+'.app.zip').replace('musickioku-'+V+'-macos-'+A+'.dmg','MusicKioku-macos-'+A+'.dmg').replace('MusicKioku '+V,'MusicKioku')
+              if n=='src/ui/pages.rs':
+                  a=s.index('fn settings_updates(')
+                  b=s.index('/// Settings › Keyboard shortcuts.',a)
+                  s=s[:a]+'''fn settings_updates(_app: &mut App, ui: &mut Ui) {
+              settings_section(ui, tr!("settings-updates"), None, None, |ui| {
+                  // Stable, non-versioned release tags require a separate build-identity updater.
+                  ui.hyperlink_to("MusicKioku", crate::update::RELEASES);
+              });
+          }
+          
+          '''+s[b:]
+                  a=s.index("        // Text can't be selected in the app:",s.index('fn settings_about('))
+                  b=s.index('        divider(ui);',a)
+                  s=s[:a]+'''        setting_row(ui, "MusicKioku", Some(tr!("settings-about-tagline")), |_| {});
+          '''+s[b:]
+                  s=s.replace('Align2::CENTER_CENTER, "musickioku", theme::bold(17.0)','Align2::CENTER_CENTER, "MusicKioku", theme::bold(17.0)')
+              if n=='src/ui/mod.rs':
+                  a=s.index('            whats_new: {')
+                  b=s.index('            restart_for_update:',a)
+                  s=s[:a]+'            whats_new: None,\n'+s[b:]
+                  a=s.index('    static UPDATABLE:',s.index('fn updatable()'))
+                  b=s.index('\n}',a)
+                  s=s[:a]+'    false // Use manual downloads for stable, non-versioned releases.'+s[b:]
+              if n=='src/ui/notes.rs':
+                  s=s.replace('format!("musickioku {}", d.version)','"MusicKioku"')
+              if n=='src/ui/shell.rs':
+                  s=s.replace('format!("musickioku {v}")','"MusicKioku"')
+              if n.startswith('locales/') and p.suffix=='.ftl':
+                  s=s.replace('musickioku','MusicKioku')
+                  s=re.sub(r'(?m)^(window-tray-(?:hide|show)\s*=.*)YT Music',r'\1MusicKioku',s)
+                  keys={'settings-up-to-date','settings-update-downloading','settings-update-ready','settings-update-available','settings-version','settings-whats-new-in','window-release-available','window-update-to','window-updated','window-installed-when-closed','window-notes-status'}
+                  ls=s.splitlines(keepends=True)
+                  for j,line in enumerate(ls):
+                      if line.split('=',1)[0].strip() in keys:
+                          line=re.sub(r'\(\s*\{\s*\$version\s*\}\s*\)','',line)
+                          ls[j]=re.sub(r'\{\s*\$version\s*\}','MusicKioku',line)
+                  s=''.join(ls)
+              if n=='src/lyrics.rs':
+                  s=s.replace('concat!("musickioku/", env!("CARGO_PKG_VERSION"), " (+https://github.com/Akai-Sin/MusicKioku)")','"MusicKioku (+https://github.com/Akai-Sin/MusicKioku)"').replace('concat!("musickioku/", env!("CARGO_PKG_VERSION"), " (https://github.com/Akai-Sin/MusicKioku)")','"MusicKioku (https://github.com/Akai-Sin/MusicKioku)"')
+              if n=='src/ext/store.rs':
+                  s=s.replace('musickioku-extension-store/1.0','MusicKioku-extension-store')
+              if n=='src/update.rs':
+                  s=s.replace('concat!("musickioku/", env!("CARGO_PKG_VERSION"))','"MusicKioku"')
+              if n=='src/listenbrainz.rs':
+                  s=s.replace('"media_player": "musickioku"','"media_player": "MusicKioku"').replace('"submission_client": "musickioku"','"submission_client": "MusicKioku"')
+              if n=='src/ext/builtin_store.json':
+                  s=s.replace('musickioku Built-in Extension Store','MusicKioku Built-in Extension Store')
+              if n=='site/main.js':
+                  s=s.replace('"grapedjuice/musickioku"','"Akai-Sin/MusicKioku"').replace('el.textContent = rel.tag_name','el.textContent = "MusicKioku"').replace(r'find(/setup-[\d.]+\.exe$/i)',r'find(/^MusicKioku-Setup\.exe$/i)')
+              if n.startswith('site/') and p.suffix in ['.html','.xml']:
+                  if n=='site/index.html':
+                      s=re.sub(r'<span data-version>[^<]*</span>', '<span data-version>MusicKioku</span>', s)
+                      s=re.sub(r'Measured with v\d+(?:\.\d+)+ on Windows 11','Historical benchmark on Windows 11',s)
+                      s=s.replace('Every platform also has a portable download. musickioku updates itself on all of them.','Windows x64 packages are published on GitHub. Other platforms can be built from source.')
+                      s=s.replace('curl -fsSL https://raw.githubusercontent.com/grapedjuice/musickioku/main/linux/install.sh | sh','git clone https://github.com/Akai-Sin/MusicKioku.git')
+                  s=s.replace('musickioku','MusicKioku').replace('MusicKioku://','musickioku://')
+              if n=='.github/ISSUE_TEMPLATE/bug_report.yml':
+                  s=s.replace('label: musickioku version','label: MusicKioku build').replace('Settings › About › Copy','GitHub release or commit')
+              # Restore exact real upstream service paths after local branding edits.
+              for i,v in enumerate(protected): s=s.replace(f'__MK_EXTERNAL_{i}__',v)
+              return s
+          for p in paths:
+              n=p.as_posix()
+              if n in ['NOTICE.md','LICENSE'] or n.startswith(('vendor/','.github/workflows/','assets/ejs/')): continue
+              if p.suffix not in allowed and n not in ['.gitignore','.gitattributes']: continue
+              try: s=p.read_bytes().decode('utf-8')
+              except UnicodeDecodeError: continue
+              s=s.replace('\r\n','\n')
+              out=change(p,s)
+              if out!=s:
+                  p.write_bytes(out.encode('utf-8'))
+                  changed.append(n)
+          old=Path('assets/themes/presets/ytm-rs.json')
+          if old.exists():
+              new=old.with_name('musickioku.json')
+              old.rename(new)
+              changed.append(str(new))
+          assert 'name = "musickioku"' in Path('Cargo.toml').read_text()
+          assert 'name = "musickioku-installer"' in Path('installer_win/Cargo.toml').read_text()
+          assert 'name = "musickioku"' in Path('Cargo.lock').read_text()
+          assert 'name = "musickioku-installer"' in Path('installer_win/Cargo.lock').read_text()
+          assert 'DisplayVersion' not in Path('installer_win/src/main.rs').read_text()
+          assert 'APP_VERSION' not in Path('installer_win/src/main.rs').read_text()
+          assert 'MusicKioku-Setup.exe' in Path('scripts/package-win.ps1').read_text()
+          print('Changed',len(changed),'files')
+          print('\n'.join(changed))
+          PY
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "refactor(branding): rename application to MusicKioku and remove visible version labels"
+          git push origin HEAD:main
