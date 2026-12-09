@@ -439,29 +439,10 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = アップデート
-settings-updates-dev-build = アップデートはインストール版とポータブル版でのみ利用できます。現在は開発ビルドです。
-settings-checking-for-updates = アップデートを確認中…
-settings-up-to-date = 最新バージョン（MusicKioku）を使用しています。
-settings-update-downloading = MusicKioku をダウンロード中… { $percent }%
-settings-update-ready = バージョン MusicKioku の準備ができました。MusicKioku を終了するとインストールされます。
-settings-update-available = バージョン MusicKioku が公開されました。{ $step }
-settings-update-failed = アップデートを確認できませんでした：{ $error }
-settings-update-rate-limited = GitHubがこのネットワークからのアップデート確認を制限しています。{ $minutes } 分後にもう一度試してください。
-settings-version = バージョン MusicKioku。
-settings-automatic-updates-desc-packaged = 新しいバージョンを確認し、公開されたら知らせます。
-settings-automatic-updates-desc = 新しいバージョンをバックグラウンドでダウンロードし、アプリの終了時にインストールします。
-settings-automatic-updates = 自動アップデート
-settings-update-channel = アップデート チャンネル
-settings-nightly = ナイトリー
-settings-stable = 安定版
 settings-status = 状態
 settings-restart-to-update = 再起動してアップデート
 settings-download = ダウンロード
-settings-check-now = 今すぐ確認
-settings-another-copy = 別のインストール
-settings-another-copy-desc = MusicKioku は { $kind } からもインストールされています。削除コマンド：{ $cmd }
 settings-whats-new = 新機能
-settings-whats-new-in = MusicKioku の新機能
 
 ## About
 

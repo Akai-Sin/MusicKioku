@@ -545,43 +545,19 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Updates
-settings-updates-dev-build = Updates only work in the installed or portable app (this is a development build).
-settings-checking-for-updates = Checking for updates…
-settings-up-to-date = You're on the latest version .
-settings-update-downloading = Downloading MusicKioku… { $percent }%
-settings-update-ready = Version MusicKioku is ready. It installs when you close MusicKioku.
-settings-update-available = Version MusicKioku is out. { $step }
-settings-update-failed = Couldn't check for updates: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub is limiting update checks from your network. Try again in { $minutes } minute.
-   *[other] GitHub is limiting update checks from your network. Try again in { $minutes } minutes.
 }
-settings-version = Version MusicKioku.
-settings-automatic-updates-desc-packaged = Check for new versions and tell you when one is out.
-settings-automatic-updates-desc = Download new versions in the background and install them when you close the app.
-settings-automatic-updates = Automatic updates
-settings-update-channel = Update channel
-settings-nightly = Nightly
-settings-stable = Stable
 settings-status = Status
 settings-restart-to-update = Restart to update
 settings-download = Download
-settings-check-now = Check now
-settings-another-copy = Another copy
-settings-another-copy-desc = MusicKioku is also installed from { $kind }. To remove that copy, run { $cmd }
 # { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
 settings-another-copy-deb = the .deb
 settings-another-copy-arch = the Arch package
 settings-another-copy-rpm = the .rpm
 settings-whats-new = What's new
-settings-whats-new-in = What's new in MusicKioku
 
 ## About
 
 settings-about-tagline = A fast, native YouTube Music client.
-settings-copy = Copy
-settings-copy-version-tip = Double-click to copy the version
-settings-version-copied = Version copied
 settings-log-files = Log files
 settings-log-files-desc = This run's MusicKioku.log and the last run's MusicKioku.prev.log, to attach to a bug report.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou and Better Lyrics TTML

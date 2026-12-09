@@ -449,29 +449,10 @@ settings-esc = Thoát
 ## Updates
 
 settings-updates = Cập nhật
-settings-updates-dev-build = Các bản cập nhật chỉ hoạt động trong ứng dụng đã cài đặt hoặc ứng dụng di động (đây là bản dựng phát triển).
-settings-checking-for-updates = Đang kiểm tra cập nhật…
-settings-up-to-date = Bạn đang sử dụng phiên bản mới nhất .
-settings-update-downloading = Đang tải xuống MusicKioku… { $percent }%
-settings-update-ready = Phiên bản MusicKioku đã sẵn sàng. Nó cài đặt khi bạn đóng MusicKioku.
-settings-update-available = Phiên bản MusicKioku đã ra mắt. { $step }
-settings-update-failed = Không thể kiểm tra các bản cập nhật: { $error }
-settings-update-rate-limited = GitHub đang giới hạn việc kiểm tra bản cập nhật từ mạng của bạn. Hãy thử lại sau { $minutes } phút.
-settings-version = Phiên bản MusicKioku.
-settings-automatic-updates-desc-packaged = Kiểm tra các phiên bản mới và cho bạn biết khi nào có phiên bản mới.
-settings-automatic-updates-desc = Tải xuống các phiên bản mới ở chế độ nền và cài đặt chúng khi bạn đóng ứng dụng.
-settings-automatic-updates = Cập nhật tự động
-settings-update-channel = Cập nhật kênh
-settings-nightly = Hàng đêm
-settings-stable = Ổn định
 settings-status = Trạng thái
 settings-restart-to-update = Khởi động lại để cập nhật
 settings-download = Tải xuống
-settings-check-now = Kiểm tra ngay
-settings-another-copy = Một bản khác
-settings-another-copy-desc = MusicKioku cũng được cài đặt từ { $kind }. Để xóa bản sao đó, hãy chạy { $cmd }
 settings-whats-new = Có gì mới
-settings-whats-new-in = MusicKioku có gì mới
 
 ## About
 

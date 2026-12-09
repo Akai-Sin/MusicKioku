@@ -442,29 +442,10 @@ settings-esc = 退出
 ## Updates
 
 settings-updates = 更新
-settings-updates-dev-build = 更新仅适用于已安装或便携式应用程序（这是开发版本）。
-settings-checking-for-updates = 正在检查更新...
-settings-up-to-date = 您使用的是最新版本 。
-settings-update-downloading = 正在下载MusicKioku…{ $percent }%
-settings-update-ready = MusicKioku 版本已准备就绪。它会在您关闭 MusicKioku 时安装。
-settings-update-available = 版本 MusicKioku 已发布。 { $step }
-settings-update-failed = 无法检查更新：{ $error }
-settings-update-rate-limited = GitHub 正在限制你所在网络的更新检查。请在 { $minutes } 分钟后再试。
-settings-version = 版本 MusicKioku。
-settings-automatic-updates-desc-packaged = 检查新版本并在新版本发布时通知您。
-settings-automatic-updates-desc = 在后台下载新版本，并在关闭应用程序时安装它们。
-settings-automatic-updates = 自动更新
-settings-update-channel = 更新频道
-settings-nightly = 每晚
-settings-stable = 稳定
 settings-status = 状态
 settings-restart-to-update = 重新启动以更新
 settings-download = 下载
-settings-check-now = 立即检查
-settings-another-copy = 另一份
-settings-another-copy-desc = MusicKioku 也是从 { $kind } 安装的。要删除该副本，请运行 { $cmd }
 settings-whats-new = 最新消息
-settings-whats-new-in = MusicKioku 的新功能
 
 ## About
 

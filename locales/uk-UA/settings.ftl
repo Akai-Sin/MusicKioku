@@ -439,34 +439,11 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Оновлення
-settings-updates-dev-build = Оновлення доступні у встановленій або портативній версії. Зараз запущено збірку для розробників.
-settings-checking-for-updates = Перевірка оновлень…
-settings-up-to-date = Установлено останню версію .
-settings-update-downloading = Завантаження MusicKioku… { $percent }%
-settings-update-ready = Версія MusicKioku готова. Вона встановиться після закриття MusicKioku.
-settings-update-available = Доступна версія MusicKioku. { $step }
-settings-update-failed = Не вдалося перевірити оновлення: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилину.
-    [few] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилини.
-    [many] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилин.
-   *[other] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилини.
 }
-settings-version = Версія MusicKioku.
-settings-automatic-updates-desc-packaged = Перевіряє наявність нових версій і повідомляє про їхній вихід.
-settings-automatic-updates-desc = Завантажує нові версії у фоновому режимі й установлює їх після закриття застосунку.
-settings-automatic-updates = Автоматичні оновлення
-settings-update-channel = Канал оновлень
-settings-nightly = Нічні збірки
-settings-stable = Стабільний
 settings-status = Стан
 settings-restart-to-update = Перезапустити для оновлення
 settings-download = Завантажити
-settings-check-now = Перевірити зараз
-settings-another-copy = Інша копія
-settings-another-copy-desc = MusicKioku також установлено через { $kind }. Команда видалення цієї копії: { $cmd }
 settings-whats-new = Що нового
-settings-whats-new-in = Що нового у MusicKioku
 
 ## About
 
