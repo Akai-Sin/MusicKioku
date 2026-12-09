@@ -161,6 +161,7 @@ jobs:
           print('Changed',len(changed),'files')
           print('\n'.join(changed))
           PY
+          sed -i 's/[[:blank:]]*$//' locales/th-TH/settings.ftl
           git diff --check
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
