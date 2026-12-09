@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../../assets/icon/icon.png" alt="ytm-rs Lossless logo" width="108">
-  <h1>ytm-rs Lossless · Phiên bản Đa Nền Tảng</h1>
+  <img src="../../assets/icon/icon.png" alt="YTM RS logo" width="108">
+  <h1>YTM RS</h1>
   <hr>
   <p><strong>Trình phát nhạc native cho YouTube Music &amp; Spotify hỗ trợ Bit-Perfect Audio, AutoMix &amp; Lossless FLAC.</strong></p>
   <p>Viết bằng Rust với <code>egui</code> và <code>rodio</code> — không dùng Electron, khớp sample-rate phần cứng trực tiếp, Queue Mix thông minh và kho Extension cài từ Git.</p>
 
   <p>
-    <a href="https://github.com/vtungo7/ytm-rs-lossless/releases"><img src="https://img.shields.io/github/v/release/vtungo7/ytm-rs-lossless?include_prereleases&style=flat-square&color=2563eb&label=Ph%C3%A1t%20h%C3%A0nh" alt="Phát hành mới nhất"></a>
-    <a href="https://github.com/grapedjuice/ytm-rs"><img src="https://img.shields.io/badge/Fork%20t%E1%BB%AB-grapedjuice%2Fytm--rs%20v0.4.1-ff4e45?style=flat-square" alt="Fork từ grapedjuice/ytm-rs"></a>
+    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-YTM%20RS-2563eb?style=flat-square" alt="Phát hành mới nhất"></a>
+    <a href="https://github.com/vtungo7/ytm-rs-lossless"><img src="https://img.shields.io/badge/Fork%20t%E1%BB%AB-vtungo7%2Fytm--rs--lossless-ff4e45?style=flat-square" alt="Phát triển từ vtungo7/ytm-rs-lossless"></a>
     <img src="https://img.shields.io/badge/Spotify-T%C3%ADch%20h%E1%BB%A3p%20Native-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native">
     <img src="https://img.shields.io/badge/%C3%82m%20thanh-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/vtungo7/ytm-rs-lossless/releases"><img src="https://img.shields.io/badge/T%E1%BA%A2I_V%E1%BB%80-C%C3%A0i_%C4%91%E1%BA%B7t-2563eb?style=for-the-badge" alt="Tải về"></a>
+    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/T%E1%BA%A2I_V%E1%BB%80-C%C3%A0i_%C4%91%E1%BA%B7t-2563eb?style=for-the-badge" alt="Tải về"></a>
     <a href="#tính-năng-nổi-bật"><img src="https://img.shields.io/badge/T%C3%8DNH_N%C4%82NG-Kh%C3%A1m_ph%C3%A1-16a34a?style=for-the-badge" alt="Tính năng"></a>
     <a href="#hình-ảnh-demo"><img src="https://img.shields.io/badge/DEMO-%E1%BA%A2nh_giao_di%E1%BB%87n-7c3aed?style=for-the-badge" alt="Ảnh demo"></a>
     <a href="#tự-biên-dịch-từ-mã-nguồn"><img src="https://img.shields.io/badge/BUILD-M%C3%A3_ngu%E1%BB%93n-ea580c?style=for-the-badge" alt="Build từ mã nguồn"></a>
@@ -30,11 +30,11 @@
 </div>
 
 <p align="center">
-  <img src="../screenshots/hero-demo.png" alt="Giao diện chính ytm-rs Lossless đang phát nhạc cùng lời bài hát và bộ chuyển đổi YouTube Music / Spotify" width="100%">
+  <img src="../screenshots/hero-demo.png" alt="Giao diện chính YTM RS đang phát nhạc cùng lời bài hát và bộ chuyển đổi YouTube Music / Spotify" width="100%">
 </p>
 
 > [!IMPORTANT]
-> **Thông tin bản Fork:** Đây là bản fork mở rộng thử nghiệm từ dự án gốc **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** (`v0.4.1`, giấy phép [`GPL-3.0-only`](../../LICENSE)).
+> **Thông tin bản Fork:** YTM RS được phát triển độc lập từ **[vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless)**, dựa trên dự án gốc **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** (giấy phép [`GPL-3.0-only`](../../LICENSE)).
 > Phiên bản này kế thừa toàn bộ nền tảng Rust siêu nhẹ, kho 30 theme, lời bài hát karaoke, Listen Together và điều khiển hệ thống của bản gốc, đồng thời phát triển thêm hệ sinh thái **Spotify native**, **âm thanh Bit-Perfect + AutoMix**, **Queue Mix đa chế độ** và **Extension Repo Store hỗ trợ FLAC**.
 
 ---
@@ -53,7 +53,7 @@
 
 ## Điểm mới so với bản gốc
 
-| Tính năng | Bản gốc `ytm-rs` 0.4.1 | Bản Fork này (`ytm-rs Lossless`) |
+| Tính năng | Bản gốc `ytm-rs` | YTM RS |
 | --- | --- | --- |
 | Giao diện & Audio Engine bằng Rust (`egui` + `rodio`) | Có | Có |
 | YouTube Music Feed, Thư viện, Uploads & Radio | Có | Có |
@@ -65,6 +65,7 @@
 | **Tải & Phát Lossless FLAC đa nguồn** | `.m4a` / `.opus` | Định tuyến nguồn lossless đa luồng, tải file **`.flac` chuẩn container** & đổi luồng khi đang phát |
 | **Kiểm tra thông số luồng (Song Info)** | Metadata cơ bản | Hiển thị **Codec, bit depth, kHz, routing mode, thanh tiến độ buffer & trạng thái Bit-Perfect/AutoMix** |
 | **Kho Extension từ Git Repo** | Chép thư mục thủ công | Thêm extension trực tiếp từ link **GitHub / GitLab / Codeberg** & sắp xếp độ ưu tiên nguồn |
+| **Tải trước thích ứng bài kế tiếp** | Tải trước phần đầu | Tải trước toàn bộ khi điều kiện cho phép, ưu tiên bài đang phát và tìm trước nguồn Extension |
 
 ---
 
@@ -93,10 +94,12 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 ### 4. Lossless FLAC, Đổi luồng tức thì & Kiểm tra thông số
 - **Thông tin bài hát (Song Info):** Xem rõ Codec (`FLAC`, `Opus`, `AAC`), bit depth, tần số kHz, chế độ định tuyến, host CDN, thời gian phân giải, tiến độ đệm buffer và trạng thái Bit-Perfect / AutoMix; cho phép đổi luồng phát ngay cả khi nhạc đang chạy.
 - **Tải nhạc FLAC chuẩn:** Khi tải từ nguồn lossless, lưu ra đúng file `.flac` kèm ảnh bìa, metadata và lời bài hát LRC nhúng sẵn.
+- **Tải trước thích ứng bài kế tiếp:** Khi bật tải trước hàng chờ, ứng dụng tải bài kế tiếp trong nền nếu bài đang phát có đủ bộ đệm, giữ tối đa 256 MiB dữ liệu tải trước và tìm trước nguồn Extension của bài sau nữa. Tác vụ không còn phù hợp bị vô hiệu hóa khi hàng chờ hoặc nguồn thay đổi.
+- **Bộ đệm bài kế tiếp:** Thông tin bài hát hiển thị tiến độ và dung lượng bộ đệm bài sắp phát khi có dữ liệu.
 
 ### 5. Kho Extension & Bảo mật dữ liệu
 - **Cài Extension từ link Git:** Hỗ trợ thêm extension qua URL **GitHub / GitLab / Codeberg**, sắp xếp thứ tự ưu tiên nguồn và mở popup xác thực WebView2 tự động.
-- **An toàn dữ liệu cá nhân:** Cookie Google & `sp_dc` Spotify được bảo vệ trong **Windows Credential Manager / System Keyring**; dữ liệu runtime nằm hoàn toàn tại máy người dùng và bị chặn tuyệt đối bởi `.gitignore`.
+- **An toàn dữ liệu cá nhân:** Cookie Google & `sp_dc` Spotify được lưu trong **Windows Credential Manager / System Keyring**. Trên hệ Unix, ứng dụng có thể dùng tệp cục bộ chỉ chủ sở hữu có quyền truy cập khi Keyring không khả dụng. Dữ liệu runtime được lưu cục bộ và các thư mục dữ liệu được loại trừ bởi `.gitignore`.
 
 ---
 
@@ -135,12 +138,14 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ## Cài đặt
 
-Các bản cài đặt dựng sẵn được phát hành tại trang **[GitHub Releases](https://github.com/vtungo7/ytm-rs-lossless/releases)**:
+Các bản cài đặt dựng sẵn được phát hành tại trang **[GitHub Releases](https://github.com/Akai-Sin/YTM-RS/releases)**:
 
-- **Bộ cài Windows (`ytm-rs-exp-setup-0.4.3-win64.exe`):** Cài cho user hiện tại không cần quyền Admin, hỗ trợ Start Menu / Desktop shortcut, gỡ cài đặt sạch qua Windows Settings (`--silent`, `--uninstall`), dữ liệu lưu tại `%APPDATA%\ytm-rs\data`.
-- **Bản Portable Windows (`ytm-rs-exp-portable-0.4.3-win64.zip`):** Giải nén ra bất kỳ đâu và chạy `ytm-rs.exe`; lưu toàn bộ cấu hình và cache ngay trong thư mục `data/` đi kèm (`portable.txt`).
-- **Linux Preview (`.deb` & Portable `.tar.gz`):** Build tự động trên GitHub Actions (`ubuntu-22.04`, `x86_64`) kèm sẵn gói extension. Yêu cầu thư viện hệ thống `libwebkit2gtk-4.1-0`, `libgtk-3-0`, `libasound2`, `libdbus-1-3` (khuyến nghị `libayatana-appindicator3-1` cho khay hệ thống).
-- **macOS Preview (`.dmg` & `.app.zip` bản Apple Silicon `arm64` / Intel `x86_64`):** Build tự động trên macOS CI kèm sẵn extension và ký ad-hoc. Lần đầu mở nếu macOS Gatekeeper cảnh báo, bấm chuột phải → **Open** hoặc chạy `xattr -cr "/Applications/ytm-rs Lossless.app"`.
+- **Bộ cài Windows (`YTM-RS-Setup.exe`):** Cài cho user hiện tại không cần quyền Admin, hỗ trợ Start Menu / Desktop shortcut, gỡ cài đặt sạch qua Windows Settings (`--silent`, `--uninstall`), dữ liệu lưu tại `%APPDATA%\ytm-rs\data`.
+- **Bản Portable Windows (`YTM-RS-Portable.zip`):** Giải nén ra bất kỳ đâu và chạy `ytm-rs.exe`; lưu toàn bộ cấu hình và cache ngay trong thư mục `data/` đi kèm (`portable.txt`).
+- **Mã nguồn (`YTM-RS-Source.zip`):** Mã nguồn của bản phát hành.
+- **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Danh sách checksum SHA-256 của các gói phát hành.
+
+Hiện tại bản phát hành dựng sẵn dành cho Windows x64. Linux và macOS vẫn có mã nguồn và CI đa nền tảng, nhưng chưa có gói cài đặt trong bản phát hành này.
 
 ---
 
@@ -152,7 +157,7 @@ Yêu cầu **[Rust](https://rustup.rs)** (`x86_64-pc-windows-gnu`) và **[MSYS2]
 $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
 
 cargo test --locked
-cargo build --release
+cargo build --release --locked
 .\scripts\package-win.ps1
 ```
 
@@ -168,5 +173,5 @@ cargo build --release
 ## Giấy phép & Ghi nhận
 
 - Phát hành theo giấy phép **[GNU General Public License v3.0 (`GPL-3.0-only`)](../../LICENSE)**.
-- Phát triển dựa trên dự án gốc **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** và cộng đồng đóng góp (`egui`, `rodio`, `Symphonia`, `rquickjs`, `wry`, `Better Lyrics`).
+- Phát triển dựa trên **[vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless)** và dự án gốc **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** cùng cộng đồng đóng góp (`egui`, `rodio`, `Symphonia`, `rquickjs`, `wry`, `Better Lyrics`).
 - Đây là client không chính thức, không liên kết với YouTube, Google hay Spotify.

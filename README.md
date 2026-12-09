@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/icon/icon.png" alt="ytm-rs Lossless logo" width="108">
-  <h1>ytm-rs Lossless · Dual-Platform Edition</h1>
+  <img src="assets/icon/icon.png" alt="YTM RS logo" width="108">
+  <h1>YTM RS</h1>
   <hr>
   <p><strong>Native YouTube Music &amp; Spotify desktop client with Bit-Perfect audio, AutoMix &amp; Lossless FLAC extensions.</strong></p>
   <p>Built in Rust with <code>egui</code> and <code>rodio</code>. No Electron, hardware-matched audio output, smart queue mixes, and native Git-repo extension support.</p>
 
   <p>
-    <a href="https://github.com/vtungo7/ytm-rs-lossless/releases"><img src="https://img.shields.io/github/v/release/vtungo7/ytm-rs-lossless?include_prereleases&style=flat-square&color=2563eb&label=Release" alt="Latest Release"></a>
-    <a href="https://github.com/grapedjuice/ytm-rs"><img src="https://img.shields.io/badge/Fork%20of-grapedjuice%2Fytm--rs%20v0.4.1-ff4e45?style=flat-square" alt="Fork of grapedjuice/ytm-rs"></a>
+    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/Release-YTM%20RS-2563eb?style=flat-square" alt="Latest Release"></a>
+    <a href="https://github.com/vtungo7/ytm-rs-lossless"><img src="https://img.shields.io/badge/Fork%20of-vtungo7%2Fytm--rs--lossless-ff4e45?style=flat-square" alt="Based on vtungo7/ytm-rs-lossless"></a>
     <img src="https://img.shields.io/badge/Spotify-Native%20Integration-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native Integration">
     <img src="https://img.shields.io/badge/Audio-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect Audio, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/vtungo7/ytm-rs-lossless/releases"><img src="https://img.shields.io/badge/GET_STARTED-Download-2563eb?style=for-the-badge" alt="Get Started"></a>
+    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/GET_STARTED-Download-2563eb?style=for-the-badge" alt="Get Started"></a>
     <a href="#features"><img src="https://img.shields.io/badge/FEATURES-Explore-16a34a?style=for-the-badge" alt="Features"></a>
     <a href="#screenshots"><img src="https://img.shields.io/badge/SCREENSHOTS-Gallery-7c3aed?style=for-the-badge" alt="Screenshots"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/BUILD-From_Source-ea580c?style=for-the-badge" alt="Build from Source"></a>
@@ -30,11 +30,11 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero-demo.png" alt="ytm-rs Lossless hero showcase showing Now Playing, synced lyrics, and dual-service workspace" width="100%">
+  <img src="docs/screenshots/hero-demo.png" alt="YTM RS hero showcase showing Now Playing, synced lyrics, and dual-service workspace" width="100%">
 </p>
 
 > [!IMPORTANT]
-> **Fork Attribution:** This project is an experimental fork of **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** (`v0.4.1`, licensed under [`GPL-3.0-only`](LICENSE)).
+> **Fork Attribution:** YTM RS is independently developed from **[vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless)**, which builds on **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** (licensed under [`GPL-3.0-only`](LICENSE)).
 > It retains upstream's native Rust desktop architecture, themes, synced karaoke lyrics, downloads, Listen Together, and desktop integrations while expanding it into a dual-platform lossless + audiophile client.
 
 ---
@@ -54,7 +54,7 @@
 
 ## What This Fork Adds
 
-| Capability | Upstream `ytm-rs` 0.4.1 | This Fork (`ytm-rs Lossless`) |
+| Capability | Original `ytm-rs` | YTM RS |
 | --- | --- | --- |
 | Native Rust UI & Audio (`egui` + `rodio`) | Yes | Yes |
 | YouTube Music Feed, Library, Uploads & Radio | Yes | Yes |
@@ -66,6 +66,7 @@
 | **Lossless FLAC Stream & Download Bridge** | `.m4a` / `.opus` | Multi-source lossless resolution, container-verified **`.flac` downloads** & live stream switching |
 | **Song Info Stream Inspector** | Basic track metadata | Live **codec, bit depth, sample rate, routing mode, buffer progress & Bit-Perfect/AutoMix specs** |
 | **Extension Repo Store** | Manual extension folders | Import community extensions via **GitHub / GitLab / Codeberg** URLs + source priority routing |
+| **Adaptive Next-Track Preloading** | Head-buffer prefetch | Full next-track preloading when feasible, playback priority & advance extension source resolution |
 
 ---
 
@@ -96,14 +97,16 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 - **Live Song Info Dialog:** Inspect active **Codec / Format** (`FLAC`, `Opus`, `AAC`, bit depth, kHz, channels), **Routing Mode & Buffer Mode**, real-time **download buffer bar**, **CDN host**, **resolve latency**, and active **Bit-Perfect / AutoMix** telemetry.
 - **Mid-Playback Stream Switching:** Switch active lossless sources without restarting your session.
 - **True `.flac` Downloads:** Saves resolved lossless audio as verified `.flac` containers with cover art, metadata tags, and synced `.lrc` lyrics embedded (no accidental `.m4a` wrapping when lossless audio is active).
-- **Pre-Buffering & Multi-Source Lyrics Priority:** Optimized background buffering and multi-provider lyric fallback (synced karaoke, romanization, translation).
+- **Adaptive Next-Track Preloading:** With queue preloading enabled, downloads the next track in the background when sufficient playback buffer is available, retaining up to 256 MiB of speculative audio; resolves the following track's extension source in advance. Obsolete preloads are invalidated when the queue or source changes.
+- **Next Track Buffer:** Song Info displays the upcoming track's buffer progress and size when available.
+- **Multi-Source Lyrics Priority:** Multi-provider lyric fallback (synced karaoke, romanization, translation).
 
 ### 5. Extension Repo Store & Security Hygiene
 - **Direct Git Import:** Add third-party adapters using **GitHub / GitLab / Codeberg** repository URLs, adjust source priority order, and complete optional WebView2 verifications cleanly.
-- **Local Vault Storage:** Account sessions (`SAPISID` / Spotify `sp_dc`) stay encrypted in Windows Credential Manager / OS Keyring; extension settings remain in local `storage.json` and are never included in repository commits or releases.
+- **Local Vault Storage:** Account sessions (`SAPISID` / Spotify `sp_dc`) use Windows Credential Manager or the OS keyring. On Unix-like systems, an owner-only local file may be used if the keyring is unavailable. Extension settings remain in local `storage.json`.
 
 <details>
-<summary><b>Everything carried over from upstream ytm-rs v0.4.1</b></summary>
+<summary><b>Everything carried over from upstream ytm-rs</b></summary>
 
 - **30 Built-in Themes:** Adapted from Better Lyrics community presets (Apple Music, Material 3, Spicy, Spinning Record, reCover, Fluent, Classic, custom `theme.conf` / Windows 11 Mica & Acrylic).
 - **Karaoke Lyrics:** Word-by-word timing, multi-provider fallback, romanization, and translations.
@@ -149,12 +152,14 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ## Installation
 
-Precompiled packages are available on **[Releases](https://github.com/vtungo7/ytm-rs-lossless/releases)**:
+Precompiled packages are available on **[Releases](https://github.com/Akai-Sin/YTM-RS/releases)**:
 
-- **Windows Installer (`ytm-rs-exp-setup-0.4.3-win64.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\ytm-rs\data`.
-- **Windows Portable (`ytm-rs-exp-portable-0.4.3-win64.zip`):** Extract anywhere and run `ytm-rs.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
-- **Linux Preview (`.deb` & Portable `.tar.gz`):** Built on Ubuntu 22.04 CI (`x86_64`) with pre-seeded lossless extensions. Requires system runtime libraries `libwebkit2gtk-4.1-0`, `libgtk-3-0`, `libasound2`, `libdbus-1-3` (and `libayatana-appindicator3-1` for tray).
-- **macOS Preview (`.dmg` & `.app.zip` for Apple Silicon `arm64` / Intel `x86_64`):** Built on macOS CI with pre-seeded extensions and ad-hoc signing (`codesign -`). On first launch, right-click → **Open** or run `xattr -cr "/Applications/ytm-rs Lossless.app"` if macOS Gatekeeper prompts.
+- **Windows Installer (`YTM-RS-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\ytm-rs\data`.
+- **Windows Portable (`YTM-RS-Portable.zip`):** Extract anywhere and run `ytm-rs.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
+- **Source Code (`YTM-RS-Source.zip`):** Source snapshot for this release.
+- **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for the release packages.
+
+Prebuilt releases currently target Windows x64. Linux and macOS remain in the source tree and cross-platform CI, but are not packaged in this release.
 
 > [!NOTE]
 > Always check the `SHA-256` checksum on Releases if verifying downloaded binaries, and see [`SECURITY.md`](SECURITY.md) & [`PRIVACY.md`](PRIVACY.md) for credential handling details.
@@ -169,7 +174,7 @@ Requires **[Rust](https://rustup.rs)** (`x86_64-pc-windows-gnu`) and **[MSYS2](h
 $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
 
 cargo test --locked
-cargo build --release
+cargo build --release --locked
 .\scripts\package-win.ps1
 ```
 
@@ -180,7 +185,7 @@ Optional Last.fm build support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SE
 ## Privacy & Security
 
 - **No telemetry, analytics, or bundled personal accounts.**
-- Sign-in cookies (Google / Spotify `sp_dc`) live strictly inside your OS credential store (Windows Credential Manager / Keychain / Keyring).
+- Sign-in cookies (Google / Spotify `sp_dc`) use the OS credential store (Windows Credential Manager / Keychain / Keyring); Unix-like systems can fall back to an unencrypted owner-only file (permissions `0600`).
 - Personal runtime folders (`data/`, `webview*`, `storage.json`, `*.log`) and release binaries are excluded by [`.gitignore`](.gitignore).
 - Read more in [`PRIVACY.md`](PRIVACY.md) and [`SECURITY.md`](SECURITY.md).
 
@@ -197,6 +202,6 @@ Optional Last.fm build support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SE
 
 Licensed under **[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE)**, inherited from upstream.
 
-- **Upstream Project:** [grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs) & all upstream contributors.
+- **Upstream Projects:** [vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless), [grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs) & all upstream contributors.
 - **Core Stack:** [egui / eframe](https://github.com/emilk/egui), [rodio](https://github.com/RustAudio/rodio), [Symphonia](https://github.com/pdeljanov/Symphonia), [rquickjs](https://github.com/DelSkayn/rquickjs), [wry](https://github.com/tauri-apps/wry), [yt-dlp/ejs](https://github.com/yt-dlp/ejs), [SongRec](https://github.com/marin-m/SongRec), and Better Lyrics themes & providers.
 - **License Disclaimer:** This software is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify.
