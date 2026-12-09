@@ -439,7 +439,6 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Оновлення
-}
 settings-status = Стан
 settings-restart-to-update = Перезапустити для оновлення
 settings-download = Завантажити
