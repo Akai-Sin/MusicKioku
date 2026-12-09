@@ -12,13 +12,12 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $DistDir = Join-Path $RepoRoot "dist"
-$Version = (Select-String -Path (Join-Path $RepoRoot "Cargo.toml") -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
 
 if (Test-Path $MsysBin) {
     $env:PATH = "$MsysBin;$env:PATH"
 }
 
-Write-Host "==> Building release binary (v$Version)..." -ForegroundColor Cyan
+Write-Host "==> Building release binary..." -ForegroundColor Cyan
 Push-Location $RepoRoot
 $ErrorActionPreference = "Continue"
 cargo build --release --locked
@@ -27,7 +26,7 @@ $ErrorActionPreference = "Stop"
 Pop-Location
 if ($buildEc -ne 0) { throw "cargo build --release failed ($buildEc)" }
 
-$ExePath = Join-Path $RepoRoot "target\release\ytm-rs.exe"
+$ExePath = Join-Path $RepoRoot "target\release\musickioku.exe"
 $WvLoader = Get-ChildItem (Join-Path $RepoRoot "target\release\build") -Recurse -Filter WebView2Loader.dll | Where-Object {
     $b = [IO.File]::ReadAllBytes($_.FullName)
     $pe = [BitConverter]::ToInt32($b, 0x3C)
@@ -40,8 +39,8 @@ $StagePay  = Join-Path $DistDir "_stage_payload"
 Remove-Item $StagePort, $StagePay -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $StagePort, $StagePay -Force | Out-Null
 
-Copy-Item $ExePath (Join-Path $StagePort "ytm-rs.exe") -Force
-Copy-Item $ExePath (Join-Path $StagePay "ytm-rs.exe") -Force
+Copy-Item $ExePath (Join-Path $StagePort "MusicKioku.exe") -Force
+Copy-Item $ExePath (Join-Path $StagePay "MusicKioku.exe") -Force
 Copy-Item $WvLoader.FullName (Join-Path $StagePort "WebView2Loader.dll") -Force
 Copy-Item $WvLoader.FullName (Join-Path $StagePay "WebView2Loader.dll") -Force
 
@@ -53,7 +52,7 @@ foreach ($dll in @("libgcc_s_seh-1.dll", "libstdc++-6.dll", "libwinpthread-1.dll
     }
 }
 
-$portableNote = "ytm-rs portable: its data (settings, extensions, cache) lives in the data folder beside this file."
+$portableNote = "MusicKioku portable: its data (settings, extensions, cache) lives in the data folder beside this file."
 [IO.File]::WriteAllText((Join-Path $StagePort "portable.txt"), $portableNote, (New-Object Text.UTF8Encoding($false)))
 
 if ($ExtensionsDir -and (Test-Path $ExtensionsDir)) {
@@ -75,7 +74,7 @@ if ($ExtensionsDir -and (Test-Path $ExtensionsDir)) {
 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$PortZip = Join-Path $DistDir "ytm-rs-exp-portable-$Version-win64.zip"
+$PortZip = Join-Path $DistDir "MusicKioku-Portable.zip"
 $PayZip  = Join-Path $RepoRoot "installer_win\payload.zip"
 Remove-Item $PortZip, $PayZip -Force -ErrorAction SilentlyContinue
 [IO.Compression.ZipFile]::CreateFromDirectory($StagePort, $PortZip, [IO.Compression.CompressionLevel]::Optimal, $false)
@@ -96,15 +95,15 @@ $ErrorActionPreference = "Stop"
 Pop-Location
 if ($instEc -ne 0) { throw "installer_win build failed ($instEc)" }
 
-$SetupDest = Join-Path $DistDir "ytm-rs-exp-setup-$Version-win64.exe"
-Copy-Item (Join-Path $RepoRoot "installer_win\target\release\ytm-rs-installer.exe") $SetupDest -Force
+$SetupDest = Join-Path $DistDir "MusicKioku-Setup.exe"
+Copy-Item (Join-Path $RepoRoot "installer_win\target\release\musickioku-installer.exe") $SetupDest -Force
 Remove-Item $StagePort, $StagePay -Recurse -Force
 
-$SrcZip = Join-Path $DistDir "ytm-rs-lossless-$Version-source.zip"
+$SrcZip = Join-Path $DistDir "MusicKioku-Source.zip"
 Remove-Item $SrcZip -Force -ErrorAction SilentlyContinue
 if (Get-Command git -ErrorAction SilentlyContinue) {
     $ErrorActionPreference = "Continue"
-    git -C $RepoRoot archive --format=zip --prefix="ytm-rs-lossless-$Version/" -o $SrcZip HEAD
+    git -C $RepoRoot archive --format=zip --prefix="MusicKioku/" -o $SrcZip HEAD
     $arcEc = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
     if ($arcEc -ne 0) { throw "git archive source zip failed ($arcEc)" }

@@ -97,8 +97,8 @@ pub fn available() -> bool {
 mod tests {
     #[test]
     fn retry_args_keep_the_launch_and_add_the_flag() {
-        let args = ["--after=42", "ytm-rs://jam/ABC123"].map(std::ffi::OsString::from);
-        assert_eq!(super::retry_args(args.into_iter()), ["ytm-rs://jam/ABC123", super::RETRY_FLAG]);
+        let args = ["--after=42", "musickioku://jam/ABC123"].map(std::ffi::OsString::from);
+        assert_eq!(super::retry_args(args.into_iter()), ["musickioku://jam/ABC123", super::RETRY_FLAG]);
         assert_eq!(super::retry_args(std::iter::empty()), [super::RETRY_FLAG]);
     }
 }

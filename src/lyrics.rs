@@ -699,7 +699,7 @@ impl Client {
             let mut resp = self
                 .http
                 .post(format!("{API}v2/lyrics"))
-                .header(reqwest::header::USER_AGENT, concat!("ytm-rs/", env!("CARGO_PKG_VERSION"), " (+https://github.com/grapedjuice/ytm-rs)"))
+                .header(reqwest::header::USER_AGENT, "MusicKioku (+https://github.com/Akai-Sin/MusicKioku)")
                 .form(&form)
                 .timeout(timeout)
                 .send()
@@ -817,7 +817,7 @@ impl Client {
             .get(LRCLIB_SEARCH)
             .query(&[("track_name", title), ("artist_name", artist)])
             // LRCLib asks clients to say who they are.
-            .header(reqwest::header::USER_AGENT, concat!("ytm-rs/", env!("CARGO_PKG_VERSION"), " (https://github.com/grapedjuice/ytm-rs)"))
+            .header(reqwest::header::USER_AGENT, "MusicKioku (https://github.com/Akai-Sin/MusicKioku)")
             .timeout(self.lane_timeout("lrclib", Duration::from_secs(5)))
             .send()
             .await?

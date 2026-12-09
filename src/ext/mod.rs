@@ -1371,8 +1371,8 @@ fn seed_starter_extensions(exts_dir: &Path, exts_file: &Path) {
         }
     }
     if cfg!(target_os = "linux") {
-        candidates.push(PathBuf::from("/usr/lib/ytm-rs/starter_extensions"));
-        candidates.push(PathBuf::from("/usr/share/ytm-rs/starter_extensions"));
+        candidates.push(PathBuf::from("/usr/lib/musickioku/starter_extensions"));
+        candidates.push(PathBuf::from("/usr/share/musickioku/starter_extensions"));
     }
     for src in candidates {
         if src.is_dir() {
@@ -2100,7 +2100,7 @@ myspoti.provide("audio.source", function(track) {
         let _ = std::fs::remove_dir_all(&tmp);
         let src = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("..")
-            .join("ytm-rs-exp-win64")
+            .join("musickioku-win64")
             .join("data")
             .join("extensions")
             .join("audio.lossless.flac");

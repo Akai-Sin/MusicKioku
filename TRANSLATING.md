@@ -12,4 +12,4 @@ UI strings live in Fluent (`.ftl`) catalogs under [`locales/`](locales/), one fo
 cargo test i18n
 ```
 
-For general upstream translation guidelines, see [`grapedjuice/ytm-rs`](https://github.com/grapedjuice/ytm-rs/blob/main/TRANSLATING.md).
+For general upstream translation guidelines, see [`grapedjuice/MusicKioku`](https://github.com/Akai-Sin/MusicKioku/blob/main/TRANSLATING.md).

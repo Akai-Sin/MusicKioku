@@ -46,11 +46,10 @@ static PAYLOAD_ZIP: &[u8] = include_bytes!("../payload.zip");
 #[cfg(not(has_payload_zip))]
 static PAYLOAD_ZIP: &[u8] = &[];
 
-const APP_DISPLAY_NAME: &str = "ytm-rs (Lossless + Spotify)";
-const APP_VERSION: &str = "0.4.2";
-const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\ytm-rs-exp";
-const PROTOCOL_KEY: &str = r"Software\Classes\ytm-rs";
-const SHORTCUT_NAME: &str = "ytm-rs (Lossless).lnk";
+const APP_DISPLAY_NAME: &str = "MusicKioku";
+const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\musickioku";
+const PROTOCOL_KEY: &str = r"Software\Classes\musickioku";
+const SHORTCUT_NAME: &str = "MusicKioku.lnk";
 
 const ID_PATH_EDIT: isize = 101;
 const ID_BROWSE_BTN: isize = 102;
@@ -127,14 +126,14 @@ impl Strings {
 
     fn title(&self) -> &'static str {
         if self.vi {
-            "Cài đặt ytm-rs Lossless 0.4.2"
+            "Cài đặt MusicKioku"
         } else {
-            "ytm-rs Lossless 0.4.2 Setup"
+            "MusicKioku Setup"
         }
     }
 
     fn heading(&self) -> &'static str {
-        "ytm-rs Lossless + Spotify Edition (v0.4.2)"
+        "MusicKioku"
     }
 
     fn subtitle(&self) -> &'static str {
@@ -166,7 +165,7 @@ impl Strings {
     }
 
     fn opt_launch(&self) -> &'static str {
-        if self.vi { "Mở ứng dụng ngay sau khi cài đặt" } else { "Launch ytm-rs when setup completes" }
+        if self.vi { "Mở ứng dụng ngay sau khi cài đặt" } else { "Launch MusicKioku when setup completes" }
     }
 
     fn ready(&self) -> &'static str {
@@ -200,31 +199,31 @@ impl Strings {
     fn confirm_uninstall(&self, dir: &Path) -> String {
         if self.vi {
             format!(
-                "Bạn có chắc muốn gỡ cài đặt ytm-rs khỏi:\n{}\n\n(Dữ liệu cá nhân, đăng nhập và playlist trong AppData sẽ được giữ nguyên.)",
+                "Bạn có chắc muốn gỡ cài đặt MusicKioku khỏi:\n{}\n\n(Dữ liệu cá nhân, đăng nhập và playlist trong AppData sẽ được giữ nguyên.)",
                 dir.display()
             )
         } else {
             format!(
-                "Uninstall ytm-rs from:\n{}\n\n(Your AppData settings and logins will be preserved.)",
+                "Uninstall MusicKioku from:\n{}\n\n(Your AppData settings and logins will be preserved.)",
                 dir.display()
             )
         }
     }
 
     fn uninstall_done(&self) -> &'static str {
-        if self.vi { "Đã gỡ cài đặt ytm-rs thành công!" } else { "ytm-rs has been uninstalled." }
+        if self.vi { "Đã gỡ cài đặt MusicKioku thành công!" } else { "MusicKioku has been uninstalled." }
     }
 }
 
 fn default_install_dir() -> PathBuf {
     if let Some(base) = directories::BaseDirs::new() {
-        return base.data_local_dir().join("ytm-rs-exp");
+        return base.data_local_dir().join("musickioku");
     }
-    PathBuf::from(r"C:\ytm-rs-exp")
+    PathBuf::from(r"C:\musickioku")
 }
 
 fn app_extensions_dir() -> Option<PathBuf> {
-    directories::ProjectDirs::from("", "", "ytm-rs").map(|p| p.data_dir().join("extensions"))
+    directories::ProjectDirs::from("", "", "musickioku").map(|p| p.data_dir().join("extensions"))
 }
 
 fn safe_rel_path(name: &str) -> Option<PathBuf> {
@@ -249,10 +248,10 @@ fn install_all(
     on_progress(5, "Preparing target directory...".into());
     std::fs::create_dir_all(install_dir).with_context(|| format!("create {}", install_dir.display()))?;
 
-    // If an older ytm-rs.exe inside install_dir is running, try to stop it before overwriting binaries.
-    if install_dir.join("ytm-rs.exe").exists() {
+    // If an older MusicKioku.exe inside install_dir is running, try to stop it before overwriting binaries.
+    if install_dir.join("MusicKioku.exe").exists() {
         let _ = std::process::Command::new("taskkill")
-            .args(["/IM", "ytm-rs.exe", "/F"])
+            .args(["/IM", "MusicKioku.exe", "/F"])
             .output();
     }
 
@@ -323,7 +322,7 @@ fn install_all(
     }
 
     on_progress(92, "Creating shortcuts...".into());
-    let exe_path = install_dir.join("ytm-rs.exe");
+    let exe_path = install_dir.join("MusicKioku.exe");
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
     }
@@ -367,7 +366,7 @@ fn run_uninstall(args: &SetupArgs, s: &Strings) -> Result<()> {
     }
 
     let _ = std::process::Command::new("taskkill")
-        .args(["/IM", "ytm-rs.exe", "/F"])
+        .args(["/IM", "MusicKioku.exe", "/F"])
         .output();
 
     if let Some(programs) = known_folder(&FOLDERID_Programs) {
@@ -491,7 +490,7 @@ fn reg_set_dword(key: &str, name: &str, val: u32) -> windows::core::Result<()> {
 
 fn register_protocol(exe: &Path) -> Result<()> {
     let exe_str = exe.to_string_lossy();
-    reg_set_sz(PROTOCOL_KEY, "", "URL:ytm-rs Protocol")?;
+    reg_set_sz(PROTOCOL_KEY, "", "URL:musickioku Protocol")?;
     reg_set_sz(PROTOCOL_KEY, "URL Protocol", "")?;
     reg_set_sz(&format!(r"{PROTOCOL_KEY}\DefaultIcon"), "", &format!("\"{exe_str}\",0"))?;
     reg_set_sz(&format!(r"{PROTOCOL_KEY}\shell\open\command"), "", &format!("\"{exe_str}\" \"%1\""))?;
@@ -501,8 +500,7 @@ fn register_protocol(exe: &Path) -> Result<()> {
 fn register_uninstall(install_dir: &Path, exe: &Path) -> Result<()> {
     let uninst = install_dir.join("uninstall.exe");
     reg_set_sz(UNINSTALL_KEY, "DisplayName", APP_DISPLAY_NAME)?;
-    reg_set_sz(UNINSTALL_KEY, "DisplayVersion", APP_VERSION)?;
-    reg_set_sz(UNINSTALL_KEY, "Publisher", "ytm-rs Experimental")?;
+    reg_set_sz(UNINSTALL_KEY, "Publisher", "MusicKioku")?;
     reg_set_sz(UNINSTALL_KEY, "DisplayIcon", &format!("\"{}\",0", exe.display()))?;
     reg_set_sz(UNINSTALL_KEY, "InstallLocation", &install_dir.to_string_lossy())?;
     reg_set_sz(UNINSTALL_KEY, "UninstallString", &format!("\"{}\" --uninstall", uninst.display()))?;
@@ -756,10 +754,10 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                         dlg = dlg.set_directory(&cur);
                     }
                     if let Some(chosen) = dlg.pick_folder() {
-                        let target = if chosen.file_name().is_some_and(|n| n.eq_ignore_ascii_case("ytm-rs-exp")) {
+                        let target = if chosen.file_name().is_some_and(|n| n.eq_ignore_ascii_case("musickioku")) {
                             chosen
                         } else {
-                            chosen.join("ytm-rs-exp")
+                            chosen.join("musickioku")
                         };
                         set_ctrl_text(st.h_edit, &target.to_string_lossy());
                     }
@@ -769,7 +767,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                         if is_checked(st.h_launch)
                             && let Some(dir) = &st.installed_dir
                         {
-                            let _ = std::process::Command::new(dir.join("ytm-rs.exe")).spawn();
+                            let _ = std::process::Command::new(dir.join("MusicKioku.exe")).spawn();
                         }
                         unsafe {
                             let _ = DestroyWindow(hwnd);
@@ -897,7 +895,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 }
 
 fn run_gui(s: Strings) -> Result<()> {
-    let class_name = w!("YtmRsExpSetupWnd");
+    let class_name = w!("MusicKiokuSetupWnd");
     let hinst: HINSTANCE = unsafe { GetModuleHandleW(None)? }.into();
     let wc = WNDCLASSEXW {
         cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
@@ -997,7 +995,7 @@ fn main() {
             std::process::exit(1);
         }
         if args.launch {
-            let _ = std::process::Command::new(dir.join("ytm-rs.exe")).spawn();
+            let _ = std::process::Command::new(dir.join("MusicKioku.exe")).spawn();
         }
         return;
     }
@@ -1021,13 +1019,13 @@ mod tests {
             "--silent".into(),
             "--no-desktop".into(),
             "--no-launch".into(),
-            "--dir=\"D:\\Apps\\ytm-rs\"".into(),
+            "--dir=\"D:\\Apps\\musickioku\"".into(),
         ]);
         assert!(parsed.silent);
         assert!(!parsed.desktop);
         assert!(parsed.extensions);
         assert!(!parsed.launch);
-        assert_eq!(parsed.dir, Some(PathBuf::from(r"D:\Apps\ytm-rs")));
+        assert_eq!(parsed.dir, Some(PathBuf::from(r"D:\Apps\musickioku")));
     }
 
     #[test]
@@ -1039,8 +1037,8 @@ mod tests {
 
     #[test]
     fn detects_uninstall_exe_name() {
-        assert!(is_uninstall_binary_path(Path::new(r"C:\Apps\ytm-rs-exp\uninstall.exe")));
+        assert!(is_uninstall_binary_path(Path::new(r"C:\Apps\musickioku\uninstall.exe")));
         assert!(is_uninstall_binary_path(Path::new("Uninstall.EXE")));
-        assert!(!is_uninstall_binary_path(Path::new("ytm-rs-exp-setup-0.4.2-win64.exe")));
+        assert!(!is_uninstall_binary_path(Path::new("MusicKioku-Setup.exe")));
     }
 }

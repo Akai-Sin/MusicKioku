@@ -333,7 +333,7 @@ pub async fn fetch_repo_catalog(http: &reqwest::Client, source: &RepoSource) -> 
 async fn http_text(http: &reqwest::Client, url: &str) -> Result<String> {
     let text = http
         .get(url)
-        .header("User-Agent", "ytm-rs-extension-store/1.0")
+        .header("User-Agent", "MusicKioku-extension-store")
         .header("Accept", "application/json, text/plain, */*")
         .timeout(Duration::from_secs(12))
         .send()
@@ -347,7 +347,7 @@ async fn http_text(http: &reqwest::Client, url: &str) -> Result<String> {
 async fn http_json(http: &reqwest::Client, url: &str) -> Result<Value> {
     let val = http
         .get(url)
-        .header("User-Agent", "ytm-rs-extension-store/1.0")
+        .header("User-Agent", "MusicKioku-extension-store")
         .header("Accept", "application/vnd.github+json, application/json")
         .timeout(Duration::from_secs(12))
         .send()
@@ -361,7 +361,7 @@ async fn http_json(http: &reqwest::Client, url: &str) -> Result<Value> {
 async fn fetch_direct_zip_entry(http: &reqwest::Client, zip_url: &str) -> Result<StoreEntry> {
     let bytes = http
         .get(zip_url)
-        .header("User-Agent", "ytm-rs-extension-store/1.0")
+        .header("User-Agent", "MusicKioku-extension-store")
         .timeout(Duration::from_secs(20))
         .send()
         .await?
@@ -833,7 +833,7 @@ pub async fn download_and_install(
         StoreDownload::Zip { url, sub_hint } => {
             let bytes = http
                 .get(url)
-                .header("User-Agent", "ytm-rs-extension-store/1.0")
+                .header("User-Agent", "MusicKioku-extension-store")
                 .timeout(Duration::from_secs(25))
                 .send()
                 .await?
@@ -855,7 +855,7 @@ pub async fn download_and_install(
                 );
                 let data = http
                     .get(dl_url)
-                    .header("User-Agent", "ytm-rs-extension-store/1.0")
+                    .header("User-Agent", "MusicKioku-extension-store")
                     .timeout(Duration::from_secs(20))
                     .send()
                     .await?

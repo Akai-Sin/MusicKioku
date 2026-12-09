@@ -127,7 +127,7 @@ settings-0-db = 0 dB
 ## Playback speed
 
 settings-playback-speed = Szybkość odtwarzania
-settings-playback-speed-desc = Przyspiesza lub zwalnia utwory, także przyciskiem na pasku odtwarzacza. Jak na płycie, przyspieszenie podwyższa dźwięk, a zwolnienie go obniża. Tekst pozostaje zsynchronizowany. Przy starcie ytm-rs prędkość wraca do 1×.
+settings-playback-speed-desc = Przyspiesza lub zwalnia utwory, także przyciskiem na pasku odtwarzacza. Jak na płycie, przyspieszenie podwyższa dźwięk, a zwolnienie go obniża. Tekst pozostaje zsynchronizowany. Przy starcie MusicKioku prędkość wraca do 1×.
 settings-speed = Szybkość
 settings-keep-pitch = Zachowaj wysokość
 settings-keep-pitch-desc = Szybciej albo wolniej, bez podnoszenia i obniżania dźwięku. Wyłączone: wysokość zmienia się z prędkością, jak na płycie.
@@ -286,7 +286,7 @@ settings-app-icon-named = Ikona aplikacji: { $name }
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = Pozwala wtyczce Stream Deck na tym komputerze sterować odtwarzaniem.
 settings-lastfm-connected = Odsłuchy są scrobblowane na profil użytkownika { $name }.
-settings-lastfm-allow = Autoryzuj ytm-rs na stronie Last.fm otwartej w przeglądarce.
+settings-lastfm-allow = Autoryzuj MusicKioku na stronie Last.fm otwartej w przeglądarce.
 settings-lastfm-desc = Scrobbluj odsłuchy na swój profil Last.fm.
 settings-disconnect = Rozłącz
 settings-connect = Połącz
@@ -327,7 +327,7 @@ settings-song-notifications-unavailable = Wymaga zainstalowanej aplikacji. Windo
 settings-song-notifications = Powiadomienia o utworach
 settings-close-to-tray-restart-desc = W Wayland ukrywanie i przywracanie okna z zasobnika działa po ponownym uruchomieniu. Do tego czasu × minimalizuje okno.
 settings-title-bar = Pasek tytułu
-settings-title-bar-desc = Wybiera, kto rysuje pasek tytułu i przyciski. Tryb automatyczny używa paska ytm-rs, jeśli środowisko go nie rysuje, np. GNOME w Wayland.
+settings-title-bar-desc = Wybiera, kto rysuje pasek tytułu i przyciski. Tryb automatyczny używa paska MusicKioku, jeśli środowisko go nie rysuje, np. GNOME w Wayland.
 settings-title-bar-restart-desc = Pasek tytułu zmieni się przy następnym uruchomieniu.
 settings-collapse-sidebar = Zwiń panel boczny
 settings-collapse-sidebar-desc = Pokazuje tylko ikony na panelu bocznym, co przydaje się w wąskich oknach. Przycisk menu u góry robi to samo.
@@ -379,11 +379,11 @@ settings-proxy = Proxy
 settings-proxy-use-system = Użyj ustawień Windows
 settings-proxy-use-system-system = Użyj ustawień systemu
 settings-proxy-off = Bez proxy
-settings-proxy-desc = Kieruje cały ruch ytm-rs przez proxy, w tym utwory, teksty, logowanie i wspólne słuchanie.
+settings-proxy-desc = Kieruje cały ruch MusicKioku przez proxy, w tym utwory, teksty, logowanie i wspólne słuchanie.
 settings-proxy-windows-uses = Windows używa proxy { $proxy }.
-settings-proxy-windows-none = W Windows nie skonfigurowano proxy, więc ytm-rs łączy się bezpośrednio.
+settings-proxy-windows-none = W Windows nie skonfigurowano proxy, więc MusicKioku łączy się bezpośrednio.
 settings-proxy-environment-sets = Środowisko ustawia proxy { $proxy }.
-settings-proxy-environment-none = Nie ustawiono HTTPS_PROXY ani ALL_PROXY, więc ytm-rs łączy się bezpośrednio.
+settings-proxy-environment-none = Nie ustawiono HTTPS_PROXY ani ALL_PROXY, więc MusicKioku łączy się bezpośrednio.
 settings-windows-proxy = Proxy Windows
 settings-system-proxy = Proxy systemowe
 settings-proxy-address = Adres proxy
@@ -441,10 +441,10 @@ settings-esc = Esc
 settings-updates = Aktualizacje
 settings-updates-dev-build = Aktualizacje działają w wersji zainstalowanej lub przenośnej. To kompilacja deweloperska.
 settings-checking-for-updates = Sprawdzanie aktualizacji…
-settings-up-to-date = Używasz najnowszej wersji ({ $version }).
-settings-update-downloading = Pobieranie wersji { $version }… { $percent }%
-settings-update-ready = Wersja { $version } jest gotowa. Zainstaluje się po zamknięciu ytm-rs.
-settings-update-available = Wersja { $version } jest dostępna. { $step }
+settings-up-to-date = Używasz najnowszej wersji .
+settings-update-downloading = Pobieranie wersji MusicKioku… { $percent }%
+settings-update-ready = Wersja MusicKioku jest gotowa. Zainstaluje się po zamknięciu MusicKioku.
+settings-update-available = Wersja MusicKioku jest dostępna. { $step }
 settings-update-failed = Nie udało się sprawdzić aktualizacji: { $error }
 settings-update-rate-limited = { $minutes ->
     [one] GitHub ogranicza sprawdzanie aktualizacji z twojej sieci. Spróbuj ponownie za { $minutes } minutę.
@@ -452,7 +452,7 @@ settings-update-rate-limited = { $minutes ->
     [many] GitHub ogranicza sprawdzanie aktualizacji z twojej sieci. Spróbuj ponownie za { $minutes } minut.
    *[other] GitHub ogranicza sprawdzanie aktualizacji z twojej sieci. Spróbuj ponownie za { $minutes } minuty.
 }
-settings-version = Wersja { $version }.
+settings-version = Wersja MusicKioku.
 settings-automatic-updates-desc-packaged = Sprawdza dostępność nowych wersji i informuje o ich wydaniu.
 settings-automatic-updates-desc = Pobiera nowe wersje w tle i instaluje je po zamknięciu aplikacji.
 settings-automatic-updates = Automatyczne aktualizacje
@@ -464,9 +464,9 @@ settings-restart-to-update = Uruchom ponownie, aby zaktualizować
 settings-download = Pobierz
 settings-check-now = Sprawdź teraz
 settings-another-copy = Inna instalacja
-settings-another-copy-desc = ytm-rs jest też zainstalowany przez { $kind }. Polecenie usunięcia tej kopii: { $cmd }
+settings-another-copy-desc = MusicKioku jest też zainstalowany przez { $kind }. Polecenie usunięcia tej kopii: { $cmd }
 settings-whats-new = Co nowego
-settings-whats-new-in = Co nowego w wersji { $version }
+settings-whats-new-in = Co nowego w wersji MusicKioku
 
 ## About
 

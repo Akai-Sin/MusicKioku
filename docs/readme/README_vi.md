@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="../../assets/icon/icon.png" alt="YTM RS logo" width="108">
-  <h1>YTM RS</h1>
+  <img src="../../assets/icon/icon.png" alt="MusicKioku logo" width="108">
+  <h1>MusicKioku</h1>
   <hr>
   <p><strong>Trình phát nhạc native cho YouTube Music &amp; Spotify hỗ trợ Bit-Perfect Audio, AutoMix &amp; Lossless FLAC.</strong></p>
   <p>Viết bằng Rust với <code>egui</code> và <code>rodio</code> — không dùng Electron, khớp sample-rate phần cứng trực tiếp, Queue Mix thông minh và kho Extension cài từ Git.</p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-YTM%20RS-2563eb?style=flat-square" alt="Phát hành mới nhất"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-MusicKioku-2563eb?style=flat-square" alt="Phát hành mới nhất"></a>
     <img src="https://img.shields.io/badge/Spotify-T%C3%ADch%20h%E1%BB%A3p%20Native-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native">
     <img src="https://img.shields.io/badge/%C3%82m%20thanh-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -20,7 +20,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/T%E1%BA%A2I_V%E1%BB%80-C%C3%A0i_%C4%91%E1%BA%B7t-2563eb?style=for-the-badge" alt="Tải về"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/T%E1%BA%A2I_V%E1%BB%80-C%C3%A0i_%C4%91%E1%BA%B7t-2563eb?style=for-the-badge" alt="Tải về"></a>
     <a href="#tính-năng-nổi-bật"><img src="https://img.shields.io/badge/T%C3%8DNH_N%C4%82NG-Kh%C3%A1m_ph%C3%A1-16a34a?style=for-the-badge" alt="Tính năng"></a>
     <a href="#hình-ảnh-demo"><img src="https://img.shields.io/badge/DEMO-%E1%BA%A2nh_giao_di%E1%BB%87n-7c3aed?style=for-the-badge" alt="Ảnh demo"></a>
     <a href="#tự-biên-dịch-từ-mã-nguồn"><img src="https://img.shields.io/badge/BUILD-M%C3%A3_ngu%E1%BB%93n-ea580c?style=for-the-badge" alt="Build từ mã nguồn"></a>
@@ -28,7 +28,7 @@
 </div>
 
 <p align="center">
-  <img src="../screenshots/hero-demo.png" alt="Giao diện chính YTM RS đang phát nhạc cùng lời bài hát và bộ chuyển đổi YouTube Music / Spotify" width="100%">
+  <img src="../screenshots/hero-demo.png" alt="Giao diện chính MusicKioku đang phát nhạc cùng lời bài hát và bộ chuyển đổi YouTube Music / Spotify" width="100%">
 </p>
 
 ---
@@ -132,11 +132,11 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ## Cài đặt
 
-Các bản cài đặt dựng sẵn được phát hành tại trang **[GitHub Releases](https://github.com/Akai-Sin/YTM-RS/releases)**:
+Các bản cài đặt dựng sẵn được phát hành tại trang **[GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases)**:
 
-- **Bộ cài Windows (`YTM-RS-Setup.exe`):** Cài cho user hiện tại không cần quyền Admin, hỗ trợ Start Menu / Desktop shortcut, gỡ cài đặt sạch qua Windows Settings (`--silent`, `--uninstall`), dữ liệu lưu tại `%APPDATA%\ytm-rs\data`.
-- **Bản Portable Windows (`YTM-RS-Portable.zip`):** Giải nén ra bất kỳ đâu và chạy `ytm-rs.exe`; lưu toàn bộ cấu hình và cache ngay trong thư mục `data/` đi kèm (`portable.txt`).
-- **Mã nguồn (`YTM-RS-Source.zip`):** Mã nguồn của bản phát hành.
+- **Bộ cài Windows (`MusicKioku-Setup.exe`):** Cài cho user hiện tại không cần quyền Admin, hỗ trợ Start Menu / Desktop shortcut, gỡ cài đặt sạch qua Windows Settings (`--silent`, `--uninstall`), dữ liệu lưu tại `%APPDATA%\MusicKioku\data`.
+- **Bản Portable Windows (`MusicKioku-Portable.zip`):** Giải nén ra bất kỳ đâu và chạy `MusicKioku.exe`; lưu toàn bộ cấu hình và cache ngay trong thư mục `data/` đi kèm (`portable.txt`).
+- **Mã nguồn (`MusicKioku-Source.zip`):** Mã nguồn của bản phát hành.
 - **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Danh sách checksum SHA-256 của các gói phát hành.
 
 Hiện tại bản phát hành dựng sẵn dành cho Windows x64. Linux và macOS vẫn có mã nguồn và CI đa nền tảng, nhưng chưa có gói cài đặt trong bản phát hành này.

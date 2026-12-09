@@ -3692,121 +3692,11 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
 }
 
 /// Settings › Updates.
-fn settings_updates(app: &mut App, ui: &mut Ui) {
-    let state = app.updater.as_ref().map(|u| u.state());
-    let installed = super::updatable();
-    let (mut check, mut restart, mut channel) = (false, false, None);
+fn settings_updates(_app: &mut App, ui: &mut Ui) {
     settings_section(ui, tr!("settings-updates"), None, None, |ui| {
-        use crate::update::State;
-        let status = if !installed {
-            tr!("settings-updates-dev-build").to_owned()
-        } else {
-            match &state {
-                Some(State::Checking) => tr!("settings-checking-for-updates").to_owned(),
-                Some(State::UpToDate) => tr!("settings-up-to-date", version = crate::update::current_version()),
-                Some(State::Downloading { version, percent }) => tr!("settings-update-downloading", version = version.as_str(), percent = *percent),
-                Some(State::Ready { version, .. }) => tr!("settings-update-ready", version = version.as_str()),
-                Some(State::Available { version, .. }) => tr!("settings-update-available", version = version.as_str(), step = crate::update::package_step()),
-                Some(State::RateLimited { until }) => {
-                    let secs = until.saturating_duration_since(std::time::Instant::now()).as_secs();
-                    tr!("settings-update-rate-limited", minutes = secs.div_ceil(60).max(1))
-                }
-                Some(State::Failed(e)) => tr!("settings-update-failed", error = e.to_string()),
-                _ => tr!("settings-version", version = crate::update::current_version()),
-            }
-        };
-        let auto_desc = if crate::update::packaged() {
-            tr!("settings-automatic-updates-desc-packaged")
-        } else {
-            tr!("settings-automatic-updates-desc")
-        };
-        setting_row(ui, tr!("settings-automatic-updates"), Some(auto_desc), |ui| {
-            ui.add_enabled_ui(installed, |ui| toggle(ui, &mut app.auto_update, tr!("settings-automatic-updates")));
-        });
-        divider(ui);
-        // A Flatpak gets whichever version Flatpak gives it: there's no channel to pick.
-        if !crate::update::flatpak() {
-            let desc = tr!("extra-channel-release-desc");
-            setting_row(ui, tr!("settings-update-channel"), Some(desc), |ui| {
-                ui.add_enabled_ui(installed, |ui| {
-                    let btn = dropdown_button(ui, if app.update_nightly { tr!("settings-nightly") } else { tr!("settings-stable") }, 140.0, tr!("settings-update-channel"));
-                    widgets::menu_popup(&btn).show(|ui| {
-                        widgets::menu_body(ui, 140.0);
-                        for (label, nightly) in [(tr!("settings-stable"), false), (tr!("settings-nightly"), true)] {
-                            if option_row(ui, label, nightly == app.update_nightly).clicked() {
-                                channel = Some(nightly);
-                                ui.close();
-                            }
-                        }
-                    });
-                });
-            });
-            divider(ui);
-        }
-        setting_row(ui, tr!("settings-status"), Some(&status), |ui| {
-            if !installed {
-                return;
-            }
-            match &state {
-                Some(State::Ready { .. }) => restart = pill(ui, tr!("settings-restart-to-update"), Some(icon::SPARKLES), true).clicked(),
-                // A Flatpak has nothing to download: Flatpak updates it.
-                Some(State::Available { url, .. }) if !crate::update::flatpak() => {
-                    if pill(ui, tr!("settings-download"), Some(icon::SPARKLES), true).clicked() {
-                        ui.ctx().open_url(egui::OpenUrl::new_tab(url));
-                    }
-                }
-                Some(State::Checking | State::Downloading { .. }) => {
-                    widgets::loader(ui);
-                }
-                _ => check = pill(ui, tr!("settings-check-now"), None, false).clicked(),
-            }
-        });
-        // The other kind of Linux install, still there beside this one.
-        if let Some((kind, cmd)) = crate::update::other_copy() {
-            divider(ui);
-            setting_row(ui, tr!("settings-another-copy"), Some(&tr!("settings-another-copy-desc", kind = kind.to_string(), cmd = cmd.to_string())), |_| {});
-        }
-        // Release notes for the version that's ready, else the one running.
-        let (notes_v, ready) = match &state {
-            Some(State::Ready { version, .. } | State::Available { version, .. }) => (version.clone(), true),
-            _ => (crate::update::current_version(), false),
-        };
-        if let Some(md) = app.updater.as_ref().and_then(|u| u.notes(&notes_v)).filter(|_| !filtering()) {
-            divider(ui);
-            let id = egui::Id::unique(("whats-new-open", &notes_v));
-            let mut open = ui.data(|d| d.get_temp(id)).unwrap_or(ready);
-            ui.add_space(12.0);
-            let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::click());
-            let resp = widgets::named(resp, tr!("settings-whats-new")).on_hover_cursor(egui::CursorIcon::PointingHand);
-            widgets::icon_at(ui, pos2(rect.left() + 8.0, rect.center().y), if open { icon::CHEVRON_DOWN } else { icon::CHEVRON_RIGHT }, 16.0, theme::text());
-            ui.painter().text(pos2(rect.left() + 24.0, rect.center().y), Align2::LEFT_CENTER, tr!("settings-whats-new-in", version = notes_v.to_string()), theme::semibold(14.0), theme::text());
-            if resp.clicked() {
-                open = !open;
-                ui.data_mut(|d| d.insert_temp(id, open));
-            }
-            if open {
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    ui.add_space(24.0);
-                    ui.vertical(|ui| {
-                        crate::ui::notes::show(ui, &crate::ui::notes::parse(&md), 13.5);
-                        ui.add_space(6.0);
-                        crate::ui::notes::github_link(ui);
-                    });
-                });
-            }
-            ui.add_space(12.0);
-        }
+        // Stable, non-versioned release tags require a separate build-identity updater.
+        ui.hyperlink_to("MusicKioku", crate::update::RELEASES);
     });
-    if let Some(nightly) = channel {
-        app.set_update_nightly(nightly);
-    }
-    if check && let Some(u) = &app.updater {
-        u.check();
-    }
-    if restart {
-        app.restart_to_update(ui.ctx());
-    }
 }
 
 /// Settings › Keyboard shortcuts.
@@ -3856,39 +3746,7 @@ fn settings_shortcuts(ui: &mut Ui) {
 /// Settings › About.
 fn settings_about(app: &mut App, ui: &mut Ui) {
     settings_section(ui, tr!("settings-about"), None, None, |ui| {
-        // Text can't be selected in the app: the version for a bug report is copied
-        // with the button, or a double-click on the row.
-        // The bare version, as the bug report's "ytm-rs version" field wants it.
-        let version = crate::update::build_version();
-        // The row only senses hover, so it's no extra Tab stop: the pill is the one for
-        // the keyboard and screen readers.
-        let (mut copy, mut on_pill) = (false, false);
-        let row = setting_row_response(ui, &format!("ytm-rs {version}"), Some(tr!("settings-about-tagline")), 210.0, |ui| {
-            let p = pill(ui, tr!("settings-copy"), Some(icon::COPY), false);
-            (copy, on_pill) = (p.clicked(), p.contains_pointer());
-        });
-        let twice = row.filter(|r| r.contains_pointer() && !on_pill).is_some_and(|r| {
-            r.on_hover_text(tr!("settings-copy-version-tip"));
-            let (click, double, now) = ui.input(|i| {
-                let p = &i.pointer;
-                (p.primary_clicked(), p.button_double_clicked(egui::PointerButton::Primary), i.time)
-            });
-            let delay = ui.ctx().options(|o| o.input_options.max_double_click_delay);
-            // Both clicks have to land on the row: a first click that closed a popup over it doesn't count.
-            let id = egui::Id::unique("about-version-click");
-            let last = ui.data_mut(|d| {
-                let last = d.get_temp::<f64>(id);
-                if click {
-                    d.insert_temp(id, now);
-                }
-                last
-            });
-            click && double && last.is_some_and(|t| now - t <= delay)
-        });
-        if copy || twice {
-            ui.ctx().copy_text(version);
-            app.toast(tr!("settings-version-copied"));
-        }
+        setting_row(ui, "MusicKioku", Some(tr!("settings-about-tagline")), |_| {});
         divider(ui);
         setting_row(ui, tr!("settings-log-files"), Some(tr!("settings-log-files-desc")), |ui| {
             if pill(ui, tr!("settings-open"), Some(icon::FOLDER_OPEN), false).clicked() {
@@ -3918,7 +3776,7 @@ fn settings_sign_off(app: &mut App, ui: &mut Ui) {
     ui.add_space(40.0);
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 96.0), Sense::hover());
     icon_at(ui, crate::appicon::get(app.app_icon), Rect::from_center_size(pos2(rect.center().x, rect.top() + 22.0), vec2(44.0, 44.0)));
-    ui.painter().text(pos2(rect.center().x, rect.top() + 58.0), Align2::CENTER_CENTER, "ytm-rs", theme::bold(17.0), theme::text());
+    ui.painter().text(pos2(rect.center().x, rect.top() + 58.0), Align2::CENTER_CENTER, "MusicKioku", theme::bold(17.0), theme::text());
     ui.painter().text(pos2(rect.center().x, rect.top() + 82.0), Align2::CENTER_CENTER, text, theme::regular(13.0), theme::text_dim());
 }
 

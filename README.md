@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="assets/icon/icon.png" alt="YTM RS logo" width="108">
-  <h1>YTM RS</h1>
+  <img src="assets/icon/icon.png" alt="MusicKioku logo" width="108">
+  <h1>MusicKioku</h1>
   <hr>
   <p><strong>Native YouTube Music &amp; Spotify desktop client with Bit-Perfect audio, AutoMix &amp; Lossless FLAC extensions.</strong></p>
   <p>Built in Rust with <code>egui</code> and <code>rodio</code>. No Electron, hardware-matched audio output, smart queue mixes, and native Git-repo extension support.</p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/Release-YTM%20RS-2563eb?style=flat-square" alt="Latest Release"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/Release-MusicKioku-2563eb?style=flat-square" alt="Latest Release"></a>
     <img src="https://img.shields.io/badge/Spotify-Native%20Integration-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native Integration">
     <img src="https://img.shields.io/badge/Audio-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect Audio, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -20,7 +20,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/GET_STARTED-Download-2563eb?style=for-the-badge" alt="Get Started"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/GET_STARTED-Download-2563eb?style=for-the-badge" alt="Get Started"></a>
     <a href="#features"><img src="https://img.shields.io/badge/FEATURES-Explore-16a34a?style=for-the-badge" alt="Features"></a>
     <a href="#screenshots"><img src="https://img.shields.io/badge/SCREENSHOTS-Gallery-7c3aed?style=for-the-badge" alt="Screenshots"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/BUILD-From_Source-ea580c?style=for-the-badge" alt="Build from Source"></a>
@@ -28,7 +28,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero-demo.png" alt="YTM RS hero showcase showing Now Playing, synced lyrics, and dual-service workspace" width="100%">
+  <img src="docs/screenshots/hero-demo.png" alt="MusicKioku hero showcase showing Now Playing, synced lyrics, and dual-service workspace" width="100%">
 </p>
 
 ---
@@ -146,11 +146,11 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ## Installation
 
-Precompiled packages are available on **[Releases](https://github.com/Akai-Sin/YTM-RS/releases)**:
+Precompiled packages are available on **[Releases](https://github.com/Akai-Sin/MusicKioku/releases)**:
 
-- **Windows Installer (`YTM-RS-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\ytm-rs\data`.
-- **Windows Portable (`YTM-RS-Portable.zip`):** Extract anywhere and run `ytm-rs.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
-- **Source Code (`YTM-RS-Source.zip`):** Source snapshot for this release.
+- **Windows Installer (`MusicKioku-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\MusicKioku\data`.
+- **Windows Portable (`MusicKioku-Portable.zip`):** Extract anywhere and run `MusicKioku.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
+- **Source Code (`MusicKioku-Source.zip`):** Source snapshot for this release.
 - **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for the release packages.
 
 Prebuilt releases currently target Windows x64. Linux and macOS remain in the source tree and cross-platform CI, but are not packaged in this release.
