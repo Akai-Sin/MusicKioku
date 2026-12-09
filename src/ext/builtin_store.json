@@ -1,5 +1,5 @@
 {
-    "name":  "ytm-rs Lossless Built-in Extension Store",
+    "name":  "MusicKioku Built-in Extension Store",
     "extensions":  [
                        {
                            "id":  "audio.lossless.flac",

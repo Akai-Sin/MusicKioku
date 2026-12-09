@@ -3,7 +3,7 @@ set -euo pipefail
 
 VERSION=""
 ARCH="$(uname -m)"
-BIN_PATH="target/release/ytm-rs"
+BIN_PATH="target/release/musickioku"
 EXT_DIR=""
 
 while [[ $# -gt 0 ]]; do
@@ -36,13 +36,13 @@ esac
 
 DIST_DIR="$REPO_ROOT/dist"
 STAGE="$DIST_DIR/_stage_macos_${ARCH}"
-APP_NAME="ytm-rs Lossless.app"
+APP_NAME="MusicKioku.app"
 APP_DIR="$STAGE/$APP_NAME"
 rm -rf "$STAGE"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 
-cp -f "$BIN_PATH" "$APP_DIR/Contents/MacOS/ytm-rs"
-chmod 0755 "$APP_DIR/Contents/MacOS/ytm-rs"
+cp -f "$BIN_PATH" "$APP_DIR/Contents/MacOS/musickioku"
+chmod 0755 "$APP_DIR/Contents/MacOS/musickioku"
 
 # Generate AppIcon.icns cleanly from assets/icon/icon.png using native macOS tools.
 ICONSET="$STAGE/AppIcon.iconset"
@@ -86,17 +86,17 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>ytm-rs Lossless</string>
+  <string>MusicKioku</string>
   <key>CFBundleExecutable</key>
-  <string>ytm-rs</string>
+  <string>musickioku</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.vtungo7.ytm-rs-lossless</string>
+  <string>io.github.akaisin.musickioku</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>ytm-rs Lossless</string>
+  <string>MusicKioku</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -113,10 +113,10 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
   <array>
     <dict>
       <key>CFBundleURLName</key>
-      <string>ytm-rs Jam</string>
+      <string>musickioku Jam</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>ytm-rs</string>
+        <string>musickioku</string>
       </array>
     </dict>
   </array>
@@ -127,7 +127,7 @@ PLIST
 # Ad-hoc signature required on Apple Silicon macOS so binaries are allowed to launch cleanly.
 codesign --force --deep --sign - "$APP_DIR"
 
-ZIP_OUT="$DIST_DIR/ytm-rs-exp-${VERSION}-macos-${ARCH}.app.zip"
+ZIP_OUT="$DIST_DIR/MusicKioku-macos-${ARCH}.app.zip"
 rm -f "$ZIP_OUT"
 ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "$ZIP_OUT"
 echo "Created $ZIP_OUT"
@@ -137,8 +137,8 @@ mkdir -p "$DMG_STAGE"
 cp -R "$APP_DIR" "$DMG_STAGE/"
 ln -s /Applications "$DMG_STAGE/Applications"
 
-DMG_OUT="$DIST_DIR/ytm-rs-exp-${VERSION}-macos-${ARCH}.dmg"
+DMG_OUT="$DIST_DIR/MusicKioku-macos-${ARCH}.dmg"
 rm -f "$DMG_OUT"
-hdiutil create -volname "ytm-rs Lossless ${VERSION}" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT" >/dev/null
+hdiutil create -volname "MusicKioku" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT" >/dev/null
 rm -rf "$STAGE"
 echo "Created $DMG_OUT"

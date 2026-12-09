@@ -1,6 +1,6 @@
 //! Built-in WebView2 authentication and verification window for MySpoti extensions.
 //!
-//! Runs in a child process (`ytm-rs --ext-auth <profile-dir> <lang>`) because `tao` and
+//! Runs in a child process (`musickioku --ext-auth <profile-dir> <lang>`) because `tao` and
 //! `winit` cannot share an event loop in the same process. Extensions invoke this via
 //! `myspoti.auth.open({ url, callback, hidden })`, enabling interactive Cloudflare Turnstile
 //! verification and custom-scheme OAuth callback capture (e.g. `spotiflac://...`) without

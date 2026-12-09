@@ -2,7 +2,7 @@
 
 Contributions, bug reports, translations, and audio/UX improvements are welcome!
 
-This repository is an experimental fork of **[`grapedjuice/ytm-rs`](https://github.com/grapedjuice/ytm-rs)** extending the native client with **Spotify Dual-Platform support**, **Queue Mix Modes**, **Bit-Perfect + Spotify-style AutoMix**, **FLAC lossless stream/download routing**, and an **Extension Repo Store**.
+This repository is an experimental fork of **[`grapedjuice/MusicKioku`](https://github.com/Akai-Sin/MusicKioku)** extending the native client with **Spotify Dual-Platform support**, **Queue Mix Modes**, **Bit-Perfect + Spotify-style AutoMix**, **FLAC lossless stream/download routing**, and an **Extension Repo Store**.
 
 ## Before You Start
 
@@ -29,4 +29,4 @@ cargo clippy --locked --all-targets -- -D warnings
 
 ## License
 
-By contributing to this repository, you agree that your contributions are licensed under **[GPL-3.0-only](LICENSE)**, consistent with upstream [`grapedjuice/ytm-rs`](https://github.com/grapedjuice/ytm-rs).
+By contributing to this repository, you agree that your contributions are licensed under **[GPL-3.0-only](LICENSE)**, consistent with upstream [`grapedjuice/MusicKioku`](https://github.com/Akai-Sin/MusicKioku).

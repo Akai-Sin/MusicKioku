@@ -19,4 +19,4 @@ Please **do not** disclose security vulnerabilities in public GitHub issues, pul
 
 1. Use GitHub **Security › Advisories › Report a vulnerability** (Private Vulnerability Reporting) on this repository if enabled, or contact the maintainer privately before public disclosure.
 2. Include steps to reproduce, affected components (`src/audio.rs`, `src/spotify.rs`, `src/ext/`, etc.), and potential impact.
-3. For security issues that originate in upstream `ytm-rs`, please also follow upstream's security advisory policy at [`grapedjuice/ytm-rs/security`](https://github.com/grapedjuice/ytm-rs/security/advisories/new).
+3. For security issues that originate in upstream `MusicKioku`, please also follow upstream's security advisory policy at [`grapedjuice/MusicKioku/security`](https://github.com/Akai-Sin/MusicKioku/security/advisories/new).

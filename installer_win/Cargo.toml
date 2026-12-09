@@ -1,5 +1,5 @@
 [package]
-name = "ytm-rs-installer"
+name = "musickioku-installer"
 version = "0.4.3"
 edition = "2024"
 license = "GPL-3.0-only"

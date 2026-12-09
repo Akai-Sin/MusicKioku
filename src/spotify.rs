@@ -2512,7 +2512,7 @@ mod tests {
 
         // 2. Create playlist -> Add track -> Unlink from Rootlist
         let pl = svc
-            .create_playlist("_tmp_verify_ytmrs", "", false, &[track_id])
+            .create_playlist("_tmp_verify_musickioku", "", false, &[track_id])
             .await
             .expect("create_playlist failed");
         let pid = match &pl.kind {
