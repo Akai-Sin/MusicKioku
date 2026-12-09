@@ -439,36 +439,11 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = التحديثات
-settings-updates-dev-build = تعمل التحديثات فقط في التطبيق المثبّت أو النسخة المحمولة (هذه نسخة تطوير).
-settings-checking-for-updates = جارٍ التحقق من وجود تحديثات…
-settings-up-to-date = لديك أحدث إصدار .
-settings-update-downloading = جارٍ تنزيل MusicKioku… { $percent }%
-settings-update-ready = الإصدار MusicKioku جاهز. سيتم تثبيته عند إغلاق MusicKioku.
-settings-update-available = متوفر الإصدار MusicKioku. { $step }
-settings-update-failed = يعذّر التحقق من وجود تحديثات: { $error }
-settings-update-rate-limited = { $minutes ->
-    [zero] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
-    [one] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
-    [two] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقتين.
-    [few] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقائق.
-    [many] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
-   *[other] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
 }
-settings-version = الإصدار MusicKioku.
-settings-automatic-updates-desc-packaged = التحقق من وجود إصدارات جديدة وإعلامك عند توفر أحدها.
-settings-automatic-updates-desc = تنزيل الإصدارات الجديدة في الخلفية وتثبيتها عند إغلاق التطبيق.
-settings-automatic-updates = التحديثات التلقائية
-settings-update-channel = قناة التحديثات
-settings-nightly = تجريبية (Nightly)
-settings-stable = مستقرة (Stable)
 settings-status = الحالة
 settings-restart-to-update = إعادة التشغيل للتحديث
 settings-download = تنزيل
-settings-check-now = التحقق الآن
-settings-another-copy = نسخة أخرى
-settings-another-copy-desc = تطبيق MusicKioku مثبّت أيضًا من { $kind }. لإزالة تلك النسخة، شغّل { $cmd }
 settings-whats-new = ما الجديد
-settings-whats-new-in = ما الجديد في MusicKioku
 
 ## About
 

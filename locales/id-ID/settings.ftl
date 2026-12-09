@@ -523,32 +523,13 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Pembaruan
-settings-updates-dev-build = Pembaruan hanya berfungsi pada aplikasi yang terpasang atau versi portabel (ini merupakan build pengembangan).
-settings-checking-for-updates = Lagi ngecek pembaruan…
-settings-up-to-date = Anda sudah menggunakan versi terbaru .
-settings-update-downloading = Mengunduh MusicKioku… { $percent }%
-settings-update-ready = Versi MusicKioku sudah siap. Akan dipasang saat Anda menutup MusicKioku.
-settings-update-available = Versi MusicKioku telah dirilis. { $step }
-settings-update-failed = Gagal memeriksa pembaruan: { $error }
-settings-update-rate-limited = GitHub sedang membatasi pemeriksaan pembaruan dari jaringan Anda. Coba lagi dalam { $minutes } menit.
-settings-version = Versi MusicKioku.
-settings-automatic-updates-desc-packaged = Periksa versi baru dan beri tahu Anda saat versi tersebut telah dirilis.
-settings-automatic-updates-desc = Unduh versi baru di latar belakang dan pasang saat Anda menutup aplikasi.
-settings-automatic-updates = Pembaruan otomatis
-settings-update-channel = Jalur pembaruan
-settings-nightly = Nightly
-settings-stable = Stable
 settings-status = Status
 settings-restart-to-update = Mulai ulang untuk memperbarui
 settings-download = Unduh
-settings-check-now = Periksa sekarang
-settings-another-copy = Salinan lain
-settings-another-copy-desc = MusicKioku juga terpasang melalui { $kind }. Untuk menghapus salinan tersebut, jalankan { $cmd }
 # { $kind } above, for the copy from the .deb or from the Arch package (install.sh stays as it is).
 settings-another-copy-deb = paket .deb
 settings-another-copy-arch = paket Arch
 settings-whats-new = Yang baru
-settings-whats-new-in = Yang baru di MusicKioku
 
 
 ## About

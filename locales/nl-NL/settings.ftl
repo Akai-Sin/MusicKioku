@@ -439,32 +439,11 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Updates
-settings-updates-dev-build = Updates werken alleen in de geïnstalleerde of draagbare app. Dit is een ontwikkelbuild.
-settings-checking-for-updates = Zoeken naar updates…
-settings-up-to-date = Je gebruikt de nieuwste versie .
-settings-update-downloading = MusicKioku downloaden… { $percent }%
-settings-update-ready = Versie MusicKioku is klaar. De installatie begint als je MusicKioku sluit.
-settings-update-available = Versie MusicKioku is beschikbaar. { $step }
-settings-update-failed = Controleren op updates is mislukt: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub beperkt het zoeken naar updates vanaf je netwerk. Probeer het opnieuw over { $minutes } minuut.
-   *[other] GitHub beperkt het zoeken naar updates vanaf je netwerk. Probeer het opnieuw over { $minutes } minuten.
 }
-settings-version = Versie MusicKioku.
-settings-automatic-updates-desc-packaged = Zoekt naar nieuwe versies en meldt wanneer er een verschijnt.
-settings-automatic-updates-desc = Downloadt nieuwe versies op de achtergrond en installeert ze als je de app sluit.
-settings-automatic-updates = Automatische updates
-settings-update-channel = Updatekanaal
-settings-nightly = Nachtelijke builds
-settings-stable = Stabiel
 settings-status = Status
 settings-restart-to-update = Herstarten om bij te werken
 settings-download = Downloaden
-settings-check-now = Nu controleren
-settings-another-copy = Andere installatie
-settings-another-copy-desc = MusicKioku is ook geïnstalleerd via { $kind }. Verwijderopdracht: { $cmd }
 settings-whats-new = Nieuw in deze versie
-settings-whats-new-in = Nieuw in MusicKioku
 
 ## About
 

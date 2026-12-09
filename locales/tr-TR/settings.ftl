@@ -439,29 +439,10 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Güncellemeler
-settings-updates-dev-build = Güncellemeler yalnızca yüklü veya taşınabilir uygulamada çalışır (bu bir geliştirme sürümüdür).
-settings-checking-for-updates = Güncellemeler kontrol ediliyor…
-settings-up-to-date = En son sürümdesiniz .
-settings-update-downloading = MusicKioku indiriliyor… { $percent }%
-settings-update-ready = MusicKioku Sürümü hazır. MusicKioku'yi kapattığınızda yüklenir.
-settings-update-available = MusicKioku Sürümü çıktı. { $step }
-settings-update-failed = Güncellemeler kontrol edilemedi: { $error }
-settings-update-rate-limited = GitHub ağınızdaki güncelleme denetimlerini sınırlıyor. { $minutes } dakika sonra yeniden deneyin.
-settings-version = Sürüm MusicKioku.
-settings-automatic-updates-desc-packaged = Yeni sürümleri kontrol edin ve çıktığında size haber verin.
-settings-automatic-updates-desc = Arka planda yeni sürümleri indirin ve uygulamayı kapattığınızda yükleyin.
-settings-automatic-updates = Otomatik güncellemeler
-settings-update-channel = Kanalı güncelle
-settings-nightly = Gecelik
-settings-stable = Kararlı
 settings-status = Durum
 settings-restart-to-update = Güncellemek için yeniden başlatın
 settings-download = İndir
-settings-check-now = Şimdi kontrol et
-settings-another-copy = Başka bir kopya
-settings-another-copy-desc = MusicKioku ayrıca { $kind }'den yüklenir. Bu kopyayı kaldırmak için { $cmd } komutunu çalıştırın
 settings-whats-new = Yenilikler
-settings-whats-new-in = MusicKioku'deki yenilikler
 
 ## About
 

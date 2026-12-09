@@ -439,32 +439,11 @@ settings-esc = Esc
 ## Updates
 
 settings-updates = Aggiornamenti
-settings-updates-dev-build = Gli aggiornamenti funzionano con l’app installata o portatile. Questa è una build di sviluppo.
-settings-checking-for-updates = Ricerca di aggiornamenti…
-settings-up-to-date = Stai usando la versione più recente .
-settings-update-downloading = Download di MusicKioku… { $percent }%
-settings-update-ready = La versione MusicKioku è pronta. Verrà installata alla chiusura di MusicKioku.
-settings-update-available = È disponibile la versione MusicKioku. { $step }
-settings-update-failed = Impossibile verificare la disponibilità di aggiornamenti: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub sta limitando i controlli degli aggiornamenti dalla tua rete. Riprova tra { $minutes } minuto.
-   *[other] GitHub sta limitando i controlli degli aggiornamenti dalla tua rete. Riprova tra { $minutes } minuti.
 }
-settings-version = Versione MusicKioku.
-settings-automatic-updates-desc-packaged = Cerca nuove versioni e ti avvisa quando ne viene pubblicata una.
-settings-automatic-updates-desc = Scarica le nuove versioni in background e le installa alla chiusura dell’app.
-settings-automatic-updates = Aggiornamenti automatici
-settings-update-channel = Canale di aggiornamento
-settings-nightly = Build notturne
-settings-stable = Stabile
 settings-status = Stato
 settings-restart-to-update = Riavvia per aggiornare
 settings-download = Scarica
-settings-check-now = Verifica ora
-settings-another-copy = Altra installazione
-settings-another-copy-desc = MusicKioku è installato anche tramite { $kind }. Comando di disinstallazione: { $cmd }
 settings-whats-new = Novità
-settings-whats-new-in = Novità della versione MusicKioku
 
 ## About
 
