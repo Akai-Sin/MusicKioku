@@ -772,6 +772,19 @@ impl App {
                                 spec_row(ui, crate::tr!("song-info-buffer"), &format!("{:.1} MB", b as f64 / (1024.0 * 1024.0)));
                             }
 
+                            if let Some((fetched, blocks, total_bytes)) = self.backend.next_stream_telemetry() {
+                                let pct = if blocks > 0 { ((fetched * 100) / blocks).min(100) } else { 0 };
+                                let size = if total_bytes > 0 { format!(" · {:.1} MB", total_bytes as f64 / (1024.0 * 1024.0)) } else { String::new() };
+                                spec_row(ui, crate::tr!("song-info-next-buffer"), &format!("{pct}% ({fetched}/{blocks}){size}"));
+                                let (bar, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 4.0), egui::Sense::hover());
+                                ui.painter().rect_filled(bar, 2.0, theme::glass(0.08));
+                                let fraction = if blocks > 0 { fetched as f32 / blocks as f32 } else { 0.0 };
+                                let fill = egui::Rect::from_min_size(bar.min, egui::vec2(bar.width() * fraction.clamp(0.0, 1.0), bar.height()));
+                                ui.painter().rect_filled(fill, 2.0, accent);
+                                ui.add_space(6.0);
+                                if fetched < blocks { ui.ctx().request_repaint_after(std::time::Duration::from_millis(250)); }
+                            }
+
                             if let Some(host) = &info.stream_host {
                                 spec_row(ui, crate::tr!("song-info-cdn-host"), host);
                             }

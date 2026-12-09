@@ -50,6 +50,8 @@ pub fn head_blocks() -> usize {
 /// `AHEAD` blocks forward (about 5 minutes at 256 kbps) and `BEHIND` back; the rest is dropped and
 /// fetched again if a seek goes back to it.
 const WINDOWED_FROM: u64 = 40 * 1024 * 1024;
+/// Maximum retained speculative audio for one upcoming track (not total process RAM).
+const FULL_PRELOAD_MAX: u64 = 256 * 1024 * 1024;
 const AHEAD: usize = 40;
 const BEHIND: usize = 8;
 
@@ -103,6 +105,8 @@ struct Inner {
     cancelled: bool,
     /// Blocks the workers may fetch; lifted to all of them when a reader opens.
     limit: usize,
+    /// Budget applies only before a playback reader opens the stream.
+    speculative: bool,
     /// Each open reader's id and the block it last read (windowed files keep only
     /// what's near these).
     wants: Vec<(u64, usize)>,
@@ -275,6 +279,7 @@ impl Shared {
                 readers: 0,
                 cancelled: false,
                 limit,
+                speculative: head_only,
                 wants: Vec::new(),
                 windowed,
                 ever: vec![false; n],
@@ -362,6 +367,39 @@ impl Shared {
     /// Every block is in memory: readers never wait and the buffer can be replayed.
     pub fn is_complete(&self) -> bool {
         self.inner.lock().unwrap().blocks.iter().all(Option::is_some)
+    }
+
+    /// Expand a speculative head buffer into a full-track preload when size permits.
+    /// Segments have unknown lengths; put() enforces the same retained-byte budget.
+    pub fn enable_full_preload(&self) -> bool {
+        let mut inner = self.inner.lock().unwrap();
+        if inner.cancelled || inner.error.is_some() || inner.readers != 0 || self.total > FULL_PRELOAD_MAX {
+            return false;
+        }
+        inner.limit = inner.blocks.len();
+        inner.windowed = false;
+        drop(inner);
+        self.changed.notify_waiters();
+        true
+    }
+
+    pub fn has_reader(&self) -> bool {
+        self.inner.lock().unwrap().readers != 0
+    }
+
+    /// Wait for the sequential (non-Range) feeder's next permitted block.
+    async fn wait_sequential_block(&self, idx: usize) -> bool {
+        loop {
+            let changed = self.changed.notified();
+            tokio::pin!(changed);
+            changed.as_mut().enable();
+            {
+                let inner = self.inner.lock().unwrap();
+                if inner.cancelled || inner.error.is_some() { return false; }
+                if idx < inner.limit { return true; }
+            }
+            changed.await;
+        }
     }
 
     /// Whether large files evict already-read blocks outside the playback window.
@@ -483,6 +521,19 @@ impl Shared {
 
     fn put(&self, idx: usize, data: Bytes) {
         let mut inner = self.inner.lock().unwrap();
+        if inner.cancelled || inner.error.is_some() { return; }
+        if inner.speculative && inner.readers == 0 {
+            let retained: u64 = inner.blocks.iter().enumerate()
+                .filter(|(i, _)| *i != idx)
+                .filter_map(|(_, block)| block.as_ref().map(|b| b.len() as u64)).sum();
+            if retained.saturating_add(data.len() as u64) > FULL_PRELOAD_MAX {
+                inner.cancelled = true;
+                drop(inner);
+                self.ready.notify_all();
+                self.changed.notify_waiters();
+                return;
+            }
+        }
         inner.blocks[idx] = Some(data);
         inner.in_flight[idx] = false;
         if !std::mem::replace(&mut inner.ever[idx], true) {
@@ -904,8 +955,9 @@ async fn fetch_with_headers(
         Range::Param(a, b) | Range::Header(a, b) => Some(b - a + 1),
         Range::Whole => None,
     };
-    let mut buf = bytes::BytesMut::with_capacity(expect.or(resp.content_length()).unwrap_or(0) as usize);
+    let mut buf = bytes::BytesMut::with_capacity(expect.or(resp.content_length()).unwrap_or(0).min(1024 * 1024) as usize);
     while let Some(chunk) = tokio::time::timeout(STALL, resp.chunk()).await.map_err(|_| stalled())?.map_err(reqwest::Error::without_url)? {
+        anyhow::ensure!((buf.len() as u64).saturating_add(chunk.len() as u64) <= expect.unwrap_or(FULL_PRELOAD_MAX), "audio response exceeds expected size");
         buf.extend_from_slice(&chunk);
     }
     if let Some(expect) = expect {
@@ -1054,6 +1106,7 @@ pub async fn stream_200_into_shared(
     shared: Arc<Shared>,
     initial: Bytes,
     mut resp: reqwest::Response,
+    ahead: Option<Ahead>,
 ) {
     let n_blocks = shared.total.checked_sub(1).map_or(0, |last| block_of(last) + 1);
     let mut buf = bytes::BytesMut::with_capacity(BLOCK as usize + 64 * 1024);
@@ -1069,6 +1122,16 @@ pub async fn stream_200_into_shared(
     };
 
     while next_idx < n_blocks {
+        if !shared.wait_sequential_block(next_idx).await {
+            shared.mark_finished();
+            return;
+        }
+        if let Some(ahead) = &ahead {
+            while ahead().is_some_and(|s| !Arc::ptr_eq(&s, &shared) && s.filling()) {
+                if !shared.is_alive() { shared.mark_finished(); return; }
+                tokio::time::sleep(Duration::from_millis(250)).await;
+            }
+        }
         let need = expected_len(next_idx);
         while buf.len() >= need && next_idx < n_blocks {
             let need_now = expected_len(next_idx);
@@ -1078,6 +1141,10 @@ pub async fn stream_200_into_shared(
             let block = buf.split_to(need_now).freeze();
             shared.put_block(next_idx, block);
             next_idx += 1;
+            if next_idx < n_blocks && !shared.wait_sequential_block(next_idx).await {
+                shared.mark_finished();
+                return;
+            }
         }
         if next_idx >= n_blocks {
             break;
@@ -1166,6 +1233,7 @@ impl StreamReader {
         {
             let mut inner = shared.inner.lock().unwrap();
             inner.readers += 1;
+            inner.speculative = false;
             inner.limit = inner.blocks.len();
             inner.wants.push((id, 0));
         }
@@ -1740,6 +1808,32 @@ mod tests {
         }
         stopped.expect("a cancelled prefetch kept refreshing its URL").unwrap();
         assert!(weak.upgrade().is_none(), "the prefetch buffer is still held");
+    }
+
+    #[test]
+    fn full_preload_lifts_head_limit_but_keeps_large_files_head_only() {
+        let small = super::Shared::new(8 * 1024 * 1024, 0, None, false, true);
+        assert!(small.enable_full_preload());
+        let inner = small.inner.lock().unwrap();
+        assert_eq!(inner.limit, inner.blocks.len());
+        assert!(!inner.windowed);
+        drop(inner);
+        let large = super::Shared::new(super::FULL_PRELOAD_MAX + 1, 0, None, false, true);
+        assert!(!large.enable_full_preload());
+        assert!(large.is_windowed());
+        let inner = large.inner.lock().unwrap();
+        assert!(inner.limit < inner.blocks.len());
+    }
+
+    #[tokio::test]
+    async fn sequential_prefetch_resumes_when_promoted() {
+        let shared = super::Shared::new(8 * 1024 * 1024, 0, None, false, true);
+        let limit = shared.inner.lock().unwrap().limit;
+        assert!(tokio::time::timeout(Duration::from_millis(20), shared.wait_sequential_block(limit)).await.is_err());
+        assert!(shared.enable_full_preload());
+        assert!(shared.wait_sequential_block(limit).await);
+        shared.cancel();
+        assert!(!shared.wait_sequential_block(limit).await);
     }
 
     #[tokio::test]
