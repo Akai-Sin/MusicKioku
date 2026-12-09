@@ -21,7 +21,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 if [[ -z "$VERSION" ]]; then
-  VERSION="$(sed -nE 's/^version\s*=\s*"([^"]+)".*/\1/p' Cargo.toml | head -n1)"
+  VERSION="$(cargo metadata --no-deps --format-version=1 --locked | python3 -c 'import sys,json; print(json.load(sys.stdin)["packages"][0]["version"])')"
 fi
 
 if [[ ! -f "$BIN_PATH" ]]; then

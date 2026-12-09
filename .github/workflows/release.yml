@@ -1,13 +1,18 @@
-name: Release YTM RS
+name: Release MusicKioku
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/release.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified build to GitHub Releases
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
-  group: ytm-rs-release
+  group: musickioku-release
   cancel-in-progress: false
 jobs:
   build-windows:
@@ -44,10 +49,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Installer dependencies unavailable" }
           .\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN -ExtensionsDir "_exts\extensions"
           New-Item -ItemType Directory -Force release-assets | Out-Null
-          Copy-Item (Get-ChildItem dist/*-setup-*-win64.exe | Select-Object -First 1).FullName release-assets/YTM-RS-Setup.exe
-          Copy-Item (Get-ChildItem dist/*-portable-*-win64.zip | Select-Object -First 1).FullName release-assets/YTM-RS-Portable.zip
-          Copy-Item (Get-ChildItem dist/*-source.zip | Select-Object -First 1).FullName release-assets/YTM-RS-Source.zip
-          $exe = [IO.File]::ReadAllBytes((Resolve-Path release-assets/YTM-RS-Setup.exe))
+          Copy-Item dist/MusicKioku-Setup.exe release-assets/MusicKioku-Setup.exe
+          Copy-Item dist/MusicKioku-Portable.zip release-assets/MusicKioku-Portable.zip
+          Copy-Item dist/MusicKioku-Source.zip release-assets/MusicKioku-Source.zip
+          $exe = [IO.File]::ReadAllBytes((Resolve-Path release-assets/MusicKioku-Setup.exe))
           if ($exe.Length -lt 1024 -or $exe[0] -ne 77 -or $exe[1] -ne 90) { throw "Invalid Windows executable" }
           $offset = [BitConverter]::ToInt32($exe, 60)
           if ([BitConverter]::ToUInt32($exe, $offset) -ne 0x4550 -or [BitConverter]::ToUInt16($exe, $offset + 4) -ne 0x8664) { throw "Expected Windows x64 PE" }
@@ -55,20 +60,21 @@ jobs:
           $sums | Set-Content -Encoding ascii release-assets/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: YTM-RS-Windows
+          name: MusicKioku-Windows
           path: release-assets/*
           if-no-files-found: error
       - name: Publish release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view YTM-RS --repo "$env:GITHUB_REPOSITORY" 2>$null
+          gh release view MusicKioku --repo "$env:GITHUB_REPOSITORY" 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release edit YTM-RS --repo "$env:GITHUB_REPOSITORY" --title "YTM RS" --notes "" --draft=false --prerelease=false
+            gh release edit MusicKioku --repo "$env:GITHUB_REPOSITORY" --title "MusicKioku" --draft=false --prerelease=false
             if ($LASTEXITCODE -ne 0) { throw "Could not update release" }
-            gh release upload YTM-RS --repo "$env:GITHUB_REPOSITORY" release-assets/YTM-RS-Setup.exe release-assets/YTM-RS-Portable.zip release-assets/YTM-RS-Source.zip release-assets/SHA256SUMS.txt --clobber
+            gh release upload MusicKioku --repo "$env:GITHUB_REPOSITORY" release-assets/MusicKioku-Setup.exe release-assets/MusicKioku-Portable.zip release-assets/MusicKioku-Source.zip release-assets/SHA256SUMS.txt --clobber
           } else {
-            gh release create YTM-RS --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "YTM RS" --notes "" release-assets/YTM-RS-Setup.exe release-assets/YTM-RS-Portable.zip release-assets/YTM-RS-Source.zip release-assets/SHA256SUMS.txt
+            gh release create MusicKioku --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "MusicKioku" --notes "A native music client focused on audio quality, playback performance, and extensibility. Includes Windows installer, portable build, source code, and SHA-256 checksums." release-assets/MusicKioku-Setup.exe release-assets/MusicKioku-Portable.zip release-assets/MusicKioku-Source.zip release-assets/SHA256SUMS.txt
           }
           if ($LASTEXITCODE -ne 0) { throw "Release publication failed" }
