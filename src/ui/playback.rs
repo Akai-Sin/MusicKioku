@@ -1056,15 +1056,18 @@ impl App {
 
     /// Fetch whatever plays after the current track so skipping is instant.
     pub(super) fn prefetch_next(&self) {
-        if let Some(t) = self.queue.upcoming()
+        let next = self.queue.upcoming();
+        let second = self.queue.upcoming_second().filter(|t| next.is_none_or(|n| n.id != t.id));
+        let Some(ticket) = self.backend.plan_prefetch(next.map(|t| t.id.as_str()), second.map(|t| t.id.as_str())) else { return };
+        if let Some(t) = next
             && self.staged.as_ref().is_none_or(|s| s.track.id != t.id)
         {
             self.backend.remember_track(t);
-            self.backend.request(Req::Prefetch { video_id: t.id.clone(), song_of: self.song_of(t) });
+            self.backend.request(Req::Prefetch { video_id: t.id.clone(), song_of: self.song_of(t), ticket });
         }
-        if let Some(t2) = self.queue.upcoming_second() {
+        if let Some(t2) = second {
             self.backend.remember_track(t2);
-            self.backend.request(Req::WarmTrack(t2.clone()));
+            self.backend.request(Req::WarmTrack { track: t2.clone(), ticket });
         }
     }
 

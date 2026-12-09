@@ -660,7 +660,7 @@ ext-smart-priority-desc = Automatically promotes fast, reliable sources and cool
 ext-hedged-lookup = Hedged concurrent lookup
 ext-hedged-lookup-desc = Starts the next source after 0.8s if the primary source has not responded yet
 ext-preload-queue = Pre-buffer upcoming tracks
-ext-preload-queue-desc = Warms up upcoming tracks in the background for instant track switching
+ext-preload-queue-desc = Downloads the next track in the background (up to 256 MiB), prioritizes playback, and resolves the following extension source in advance
 ext-allow-lossy-fallback = Fallback to HQ extension audio (AAC/MP3 320k)
 ext-allow-lossy-fallback-desc = Plays JioSaavn 320 kbps AAC or MP3 from extensions before falling back to YouTube Music when no FLAC exists
 ext-cooldown-badge = Cooldown
@@ -714,3 +714,5 @@ song-info-track-id = Track ID
 song-info-trace = Extension routing trace
 song-info-waiting-stream = Resolving stream parameters…
 song-info-switch-stream = Switch audio stream live
+
+song-info-next-buffer = Next track buffer

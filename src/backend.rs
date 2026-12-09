@@ -120,7 +120,7 @@ pub enum Req {
     /// The animated cover standing in for a song's cover, if it has one.
     Canvas(Track),
     /// Resolve and download a track ahead of time so skipping to it is instant.
-    Prefetch { video_id: String, song_of: Option<Track> },
+    Prefetch { video_id: String, song_of: Option<Track>, ticket: u64 },
     /// Open and queue the next track's decoder ahead of the current song's end for gapless playback.
     StageNext { video_id: String, after: u64, generation: u64, song_of: Option<Track>, fallback_duration_ms: u64 },
     /// A staged gapless track began playing: promote its buffer to `current` and report the play.
@@ -162,7 +162,7 @@ pub enum Req {
     /// Run all enabled audio extensions on `track` for UI diagnostics ("Try it on this song").
     TestExt(Track),
     /// Speculatively warm metadata + head buffer for an upcoming or hovered track so clicks start faster.
-    WarmTrack(Track),
+    WarmTrack { track: Track, ticket: u64 },
     SpotifyHome,
     SpotifyLibrary,
     SpotifySearch(String),
@@ -234,7 +234,7 @@ impl Req {
             Req::Logout => crate::tr!("settings-sign-out"),
             Req::Reachable => crate::tr!("settings-network"),
             Req::TestExt(_) => crate::tr!("settings-extensions"),
-            Req::WarmTrack(_) => crate::tr!("settings-playback"),
+            Req::WarmTrack { .. } => crate::tr!("settings-playback"),
             Req::SpotifyHome | Req::SpotifyLibrary | Req::SpotifySearch(_) | Req::SpotifyPlaylist(_) | Req::SpotifyAlbum(_) | Req::SpotifyArtist(_) | Req::SpotifySetLiked { .. } | Req::SpotifyCreatePlaylist { .. } | Req::SpotifyAddToPlaylist { .. } => "Spotify",
             Req::StoreAddRepo(_) | Req::StoreRefreshAll | Req::StoreInstall(_) => crate::tr!("ext-store-title"),
         }
@@ -242,7 +242,7 @@ impl Req {
 
     /// Background requests fail quietly (logged, no toast).
     fn quiet(&self) -> bool {
-        matches!(self, Req::Suggest { .. } | Req::Account | Req::Channels | Req::ServerQueue | Req::SongRating { .. } | Req::Art { .. } | Req::Radio { smart: true, .. } | Req::Prefetch { .. } | Req::StageNext { .. } | Req::GaplessStarted { .. } | Req::HomeMore(_) | Req::Lyrics(_) | Req::Segments { .. } | Req::ArtistPicture { .. } | Req::MusicVideo(_) | Req::LyricsExtras { .. } | Req::Comments { .. } | Req::CommentsPage { .. } | Req::CommentAction { .. } | Req::Related { .. } | Req::Reachable | Req::TestExt(_) | Req::WarmTrack(_) | Req::SpotifySetLiked { .. } | Req::StoreAddRepo(_) | Req::StoreRefreshAll | Req::StoreInstall(_))
+        matches!(self, Req::Suggest { .. } | Req::Account | Req::Channels | Req::ServerQueue | Req::SongRating { .. } | Req::Art { .. } | Req::Radio { smart: true, .. } | Req::Prefetch { .. } | Req::StageNext { .. } | Req::GaplessStarted { .. } | Req::HomeMore(_) | Req::Lyrics(_) | Req::Segments { .. } | Req::ArtistPicture { .. } | Req::MusicVideo(_) | Req::LyricsExtras { .. } | Req::Comments { .. } | Req::CommentsPage { .. } | Req::CommentAction { .. } | Req::Related { .. } | Req::Reachable | Req::TestExt(_) | Req::WarmTrack { .. } | Req::SpotifySetLiked { .. } | Req::StoreAddRepo(_) | Req::StoreRefreshAll | Req::StoreInstall(_))
     }
 }
 
@@ -1144,6 +1144,22 @@ const EARLY_VIDEO_AFTER: std::time::Duration = std::time::Duration::from_millis(
 /// A prefetch has until the song before it ends.
 const PREFETCH_SONG_WAIT: std::time::Duration = std::time::Duration::from_secs(20);
 
+#[derive(Default)]
+struct PreloadPlan {
+    ticket: u64,
+    generation: u64,
+    next: Option<String>,
+    second: Option<String>,
+}
+
+struct WarmSource {
+    id: String,
+    epoch: u64,
+    at: std::time::Instant,
+    resolved: crate::ext::ResolvedExtStream,
+    trace: Vec<crate::ext::ResolveTraceStep>,
+}
+
 #[derive(Clone)]
 pub struct Backend {
     rt: Arc<Runtime>,
@@ -1183,7 +1199,8 @@ pub struct Backend {
     ext: Arc<crate::ext::ExtManager>,
     spotify: Arc<crate::spotify::SpotifyService>,
     tracks: Arc<std::sync::Mutex<HashMap<String, Track>>>,
-    hot_streams: Arc<std::sync::Mutex<std::collections::VecDeque<(String, Arc<Shared>)>>>,
+    preload_plan: Arc<std::sync::Mutex<PreloadPlan>>,
+    warm_source: Arc<std::sync::Mutex<Option<WarmSource>>>,
 }
 
 impl Backend {
@@ -1227,7 +1244,7 @@ impl Backend {
             notify_cb,
         );
         let spotify = crate::spotify::SpotifyService::new(data_dir.clone());
-        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, lyrics, translate, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), backup_stream: Default::default(), clean: Default::default(), visionos_hls: Default::default(), songs: Default::default(), batch: Default::default(), ext, spotify, tracks: Default::default(), hot_streams: Default::default() };
+        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, lyrics, translate, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), backup_stream: Default::default(), clean: Default::default(), visionos_hls: Default::default(), songs: Default::default(), batch: Default::default(), ext, spotify, tracks: Default::default(), preload_plan: Default::default(), warm_source: Default::default() };
         backend.keep_signed_in();
         Ok(backend)
     }
@@ -1253,11 +1270,15 @@ impl Backend {
     }
 
     pub fn clear_ext_prefetch(&self) {
-        if let Some((_, s)) = self.prefetched.lock().unwrap().take() {
-            s.cancel();
-        }
-        for (_, s) in self.hot_streams.lock().unwrap().drain(..) {
-            s.cancel();
+        {
+            let mut plan = self.preload_plan.lock().unwrap();
+            plan.ticket = plan.ticket.wrapping_add(1);
+            plan.next = None;
+            plan.second = None;
+            if let Some((_, s)) = self.prefetched.lock().unwrap().take() {
+                s.cancel();
+            }
+            self.warm_source.lock().unwrap().take();
         }
         self.audio.status.staged_gen.store(0, Ordering::Release);
         self.audio.send(AudioCmd::ClearNext);
@@ -1282,49 +1303,95 @@ impl Backend {
         Some((info, fetched, blocks, total))
     }
 
-    fn take_hot_stream(&self, video_id: &str) -> Option<Arc<Shared>> {
-        let mut guard = self.hot_streams.lock().unwrap();
-        let pos = guard.iter().position(|(id, _)| id == video_id)?;
-        let (_, shared) = guard.remove(pos)?;
-        self.stream_usable(&shared).then_some(shared)
+    /// Called synchronously by the UI when the upcoming queue changes. A ticket prevents
+    /// old async source lookups from installing a buffer for an obsolete queue.
+    pub fn plan_prefetch(&self, next: Option<&str>, second: Option<&str>) -> Option<u64> {
+        let enabled = self.ext.health().prefs().preload_queue;
+        let (next, second) = if enabled { (next, second) } else { (None, None) };
+        let generation = self.audio.status.wanted_gen.load(Ordering::Acquire);
+        let mut plan = self.preload_plan.lock().unwrap();
+        if plan.generation == generation && plan.next.as_deref() == next && plan.second.as_deref() == second {
+            return None;
+        }
+        let next_changed = plan.generation != generation || plan.next.as_deref() != next;
+        plan.ticket = plan.ticket.wrapping_add(1);
+        plan.generation = generation;
+        plan.next = next.map(str::to_owned);
+        plan.second = second.map(str::to_owned);
+        if next_changed {
+            if let Some((_, old)) = self.prefetched.lock().unwrap().take() {
+                old.cancel();
+            }
+        }
+        let mut warm = self.warm_source.lock().unwrap();
+        if warm.as_ref().is_some_and(|s| Some(s.id.as_str()) != next && Some(s.id.as_str()) != second) {
+            warm.take();
+        }
+        Some(plan.ticket)
     }
 
-    async fn warm_track(&self, track: Track) {
-        if !self.ext.health().prefs().preload_queue {
+    fn preload_valid(&self, ticket: u64, epoch: u64) -> bool {
+        let plan = self.preload_plan.lock().unwrap();
+        plan.ticket == ticket
+            && plan.generation == self.audio.status.wanted_gen.load(Ordering::Acquire)
+            && self.ext.source_epoch() == epoch
+            && self.ext.health().prefs().preload_queue
+    }
+
+    /// A background transfer yields whenever the current track has less than 30 seconds
+    /// of contiguous audio ahead of the playhead. Unknown/windowed heads are conservative.
+    fn playback_needs_bandwidth(&self) -> Option<Arc<Shared>> {
+        let current = self.current.lock().unwrap().as_ref().map(|(_, s)| s.clone())?;
+        let headroom = current.head_in_memory().saturating_sub(self.audio.status.position());
+        (current.filling() && headroom < std::time::Duration::from_secs(30)).then_some(current)
+    }
+
+    fn prefetch_ahead(&self, buffer: &Arc<Shared>) -> stream::Ahead {
+        let this = self.clone();
+        let buffer = Arc::downgrade(buffer);
+        Arc::new(move || {
+            let buffer = buffer.upgrade()?;
+            if buffer.has_reader() { return None; }
+            this.playback_needs_bandwidth()
+        })
+    }
+
+    /// Only resolve the second upcoming track's extension source. Do not download its
+    /// audio; keep a short-lived result, consumed by the normal validation/probe path.
+    async fn warm_track(&self, track: Track, ticket: u64) {
+        let epoch = self.ext.source_epoch();
+        if !self.preload_valid(ticket, epoch) || matches!(self.ext.source_mode(), crate::ext::SourceMode::NativeOnly) {
             return;
         }
         self.remember_track(&track);
-        let id = track.id.clone();
-        if self.hot_streams.lock().unwrap().iter().any(|(k, s)| k == &id && self.stream_usable(s))
-            || self.prefetched.lock().unwrap().as_ref().is_some_and(|(k, _)| k == &id)
-            || self.current.lock().unwrap().as_ref().is_some_and(|(k, _)| k == &id)
+        let mut input = ext_input_from_track(&track, true);
+        if let Some(sp) = self.spotify.cached_track(&track.id) {
+            input.isrc = sp.isrc;
+        }
+        let (resolved, trace) = self.ext.resolve_audio_excluding(input, crate::ext::PREFETCH_EXT_WAIT, &[]).await;
+        let Some(resolved) = resolved else { return };
+        let plan = self.preload_plan.lock().unwrap();
+        if plan.ticket == ticket && plan.generation == self.audio.status.wanted_gen.load(Ordering::Acquire)
+            && self.ext.source_epoch() == epoch && plan.second.as_deref() == Some(track.id.as_str())
+            && self.ext.health().prefs().preload_queue
         {
-            return;
+            *self.warm_source.lock().unwrap() = Some(WarmSource { id: track.id, epoch, at: std::time::Instant::now(), resolved, trace });
         }
-        let epoch = self.ext.source_epoch();
-        if let Ok(shared) = self.open_stream(&id, true).await {
-            if self.ext.source_epoch() != epoch {
-                shared.cancel();
-                return;
-            }
-            let from_ext = shared.get_info().is_some_and(|i| i.ext_id.is_some());
-            if !from_ext && !matches!(self.ext.source_mode(), crate::ext::SourceMode::NativeOnly) {
-                // Avoid poisoning warm cache with a background YT fallback when extensions might hit on play.
-                shared.cancel();
-                return;
-            }
-            let mut guard = self.hot_streams.lock().unwrap();
-            if self.ext.source_epoch() != epoch || guard.iter().any(|(k, _)| k == &id) {
-                shared.cancel();
-                return;
-            }
-            while guard.len() >= 4 {
-                if let Some((_, old)) = guard.pop_front() {
-                    old.cancel();
-                }
-            }
-            guard.push_back((id, shared));
+    }
+
+    fn take_warm_source(&self, id: &str) -> Option<WarmSource> {
+        let mut slot = self.warm_source.lock().unwrap();
+        if slot.as_ref().is_some_and(|s| s.epoch != self.ext.source_epoch() || s.at.elapsed() > std::time::Duration::from_secs(45)) {
+            slot.take();
         }
+        slot.take_if(|s| s.id == id)
+    }
+
+    pub fn next_stream_telemetry(&self) -> Option<(usize, usize, u64)> {
+        let shared = self.prefetched.lock().unwrap().as_ref().map(|(_, s)| s.clone())
+            .or_else(|| self.staged.lock().unwrap().as_ref().map(|(_, _, s)| s.clone()))?;
+        if !self.stream_usable(&shared) { return None; }
+        Some(shared.buffer_progress())
     }
 
     /// Refresh the session's cookies every few minutes, as an open YouTube tab does:
@@ -1972,8 +2039,8 @@ impl Backend {
                 }
                 Req::MusicVideo(song) => Resp::MusicVideo { video: self.music_video(&song).await?, song: song.id },
                 Req::Canvas(track) => Resp::Canvas { clip: crate::canvas::find(&self.http(), &self.data_dir, &track).await, video_id: track.id },
-                Req::Prefetch { video_id, song_of } => {
-                    self.prefetch(video_id, song_of).await?;
+                Req::Prefetch { video_id, song_of, ticket } => {
+                    self.prefetch(video_id, song_of, ticket).await?;
                     return Ok(None);
                 }
                 Req::StageNext { video_id, after, generation, song_of, fallback_duration_ms } => {
@@ -2170,8 +2237,8 @@ impl Backend {
                     Resp::Reachable(ok)
                 }
                 Req::TestExt(track) => Resp::ExtTest(self.ext.test_track(ext_input_from_track(&track, false)).await),
-                Req::WarmTrack(track) => {
-                    self.warm_track(track).await;
+                Req::WarmTrack { track, ticket } => {
+                    self.warm_track(track, ticket).await;
                     return Ok(None);
                 }
                 Req::SpotifyHome => Resp::SpotifyHome(Box::new(self.handle_spotify_res("home", self.spotify.home().await))),
@@ -2354,50 +2421,46 @@ impl Backend {
         Ok(Resp::Uploaded { done, failed })
     }
 
-    /// Open the next song's stream ahead of time, once the playing one has downloaded.
-    /// `song_of`: the music video it stands for, whose song version is what will play.
-    async fn prefetch(&self, video_id: String, song_of: Option<Track>) -> anyhow::Result<()> {
-        // For the play it was asked during: a skip in the meantime makes it moot, and so
-        // does a later prefetch (the queue changed: another song is next now).
-        static LATEST: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-        let ticket = LATEST.fetch_add(1, Ordering::Relaxed) + 1;
-        let generation = self.audio.status.wanted_gen.load(Ordering::Relaxed);
-        // Looked up now, so the play doesn't wait for it.
+    /// Resolve the next song as soon as playback has safe headroom, then let the
+    /// background workers fill it completely while yielding to the playing stream.
+    async fn prefetch(&self, video_id: String, song_of: Option<Track>, ticket: u64) -> anyhow::Result<()> {
+        let epoch = self.ext.source_epoch();
+        if !self.preload_valid(ticket, epoch) { return Ok(()); }
         let video_id = if video_id.starts_with("sp:") {
             video_id
         } else {
             match self.song_version(&video_id, song_of.as_ref(), PREFETCH_SONG_WAIT).await {
-                Some(song) => song.id,
+                Some(song) => {
+                    self.remember_track(&song);
+                    song.id
+                }
                 None => video_id,
             }
         };
-        let moot = || {
-            self.audio.status.wanted_gen.load(Ordering::Relaxed) != generation
-                || LATEST.load(Ordering::Relaxed) != ticket
-                || self.prefetched.lock().unwrap().as_ref().is_some_and(|(id, _)| *id == video_id)
-        };
-        if moot() {
+        while self.playback_needs_bandwidth().is_some() {
+            if !self.preload_valid(ticket, epoch) { return Ok(()); }
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        }
+        if !self.preload_valid(ticket, epoch) { return Ok(()); }
+        if self.prefetched.lock().unwrap().as_ref().is_some_and(|(id, s)| id == &video_id && self.stream_usable(s))
+            || self.staged.lock().unwrap().as_ref().is_some_and(|(_, id, s)| id == &video_id && self.stream_usable(s))
+        {
             return Ok(());
         }
-        // The URL is looked up meanwhile, but the playing song finishes downloading
-        // first: it gets the whole bandwidth.
-        let backup_stream = self.backup_stream.load(Ordering::Relaxed);
-        let playing = self.current.lock().unwrap().as_ref().map(|(_, s)| s.clone());
-        let (found, ()) = tokio::join!(self.find_stream(&video_id, true), async {
-            if let Some(s) = playing {
-                s.finished().await;
-            }
-        });
-        if moot() {
+        let found = self.find_stream(&video_id, true).await?;
+        let plan = self.preload_plan.lock().unwrap();
+        if plan.ticket != ticket || plan.generation != self.audio.status.wanted_gen.load(Ordering::Acquire)
+            || self.ext.source_epoch() != epoch || !self.ext.health().prefs().preload_queue
+            || self.staged.lock().unwrap().as_ref().is_some_and(|(_, id, s)| id == &video_id && self.stream_usable(s))
+        {
+            // Non-Range sources may already have an active feeder.
+            match found { Found::Saved(s) | Found::Ext(s, _) => s.cancel(), Found::Url(..) => {} }
             return Ok(());
         }
-        let mut prefetched = self.prefetched.lock().unwrap();
-        if self.backup_stream.load(Ordering::Relaxed) != backup_stream {
-            return Ok(());
-        }
-        log::debug!("prefetch {video_id}");
-        let shared = self.start_stream(&video_id, found?, true);
-        if let Some((_, old)) = prefetched.replace((video_id, shared)) {
+        let shared = self.start_stream(&video_id, found, true);
+        shared.enable_full_preload();
+        log::debug!("adaptive preload {video_id}");
+        if let Some((_, old)) = self.prefetched.lock().unwrap().replace((video_id, shared)) {
             old.cancel();
         }
         Ok(())
@@ -2594,8 +2657,7 @@ impl Backend {
                 Some(r)
             }
             (r, st) => r.or(st),
-        }
-        .or_else(|| self.take_hot_stream(&video_id));
+        };
         let shared = match ready {
             Some(s) => {
                 log::debug!("play {video_id} (gen {generation}): using buffered stream");
@@ -2700,7 +2762,7 @@ impl Backend {
     }
 
     fn stream_usable(&self, s: &Arc<Shared>) -> bool {
-        s.error().is_none() && !(self.visionos_hls.load(Ordering::Relaxed) && s.segments.is_none() && !s.is_complete())
+        (s.is_alive() || s.is_complete()) && s.error().is_none() && !(self.visionos_hls.load(Ordering::Relaxed) && s.segments.is_none() && !s.is_complete())
     }
 
     fn cancel_if_not_current(&self, s: &Arc<Shared>) {
@@ -3110,7 +3172,14 @@ impl Backend {
 
         for _attempt in 0..4 {
             let t0 = std::time::Instant::now();
-            let (resolved_opt, steps) = self.ext.resolve_audio_excluding(input.clone(), timeout, &excluded).await;
+            let (resolved_opt, steps) = if excluded.is_empty() && !input.again {
+                match self.take_warm_source(video_id) {
+                    Some(warm) => (Some(warm.resolved), warm.trace),
+                    None => self.ext.resolve_audio_excluding(input.clone(), timeout, &excluded).await,
+                }
+            } else {
+                self.ext.resolve_audio_excluding(input.clone(), timeout, &excluded).await
+            };
             all_trace.extend(steps);
             let Some(resolved) = resolved_opt else {
                 break;
@@ -3279,8 +3348,9 @@ impl Backend {
                 let shared = Shared::ext_feed(total, duration_ms, ahead, lossless);
                 shared.set_info(info.clone());
                 let feeder = shared.clone();
+                let priority = ahead.then(|| self.prefetch_ahead(&shared));
                 self.rt.spawn(async move {
-                    stream::stream_200_into_shared(feeder, initial, resp).await;
+                    stream::stream_200_into_shared(feeder, initial, resp, priority).await;
                 });
                 let wait_buf = shared.clone();
                 let _ = tokio::task::spawn_blocking(move || {
@@ -3319,8 +3389,9 @@ impl Backend {
                 if let Some((media, headers)) = maybe_dl {
                     let this = self.clone();
                     let buffer = shared.clone();
+                    let ahead = prefetch.then(|| self.prefetch_ahead(&shared));
                     self.rt.spawn(async move {
-                        stream::download_with_headers(this.http(), media, String::new(), buffer, None, headers).await;
+                        stream::download_behind_with_headers(this.http(), media, String::new(), buffer, None, ahead, headers).await;
                     });
                 }
                 return shared;
@@ -3350,8 +3421,9 @@ impl Backend {
         }
         let refresh = Some(self.refresher(source, video_id, &s));
         let (this, buffer) = (self.clone(), shared.clone());
+        let ahead = prefetch.then(|| self.prefetch_ahead(&shared));
         self.rt.spawn(async move {
-            stream::download(this.http(), s.media, s.user_agent, buffer.clone(), refresh).await;
+            stream::download_behind(this.http(), s.media, s.user_agent, buffer.clone(), refresh, ahead).await;
             // Fresh visionOS file URLs refused too: YouTube wants a PO token for them
             // here, past the first MiB. Its HLS segments play without one; the song
             // reopens where it stopped, and the rest of the session goes that way.

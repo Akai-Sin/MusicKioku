@@ -549,7 +549,7 @@ ext-smart-priority-desc = Tự đánh giá tốc độ & tỉ lệ thành công 
 ext-hedged-lookup = Tra song song đa nguồn
 ext-hedged-lookup-desc = Tự gọi thêm nguồn dự phòng sau 0.8 giây nếu nguồn đầu phản hồi chậm
 ext-preload-queue = Nạp đệm trước bài tiếp theo
-ext-preload-queue-desc = Tải sẵn phần đầu của các bài sắp phát để bấm chuyển bài không phải đợi
+ext-preload-queue-desc = Tải trước bài kế tiếp trong nền (tối đa 256 MiB), ưu tiên bài đang phát và tìm trước nguồn Extension của bài sau nữa
 ext-allow-lossy-fallback = Phát nguồn dự phòng chất lượng cao (AAC/MP3 320k)
 ext-allow-lossy-fallback-desc = Ưu tiên luồng AAC 320 kbps (JioSaavn) hoặc MP3 320k từ tiện ích trước khi chuyển về YouTube Music khi không có FLAC
 ext-cooldown-badge = Tạm nghỉ
@@ -603,3 +603,5 @@ song-info-track-id = Mã bài hát
 song-info-trace = Nhật ký định tuyến tiện ích
 song-info-waiting-stream = Đang lấy thông số luồng nhạc…
 song-info-switch-stream = Đổi luồng phát trực tiếp
+
+song-info-next-buffer = Bộ đệm bài kế tiếp

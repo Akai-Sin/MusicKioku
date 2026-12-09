@@ -190,6 +190,7 @@ pub fn settings(app: &mut App, ui: &mut Ui) {
         if prefs_changed {
             ext_mgr.health().set_prefs(prefs);
             app.backend.clear_ext_prefetch();
+            app.prefetch_next();
         }
 
         divider(ui);
