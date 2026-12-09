@@ -7,7 +7,6 @@
 
   <p>
     <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/Release-YTM%20RS-2563eb?style=flat-square" alt="Latest Release"></a>
-    <a href="https://github.com/vtungo7/ytm-rs-lossless"><img src="https://img.shields.io/badge/Fork%20of-vtungo7%2Fytm--rs--lossless-ff4e45?style=flat-square" alt="Based on vtungo7/ytm-rs-lossless"></a>
     <img src="https://img.shields.io/badge/Spotify-Native%20Integration-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native Integration">
     <img src="https://img.shields.io/badge/Audio-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect Audio, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -25,7 +24,6 @@
     <a href="#features"><img src="https://img.shields.io/badge/FEATURES-Explore-16a34a?style=for-the-badge" alt="Features"></a>
     <a href="#screenshots"><img src="https://img.shields.io/badge/SCREENSHOTS-Gallery-7c3aed?style=for-the-badge" alt="Screenshots"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/BUILD-From_Source-ea580c?style=for-the-badge" alt="Build from Source"></a>
-    <a href="https://github.com/grapedjuice/ytm-rs"><img src="https://img.shields.io/badge/UPSTREAM-ytm--rs-1f2937?style=for-the-badge&logo=github" alt="Upstream ytm-rs"></a>
   </p>
 </div>
 
@@ -33,15 +31,11 @@
   <img src="docs/screenshots/hero-demo.png" alt="YTM RS hero showcase showing Now Playing, synced lyrics, and dual-service workspace" width="100%">
 </p>
 
-> [!IMPORTANT]
-> **Fork Attribution:** YTM RS is independently developed from **[vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless)**, which builds on **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** (licensed under [`GPL-3.0-only`](LICENSE)).
-> It retains upstream's native Rust desktop architecture, themes, synced karaoke lyrics, downloads, Listen Together, and desktop integrations while expanding it into a dual-platform lossless + audiophile client.
-
 ---
 
 ## Table of Contents
 
-- [What This Fork Adds](#what-this-fork-adds)
+- [Feature Overview](#feature-overview)
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Installation](#installation)
@@ -52,21 +46,21 @@
 
 ---
 
-## What This Fork Adds
+## Feature Overview
 
-| Capability | Original `ytm-rs` | YTM RS |
-| --- | --- | --- |
-| Native Rust UI & Audio (`egui` + `rodio`) | Yes | Yes |
-| YouTube Music Feed, Library, Uploads & Radio | Yes | Yes |
-| **Dual-Platform Workspace (`YouTube \| Spotify`)** | Transfer only | Native **Spotify Home, Library, Search, Likes, Playlists & Radio** |
-| **Spotify Next-Track Recommendations** | N/A | Automatic **Spotify Radio / Mix continuation** from Search & Home |
-| **In-Queue Mix Modes** | Smart Shuffle | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
-| **Bit-Perfect Audio Mode** | No (always runs mixer/DSP) | Full **DSP bypass + hardware sample-rate matching** telemetry |
-| **Spotify-Style AutoMix & Crossfade** | Linear Crossfade | **AutoMix** (BPM onset estimate, `-46 dB` intro skip, cosine equal-power & **140 Hz DJ bass-swap**) + linear Crossfade |
-| **Lossless FLAC Stream & Download Bridge** | `.m4a` / `.opus` | Multi-source lossless resolution, container-verified **`.flac` downloads** & live stream switching |
-| **Song Info Stream Inspector** | Basic track metadata | Live **codec, bit depth, sample rate, routing mode, buffer progress & Bit-Perfect/AutoMix specs** |
-| **Extension Repo Store** | Manual extension folders | Import community extensions via **GitHub / GitLab / Codeberg** URLs + source priority routing |
-| **Adaptive Next-Track Preloading** | Head-buffer prefetch | Full next-track preloading when feasible, playback priority & advance extension source resolution |
+| Capability | Description |
+| --- | --- |
+| Native Rust UI & Audio (`egui` + `rodio`) | Native desktop application, no Electron |
+| YouTube Music Feed, Library, Uploads & Radio | Native integration |
+| **Dual-Platform Workspace (`YouTube \| Spotify`)** | Native **Spotify Home, Library, Search, Likes, Playlists & Radio** |
+| **Spotify Next-Track Recommendations** | Automatic **Spotify Radio / Mix continuation** from Search & Home |
+| **In-Queue Mix Modes** | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
+| **Bit-Perfect Audio Mode** | Full **DSP bypass + hardware sample-rate matching** telemetry |
+| **Spotify-Style AutoMix & Crossfade** | **AutoMix** (BPM onset estimate, `-46 dB` intro skip, cosine equal-power & **140 Hz DJ bass-swap**) + linear Crossfade |
+| **Lossless FLAC Stream & Download Bridge** | Multi-source lossless resolution, container-verified **`.flac` downloads** & live stream switching |
+| **Song Info Stream Inspector** | Live **codec, bit depth, sample rate, routing mode, buffer progress & Bit-Perfect/AutoMix specs** |
+| **Extension Repo Store** | Import community extensions via **GitHub / GitLab / Codeberg** URLs + source priority routing |
+| **Adaptive Next-Track Preloading** | Full next-track preloading when feasible, playback priority & advance extension source resolution |
 
 ---
 
@@ -106,7 +100,7 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 - **Local Vault Storage:** Account sessions (`SAPISID` / Spotify `sp_dc`) use Windows Credential Manager or the OS keyring. On Unix-like systems, an owner-only local file may be used if the keyring is unavailable. Extension settings remain in local `storage.json`.
 
 <details>
-<summary><b>Everything carried over from upstream ytm-rs</b></summary>
+<summary><b>Additional Features</b></summary>
 
 - **30 Built-in Themes:** Adapted from Better Lyrics community presets (Apple Music, Material 3, Spicy, Spinning Record, reCover, Fluent, Classic, custom `theme.conf` / Windows 11 Mica & Acrylic).
 - **Karaoke Lyrics:** Word-by-word timing, multi-provider fallback, romanization, and translations.
@@ -200,8 +194,8 @@ Optional Last.fm build support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SE
 
 ## License & Acknowledgements
 
-Licensed under **[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE)**, inherited from upstream.
+Licensed under **[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE)**.
 
-- **Upstream Projects:** [vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless), [grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs) & all upstream contributors.
+- **Copyright and attribution:** See [`NOTICE.md`](NOTICE.md).
 - **Core Stack:** [egui / eframe](https://github.com/emilk/egui), [rodio](https://github.com/RustAudio/rodio), [Symphonia](https://github.com/pdeljanov/Symphonia), [rquickjs](https://github.com/DelSkayn/rquickjs), [wry](https://github.com/tauri-apps/wry), [yt-dlp/ejs](https://github.com/yt-dlp/ejs), [SongRec](https://github.com/marin-m/SongRec), and Better Lyrics themes & providers.
 - **License Disclaimer:** This software is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify.

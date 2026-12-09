@@ -7,7 +7,6 @@
 
   <p>
     <a href="https://github.com/Akai-Sin/YTM-RS/releases"><img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-YTM%20RS-2563eb?style=flat-square" alt="Phát hành mới nhất"></a>
-    <a href="https://github.com/vtungo7/ytm-rs-lossless"><img src="https://img.shields.io/badge/Fork%20t%E1%BB%AB-vtungo7%2Fytm--rs--lossless-ff4e45?style=flat-square" alt="Phát triển từ vtungo7/ytm-rs-lossless"></a>
     <img src="https://img.shields.io/badge/Spotify-T%C3%ADch%20h%E1%BB%A3p%20Native-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native">
     <img src="https://img.shields.io/badge/%C3%82m%20thanh-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -25,7 +24,6 @@
     <a href="#tính-năng-nổi-bật"><img src="https://img.shields.io/badge/T%C3%8DNH_N%C4%82NG-Kh%C3%A1m_ph%C3%A1-16a34a?style=for-the-badge" alt="Tính năng"></a>
     <a href="#hình-ảnh-demo"><img src="https://img.shields.io/badge/DEMO-%E1%BA%A2nh_giao_di%E1%BB%87n-7c3aed?style=for-the-badge" alt="Ảnh demo"></a>
     <a href="#tự-biên-dịch-từ-mã-nguồn"><img src="https://img.shields.io/badge/BUILD-M%C3%A3_ngu%E1%BB%93n-ea580c?style=for-the-badge" alt="Build từ mã nguồn"></a>
-    <a href="https://github.com/grapedjuice/ytm-rs"><img src="https://img.shields.io/badge/B%E1%BA%A2N_G%E1%BB%90C-ytm--rs-1f2937?style=for-the-badge&logo=github" alt="Bản gốc ytm-rs"></a>
   </p>
 </div>
 
@@ -33,15 +31,11 @@
   <img src="../screenshots/hero-demo.png" alt="Giao diện chính YTM RS đang phát nhạc cùng lời bài hát và bộ chuyển đổi YouTube Music / Spotify" width="100%">
 </p>
 
-> [!IMPORTANT]
-> **Thông tin bản Fork:** YTM RS được phát triển độc lập từ **[vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless)**, dựa trên dự án gốc **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** (giấy phép [`GPL-3.0-only`](../../LICENSE)).
-> Phiên bản này kế thừa toàn bộ nền tảng Rust siêu nhẹ, kho 30 theme, lời bài hát karaoke, Listen Together và điều khiển hệ thống của bản gốc, đồng thời phát triển thêm hệ sinh thái **Spotify native**, **âm thanh Bit-Perfect + AutoMix**, **Queue Mix đa chế độ** và **Extension Repo Store hỗ trợ FLAC**.
-
 ---
 
 ## Mục lục
 
-- [Điểm mới so với bản gốc](#điểm-mới-so-với-bản-gốc)
+- [Tổng quan tính năng](#tổng-quan-tính-năng)
 - [Tính năng nổi bật](#tính-năng-nổi-bật)
 - [Hình ảnh Demo](#hình-ảnh-demo)
 - [Cài đặt](#cài-đặt)
@@ -51,21 +45,21 @@
 
 ---
 
-## Điểm mới so với bản gốc
+## Tổng quan tính năng
 
-| Tính năng | Bản gốc `ytm-rs` | YTM RS |
-| --- | --- | --- |
-| Giao diện & Audio Engine bằng Rust (`egui` + `rodio`) | Có | Có |
-| YouTube Music Feed, Thư viện, Uploads & Radio | Có | Có |
-| **Không gian đa nền tảng (`YouTube \| Spotify`)** | Chỉ hỗ trợ Transfer playlist | **Spotify Home, Thư viện, Tìm kiếm tách riêng, Thả tim & Tạo Playlist thật** |
-| **Đề xuất bài tiếp theo bên Spotify** | Chưa có | Tự động nạp **Spotify Radio / Mix** vào hàng chờ khi chọn bài ở Search/Home |
-| **Chế độ Mix trong Hàng chờ (Up Next)** | Smart Shuffle | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
-| **Chế độ Bit-Perfect Audio** | Chưa có (luôn qua mixer/DSP) | **Bypass toàn bộ DSP + khớp sample-rate phần cứng** kèm hiển thị thông số trực tiếp |
-| **Spotify-style AutoMix & Crossfade** | Chỉ có Crossfade tuyến tính | **AutoMix** (ước lượng BPM, cắt lặng `-46 dB`, equal-power sine/cosine & **DJ bass-swap 140 Hz**) + Crossfade 1–12s |
-| **Tải & Phát Lossless FLAC đa nguồn** | `.m4a` / `.opus` | Định tuyến nguồn lossless đa luồng, tải file **`.flac` chuẩn container** & đổi luồng khi đang phát |
-| **Kiểm tra thông số luồng (Song Info)** | Metadata cơ bản | Hiển thị **Codec, bit depth, kHz, routing mode, thanh tiến độ buffer & trạng thái Bit-Perfect/AutoMix** |
-| **Kho Extension từ Git Repo** | Chép thư mục thủ công | Thêm extension trực tiếp từ link **GitHub / GitLab / Codeberg** & sắp xếp độ ưu tiên nguồn |
-| **Tải trước thích ứng bài kế tiếp** | Tải trước phần đầu | Tải trước toàn bộ khi điều kiện cho phép, ưu tiên bài đang phát và tìm trước nguồn Extension |
+| Tính năng | Mô tả |
+| --- | --- |
+| Giao diện & Audio Engine bằng Rust (`egui` + `rodio`) | Ứng dụng desktop native, không dùng Electron |
+| YouTube Music Feed, Thư viện, Uploads & Radio | Tích hợp trực tiếp |
+| **Không gian đa nền tảng (`YouTube \| Spotify`)** | **Spotify Home, Thư viện, Tìm kiếm tách riêng, Thả tim & Tạo Playlist thật** |
+| **Đề xuất bài tiếp theo bên Spotify** | Tự động nạp **Spotify Radio / Mix** vào hàng chờ khi chọn bài ở Search/Home |
+| **Chế độ Mix trong Hàng chờ (Up Next)** | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
+| **Chế độ Bit-Perfect Audio** | **Bypass toàn bộ DSP + khớp sample-rate phần cứng** kèm hiển thị thông số trực tiếp |
+| **Spotify-style AutoMix & Crossfade** | **AutoMix** (ước lượng BPM, cắt lặng `-46 dB`, equal-power sine/cosine & **DJ bass-swap 140 Hz**) + Crossfade 1–12s |
+| **Tải & Phát Lossless FLAC đa nguồn** | Định tuyến nguồn lossless đa luồng, tải file **`.flac` chuẩn container** & đổi luồng khi đang phát |
+| **Kiểm tra thông số luồng (Song Info)** | Hiển thị **Codec, bit depth, kHz, routing mode, thanh tiến độ buffer & trạng thái Bit-Perfect/AutoMix** |
+| **Kho Extension từ Git Repo** | Thêm extension trực tiếp từ link **GitHub / GitLab / Codeberg** & sắp xếp độ ưu tiên nguồn |
+| **Tải trước thích ứng bài kế tiếp** | Tải trước toàn bộ khi điều kiện cho phép, ưu tiên bài đang phát và tìm trước nguồn Extension |
 
 ---
 
@@ -173,5 +167,6 @@ cargo build --release --locked
 ## Giấy phép & Ghi nhận
 
 - Phát hành theo giấy phép **[GNU General Public License v3.0 (`GPL-3.0-only`)](../../LICENSE)**.
-- Phát triển dựa trên **[vtungo7/ytm-rs-lossless](https://github.com/vtungo7/ytm-rs-lossless)** và dự án gốc **[grapedjuice/ytm-rs](https://github.com/grapedjuice/ytm-rs)** cùng cộng đồng đóng góp (`egui`, `rodio`, `Symphonia`, `rquickjs`, `wry`, `Better Lyrics`).
+- Thông tin bản quyền và ghi nhận đóng góp: xem [`NOTICE.md`](../../NOTICE.md).
+- Công nghệ sử dụng: `egui`, `rodio`, `Symphonia`, `rquickjs`, `wry`, `Better Lyrics`.
 - Đây là client không chính thức, không liên kết với YouTube, Google hay Spotify.
