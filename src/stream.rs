@@ -76,12 +76,28 @@ const HEAD_BLOCKS: usize = 4;
 static HEAD_BLOCKS_CFG: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(HEAD_BLOCKS);
 
 pub fn set_head_blocks(n: usize) {
-    HEAD_BLOCKS_CFG.store(n.clamp(1, 12), std::sync::atomic::Ordering::Relaxed);
+    // Zero selects bitrate-aware startup buffering; positive values are manual presets.
+    HEAD_BLOCKS_CFG.store(n.min(12), std::sync::atomic::Ordering::Relaxed);
 }
 
 pub fn head_blocks() -> usize {
     HEAD_BLOCKS_CFG.load(std::sync::atomic::Ordering::Relaxed)
 }
+/// Choose roughly two seconds of startup audio without changing the byte layout.
+fn head_target(configured: usize, total: u64, duration_ms: u64, n: usize, segments: Option<&[f64]>) -> usize {
+    if configured != 0 { return configured.min(n); }
+    if n == 0 { return 0; }
+    if let Some(starts) = segments {
+        // Include the init segment (DASH) and enough media segments to cover the target.
+        return starts.iter().position(|&start| start >= 2.0)
+            .unwrap_or(n).clamp(1, 4).min(n);
+    }
+    if duration_ms == 0 || total == 0 { return HEAD_BLOCKS.min(n); }
+    let bytes = ((total as u128 * 2000).div_ceil(duration_ms as u128))
+        .min(total as u128) as u64;
+    block_count(bytes).clamp(1, 8).min(n)
+}
+
 /// Files larger than this (about 20 minutes at 256 kbps: long mixes, whole albums in
 /// one video) aren't kept whole. Each reader keeps a window around where it reads,
 /// `AHEAD` blocks forward (about 5 minutes at 256 kbps) and `BEHIND` back; the rest is dropped and
@@ -303,7 +319,7 @@ impl Shared {
         segments: Option<Arc<[f64]>>,
         head_only: bool,
     ) -> Arc<Self> {
-        let limit = if head_only { head_blocks().min(n) } else { n };
+        let limit = if head_only { head_target(head_blocks(), total, duration_ms, n, segments.as_deref()) } else { n };
         LIVE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         Arc::new(Self {
             inner: Mutex::new(Inner {
@@ -463,7 +479,7 @@ impl Shared {
     pub fn warm_head(&self, max_wait: Duration) {
         let deadline = std::time::Instant::now() + max_wait;
         let mut inner = self.inner.lock().unwrap();
-        let need = head_blocks().min(inner.blocks.len());
+        let need = head_target(head_blocks(), self.total, self.duration_ms, inner.blocks.len(), self.segments.as_deref()).min(inner.limit);
         while !inner.cancelled && inner.error.is_none() && (0..need).any(|i| inner.blocks[i].is_none()) {
             let Some(left) = deadline.checked_duration_since(std::time::Instant::now()) else {
                 break;
@@ -1659,6 +1675,20 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use rodio::Source;
+
+    #[test]
+    fn adaptive_head_scales_with_bitrate_and_handles_segments() {
+        let duration = 200_000;
+        let low = 6 * 1024 * 1024;
+        let high = 100 * 1024 * 1024;
+        assert_eq!(super::head_target(0, low, duration, super::block_count(low), None), 1);
+        assert!(super::head_target(0, high, duration, super::block_count(high), None) > 1);
+        assert_eq!(super::head_target(0, high, 1, super::block_count(high), None), 8);
+        assert_eq!(super::head_target(4, low, duration, 2, None), 2);
+        assert_eq!(super::head_target(0, low, 0, 20, None), super::HEAD_BLOCKS);
+        assert_eq!(super::head_target(0, 0, 10_000, 4, Some(&[0.0, 0.0, 3.0, 6.0])), 2);
+        assert_eq!(super::head_target(0, 0, 0, 0, None), 0);
+    }
 
     #[test]
     fn adaptive_worker_limits_grow_gradually_and_back_off() {
