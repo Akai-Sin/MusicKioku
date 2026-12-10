@@ -22,7 +22,44 @@ const BLOCK: u64 = 256 * 1024;
 /// The first block is smaller: a decoder opens after a few hundred bytes, so playback
 /// waits on this one alone, and it still holds seconds of audio while the next arrive.
 const FIRST: u64 = 64 * 1024;
-const WORKERS: usize = 4;
+const MIN_WORKERS: usize = 2;
+const INITIAL_WORKERS: usize = 4;
+const MAX_WORKERS: usize = 8;
+
+/// Per-transfer additive increase / multiplicative decrease. Only sustained
+/// useful throughput opens more connections; errors immediately reduce pressure.
+/// In-flight requests are never cancelled simply because the limit shrinks.
+struct AdaptiveWorkers {
+    limit: usize,
+    fast_streak: usize,
+}
+
+impl AdaptiveWorkers {
+    fn new() -> Self {
+        Self { limit: INITIAL_WORKERS, fast_streak: 0 }
+    }
+
+    fn success(&mut self, bytes: usize, elapsed: Duration) {
+        // Ignore tiny tail/init blocks: their latency is not a reliable
+        // throughput sample. Require 6 consecutive fast transfers to grow.
+        if bytes < 64 * 1024 { return; }
+        let rate = bytes as f64 / elapsed.as_secs_f64().max(0.001);
+        if rate >= 512.0 * 1024.0 {
+            self.fast_streak += 1;
+            if self.fast_streak >= 6 {
+                self.limit = (self.limit + 1).min(MAX_WORKERS);
+                self.fast_streak = 0;
+            }
+        } else {
+            self.fast_streak = 0;
+        }
+    }
+
+    fn failure(&mut self) {
+        self.limit = (self.limit / 2).max(MIN_WORKERS);
+        self.fast_streak = 0;
+    }
+}
 /// Tries per block before the download gives up, waiting a little longer each time
 /// (about half a minute in all): long enough to ride out a dropped connection.
 const RETRIES: u32 = 6;
@@ -497,10 +534,14 @@ impl Shared {
         }
     }
 
-    fn claim(&self) -> Claim {
+    fn claim(&self, max_in_flight: usize) -> Claim {
         let mut inner = self.inner.lock().unwrap();
         if inner.cancelled || inner.error.is_some() {
             return Claim::Done;
+        }
+        let in_flight = inner.in_flight.iter().filter(|&&busy| busy).count();
+        if in_flight >= max_in_flight {
+            return Claim::Wait;
         }
         let n = inner.blocks.len();
         let start = inner.want.min(n.saturating_sub(1));
@@ -516,7 +557,7 @@ impl Shared {
             }
         }
         // A windowed file may need dropped blocks again while it's being read.
-        if missing || (inner.windowed && inner.readers > 0) { Claim::Wait } else { Claim::Done }
+        if missing || in_flight != 0 || (inner.windowed && inner.readers > 0) { Claim::Wait } else { Claim::Done }
     }
 
     fn put(&self, idx: usize, data: Bytes) {
@@ -549,7 +590,10 @@ impl Shared {
                 }
             }
         }
+        drop(inner);
         self.ready.notify_all();
+        // Wake workers waiting for an available adaptive download slot.
+        self.changed.notify_waiters();
     }
 
     /// Lock-free flag that flips to true if this download fails partway through.
@@ -757,7 +801,9 @@ pub async fn download_behind_with_headers(
         .is_some_and(|&start| (shared.duration_ms as f64 - start * 1000.0) < 10.0);
     let slot = Arc::new(UrlSlot { url: tokio::sync::Mutex::new((media, 0)), refresh, segments });
     let mut set = tokio::task::JoinSet::new();
-    for _ in 0..WORKERS {
+    let policy = Arc::new(Mutex::new(AdaptiveWorkers::new()));
+    for _ in 0..MAX_WORKERS {
+        let policy = policy.clone();
         let (http, ua, shared, slot, ahead, custom_headers) = (
             http.clone(),
             ua.clone(),
@@ -777,7 +823,11 @@ pub async fn download_behind_with_headers(
                 let changed = shared.changed.notified();
                 tokio::pin!(changed);
                 changed.as_mut().enable();
-                let idx = match shared.claim() {
+                let claim = {
+                    let policy = policy.lock().unwrap();
+                    shared.claim(policy.limit)
+                };
+                let idx = match claim {
                     Claim::Block(idx) => idx,
                     Claim::Wait => {
                         changed.await;
@@ -800,6 +850,7 @@ pub async fn download_behind_with_headers(
                     // A refreshed URL is tied to the address that resolved it, which is the
                     // current shared client's (a proxy may have switched exits since).
                     let client = if version > 0 { crate::proxy::http() } else { http.clone() };
+                    let started = std::time::Instant::now();
                     let res = if idx >= FAIL_FROM.load(std::sync::atomic::Ordering::Relaxed) {
                         Err(anyhow::anyhow!("simulated network failure"))
                     } else if segments.is_none() && idx >= REFUSE_FROM.load(std::sync::atomic::Ordering::Relaxed) {
@@ -814,6 +865,13 @@ pub async fn download_behind_with_headers(
                             }
                         })
                     };
+                    {
+                        let mut policy = policy.lock().unwrap();
+                        match &res {
+                            Ok(data) => policy.success(data.len(), started.elapsed()),
+                            Err(_) => policy.failure(),
+                        }
+                    }
                     match res {
                         Ok(data) => {
                             shared.put(idx, data);
@@ -1601,6 +1659,46 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use rodio::Source;
+
+    #[test]
+    fn adaptive_worker_limits_grow_gradually_and_back_off() {
+        let mut policy = super::AdaptiveWorkers::new();
+        assert_eq!(policy.limit, super::INITIAL_WORKERS);
+        for _ in 0..5 {
+            policy.success(256 * 1024, Duration::from_millis(100));
+        }
+        assert_eq!(policy.limit, super::INITIAL_WORKERS);
+        policy.success(256 * 1024, Duration::from_millis(100));
+        assert_eq!(policy.limit, super::INITIAL_WORKERS + 1);
+        for _ in 0..100 {
+            policy.success(256 * 1024, Duration::from_millis(100));
+        }
+        assert_eq!(policy.limit, super::MAX_WORKERS);
+        policy.failure();
+        assert_eq!(policy.limit, super::MAX_WORKERS / 2);
+        for _ in 0..10 { policy.failure(); }
+        assert_eq!(policy.limit, super::MIN_WORKERS);
+        for _ in 0..20 {
+            policy.success(256 * 1024, Duration::from_secs(2));
+            policy.success(1024, Duration::from_millis(1));
+        }
+        assert_eq!(policy.limit, super::MIN_WORKERS);
+    }
+
+    #[test]
+    fn claims_obey_adaptive_limit_and_reopen_after_completion() {
+        let shared = super::Shared::new(super::FIRST + 5 * super::BLOCK, 0, None, false, false);
+        assert!(matches!(shared.claim(2), super::Claim::Block(0)));
+        assert!(matches!(shared.claim(2), super::Claim::Block(1)));
+        assert!(matches!(shared.claim(2), super::Claim::Wait));
+        assert!(matches!(shared.claim(3), super::Claim::Block(2)));
+        shared.put(0, bytes::Bytes::from_static(b"head"));
+        assert!(matches!(shared.claim(2), super::Claim::Wait));
+        shared.put(1, bytes::Bytes::from_static(b"block"));
+        assert!(matches!(shared.claim(2), super::Claim::Block(3)));
+        shared.cancel();
+        assert!(matches!(shared.claim(2), super::Claim::Done));
+    }
 
     /// One response, with the socket kept open so an incomplete body really stalls.
     async fn serve(response: &'static [u8]) -> (String, tokio::sync::oneshot::Receiver<()>, tokio::task::JoinHandle<()>) {
