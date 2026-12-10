@@ -728,6 +728,20 @@ mod tests {
     }
 
     #[test]
+    fn musickioku_default_icon_has_transparent_corners() {
+        let v = get(CLASSIC);
+        assert_eq!(v.name(), "MusicKioku");
+        for size in [16, 24, 32, 48, 64, 128, 256] {
+            let img = v.rgba(size).expect("default icon must decode");
+            for (x, y) in [(0, 0), (size - 1, 0), (0, size - 1), (size - 1, size - 1)] {
+                assert_eq!(img.get_pixel(x, y)[3], 0, "opaque corner at {size}px");
+            }
+            assert_eq!(img.get_pixel(size / 2, size / 2)[3], 255);
+        }
+        assert_eq!(ALL.len(), 10);
+    }
+
+    #[test]
     fn picks_the_smallest_entry_that_fits() {
         let v = get("gear");
         let w = |png: &[u8]| image::load_from_memory(png).unwrap().width();
