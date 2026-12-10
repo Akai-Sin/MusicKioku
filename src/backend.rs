@@ -21,6 +21,168 @@ use crate::stream::{self, Shared};
 use crate::innertube::Want;
 use crate::{innertube, jsc, webmusic, ytdlp, ytm, ytmapi};
 
+// Small bounded disk cache for fully buffered raw FLAC. It is not an offline
+// download library; a miss or any disk error simply resumes normal resolution.
+mod audio_cache {
+    use sha2::{Digest, Sha256};
+    use std::fs;
+    use std::io::{Read, Write};
+    use std::path::{Path, PathBuf};
+    use std::sync::Mutex;
+    use std::time::{Duration, SystemTime};
+
+    pub const MAX_TRACK: u64 = 32 * 1024 * 1024;
+    const MAX_CACHE: u64 = 512 * 1024 * 1024;
+    const TTL: Duration = Duration::from_secs(24 * 60 * 60);
+    const MAGIC: &[u8; 8] = b"MKFLAC01";
+    const OVERHEAD: u64 = 8 + 32 + 8 + 2 + 1024;
+    static DISK: Mutex<()> = Mutex::new(());
+
+    pub struct Entry {
+        pub ext_id: String,
+        pub duration_ms: u64,
+        pub bytes: Vec<u8>,
+    }
+
+    fn path(dir: &Path, scope: &str, id: &str) -> PathBuf {
+        let mut hash = Sha256::new();
+        hash.update(scope.as_bytes());
+        hash.update([0]);
+        hash.update(id.as_bytes());
+        dir.join(format!("{:x}.flac-cache", hash.finalize()))
+    }
+
+    fn prune(dir: &Path, incoming: u64) -> std::io::Result<()> {
+        let mut entries = Vec::new();
+        let mut total = 0u64;
+        let now = SystemTime::now();
+        for item in fs::read_dir(dir)? {
+            let item = item?;
+            let p = item.path();
+            let name = item.file_name();
+            let Some(name) = name.to_str() else { continue };
+            let Some(stem) = name.strip_suffix(".flac-cache") else { continue };
+            if stem.len() != 64 || !stem.bytes().all(|c| c.is_ascii_hexdigit()) { continue; }
+            let meta = item.metadata()?;
+            if !item.file_type()?.is_file() { continue; }
+            let modified = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
+            if now.duration_since(modified).map_or(true, |age| age >= TTL) || meta.len() > MAX_TRACK + OVERHEAD {
+                fs::remove_file(&p)?;
+                continue;
+            }
+            total = total.saturating_add(meta.len());
+            entries.push((modified, meta.len(), p));
+        }
+        // Oldest write first; hits never extend the freshness TTL.
+        entries.sort_by_key(|(time, _, _)| *time);
+        for (_, size, p) in entries {
+            if total.saturating_add(incoming) <= MAX_CACHE { break; }
+            fs::remove_file(p)?;
+            total = total.saturating_sub(size);
+        }
+        Ok(())
+    }
+
+    pub fn load(dir: &Path, scope: &str, id: &str) -> Option<Entry> {
+        let _guard = DISK.lock().ok()?;
+        prune(dir, 0).ok()?;
+        let p = path(dir, scope, id);
+        if !fs::symlink_metadata(&p).ok()?.file_type().is_file() { return None; }
+        let mut raw = Vec::new();
+        fs::File::open(&p).ok()?.take(MAX_TRACK + OVERHEAD + 1).read_to_end(&mut raw).ok()?;
+        let entry = decode(raw);
+        if entry.is_none() { let _ = fs::remove_file(p); }
+        entry
+    }
+
+    fn decode(raw: Vec<u8>) -> Option<Entry> {
+        if raw.len() as u64 > MAX_TRACK + OVERHEAD || raw.get(..8)? != MAGIC { return None; }
+        let payload = raw.get(40..)?;
+        if Sha256::digest(payload).as_slice() != raw.get(8..40)? { return None; }
+        let duration_ms = u64::from_le_bytes(payload.get(..8)?.try_into().ok()?);
+        let n = u16::from_le_bytes(payload.get(8..10)?.try_into().ok()?) as usize;
+        if n == 0 || n > 1024 { return None; }
+        let ext_id = std::str::from_utf8(payload.get(10..10+n)?).ok()?.to_owned();
+        let offset = 50 + n;
+        let mut bytes = raw;
+        if bytes.len() < offset || (bytes.len() - offset) as u64 > MAX_TRACK { return None; }
+        bytes.drain(..offset);
+        if !bytes.starts_with(b"fLaC") || super::stream::parse_flac_streaminfo(&bytes).is_none() { return None; }
+        Some(Entry { ext_id, duration_ms, bytes })
+    }
+
+    pub fn save(dir: &Path, scope: &str, id: &str, entry: Entry) -> std::io::Result<()> {
+        if entry.bytes.len() as u64 > MAX_TRACK || entry.ext_id.is_empty() || entry.ext_id.len() > 1024
+            || !entry.bytes.starts_with(b"fLaC") || super::stream::parse_flac_streaminfo(&entry.bytes).is_none()
+        { return Ok(()); }
+        let _guard = DISK.lock().map_err(|_| std::io::Error::other("audio cache lock"))?;
+        fs::create_dir_all(dir)?;
+        let p = path(dir, scope, id);
+        prune(dir, 0)?;
+        if p.exists() { return Ok(()); }
+        let duration = entry.duration_ms.to_le_bytes();
+        let n = (entry.ext_id.len() as u16).to_le_bytes();
+        let mut hash = Sha256::new();
+        hash.update(duration);
+        hash.update(n);
+        hash.update(entry.ext_id.as_bytes());
+        hash.update(&entry.bytes);
+        let digest = hash.finalize();
+        prune(dir, entry.bytes.len() as u64 + OVERHEAD)?;
+        // Publish only complete files. A temporary file is never a cache hit.
+        let tmp = p.with_extension(format!("{}.tmp", std::process::id()));
+        let result = (|| {
+            let mut f = fs::OpenOptions::new().create(true).truncate(true).write(true).open(&tmp)?;
+            f.write_all(MAGIC)?;
+            f.write_all(&digest)?;
+            f.write_all(&duration)?;
+            f.write_all(&n)?;
+            f.write_all(entry.ext_id.as_bytes())?;
+            f.write_all(&entry.bytes)?;
+            f.sync_all()?;
+            drop(f);
+            fs::rename(&tmp, &p)
+        })();
+        if result.is_err() { let _ = fs::remove_file(&tmp); }
+        result
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        fn flac() -> Vec<u8> {
+            let mut data = vec![0u8; 42];
+            data[..4].copy_from_slice(b"fLaC");
+            data[4] = 0x80;
+            data[7] = 34;
+            data[18..22].copy_from_slice(&((44_100u32 << 12) | (1 << 9) | (15 << 4)).to_be_bytes());
+            data
+        }
+
+        #[test]
+        fn cache_roundtrip_scope_and_corruption() {
+            let dir = std::env::temp_dir().join(format!("mk-audio-cache-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            let data = flac();
+            save(&dir, "a", "song", Entry { ext_id: "ext".into(), duration_ms: 1000, bytes: data.clone() }).unwrap();
+            let cached = load(&dir, "a", "song").unwrap();
+            assert_eq!(cached.bytes, data);
+            assert_eq!(cached.duration_ms, 1000);
+            assert_eq!(cached.ext_id, "ext");
+            assert!(load(&dir, "b", "song").is_none());
+            assert!(load(&dir, "a", "../song").is_none());
+            let p = path(&dir, "a", "song");
+            let mut raw = fs::read(&p).unwrap();
+            *raw.last_mut().unwrap() ^= 1;
+            fs::write(&p, raw).unwrap();
+            assert!(load(&dir, "a", "song").is_none());
+            assert!(!p.exists());
+            let _ = fs::remove_dir_all(dir);
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct UnlikeVersions {
     /// The known music videos that Liked Music lists as their audio versions.
@@ -2717,6 +2879,7 @@ impl Backend {
             return Ok(());
         }
 
+        self.cache_played_audio(video_id, &shared);
         let audio = self.audio.clone();
         let tx = self.tx.clone();
         let wake = self.wake.clone();
@@ -2871,6 +3034,7 @@ impl Backend {
             })
         };
         if let Some(cur) = promoted {
+            self.cache_played_audio(&cur.0, &cur.1);
             *self.current.lock().unwrap() = Some(cur);
         }
         if self.is_logged_in() && reports_plays() {
@@ -3059,6 +3223,47 @@ impl Backend {
         Ok(found.map(|video| ytm::MusicVideo { video, offset_ms: 0 }))
     }
 
+    /// Only persist a track that was selected for playback, not a speculative queue item.
+    fn cache_played_audio(&self, id: &str, shared: &Arc<Shared>) {
+        if !shared.ext_lossless || shared.dash_flac || shared.segments.is_some()
+            || shared.total == 0 || shared.total > audio_cache::MAX_TRACK
+        { return; }
+        let Some(info) = shared.get_info() else { return };
+        if info.source_label == "Cached FLAC" { return; }
+        let Some(ext_id) = info.ext_id else { return };
+        let Some((scope, ids)) = self.ext.audio_cache_scope() else { return };
+        if !ids.contains(&ext_id) { return; }
+        let epoch = self.ext.source_epoch();
+        let ext = self.ext.clone();
+        let dir = self.data_dir.join("audio-cache");
+        let id = id.to_owned();
+        let weak = Arc::downgrade(shared);
+        self.rt.spawn(async move {
+            // Do not keep skipped streams alive indefinitely; only check after
+            // completion while another playback owner still retains the buffer.
+            let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(300);
+            loop {
+                if ext.source_epoch() != epoch || tokio::time::Instant::now() >= deadline { return; }
+                let Some(s) = weak.upgrade() else { return };
+                if s.error().is_some() { return; }
+                if s.is_complete() {
+                    let _ = tokio::task::spawn_blocking(move || {
+                        if ext.source_epoch() != epoch || ext.audio_cache_scope().is_none_or(|(current, _)| current != scope) { return; }
+                        if let Some(bytes) = s.bytes().filter(|b| b.len() as u64 == s.total) {
+                            let _ = audio_cache::save(&dir, &scope, &id, audio_cache::Entry {
+                                ext_id, duration_ms: s.duration_ms, bytes,
+                            });
+                        }
+                    }).await;
+                    return;
+                }
+                if !s.is_alive() { return; }
+                drop(s);
+                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+            }
+        });
+    }
+
     async fn open_stream(&self, video_id: &str, prefetch: bool) -> anyhow::Result<Arc<Shared>> {
         let found = self.find_stream(video_id, prefetch).await?;
         Ok(self.start_stream(video_id, found, prefetch))
@@ -3080,6 +3285,31 @@ impl Backend {
                 });
             }
             return Ok(Found::Saved(shared));
+        }
+        if let Some((scope, ids)) = self.ext.audio_cache_scope() {
+            let epoch = self.ext.source_epoch();
+            let dir = self.data_dir.join("audio-cache");
+            let id = video_id.to_owned();
+            if let Ok(Some(entry)) = tokio::task::spawn_blocking(move || audio_cache::load(&dir, &scope, &id)).await {
+                if self.ext.source_epoch() == epoch && ids.contains(&entry.ext_id) {
+                    let format = stream::parse_flac_streaminfo(&entry.bytes);
+                    let shared = Shared::ext_from_bytes(entry.bytes, entry.duration_ms);
+                    shared.set_info(stream::StreamSourceInfo {
+                        source_label: "Cached FLAC".into(),
+                        ext_id: Some(entry.ext_id),
+                        mode_label: self.ext.source_mode_label().into(),
+                        codec: "FLAC".into(),
+                        sample_rate: format.map(|f| f.0),
+                        channels: format.map(|f| f.1 as u16),
+                        bit_depth: format.map(|f| f.2 as u32),
+                        bitrate_kbps: (shared.duration_ms > 0).then(|| (shared.total * 8 / shared.duration_ms) as u32),
+                        size_bytes: Some(shared.total),
+                        lossless: true,
+                        ..Default::default()
+                    });
+                    return Ok(Found::Saved(shared));
+                }
+            }
         }
         let mut ext_trace = Vec::new();
         let mode = self.ext.source_mode();
