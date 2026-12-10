@@ -627,6 +627,7 @@ ext-logs-copied = Extension logs copied
 ext-logs-empty = No extension events yet.
 ext-buffer-preset = Stream buffer preset
 ext-buffer-preset-desc = Controls how much of each FLAC/audio stream is buffered ahead of playback
+ext-buffer-adaptive = Adaptive buffer (automatic)
 ext-buffer-fast = Fast start (~192 KiB)
 ext-buffer-balanced = Balanced (~576 KiB)
 ext-buffer-deep = Deep buffer (~1.6 MiB)
