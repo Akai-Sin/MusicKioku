@@ -90,6 +90,18 @@ const RETRIES: u32 = 6;
 /// A response that delivers nothing for this long is dead; a slow one that keeps
 /// delivering is fine, however long the block takes.
 const STALL: Duration = Duration::from_secs(20);
+/// Short startup budget only when an explicitly provided alternative is available.
+const ALTERNATE_START: Duration = Duration::from_secs(6);
+/// Extension startup can move on to the next candidate if its CDN stays silent.
+const EXT_START: Duration = Duration::from_secs(8);
+
+fn range_start_timeout(url: &str) -> Duration {
+    if second_host(url).is_some() { ALTERNATE_START } else { STALL }
+}
+
+fn body_idle_timeout(has_data: bool, startup: Duration) -> Duration {
+    if has_data { STALL } else { startup }
+}
 /// googlevideo occasionally starts rejecting a URL partway through (HTTP 403);
 /// a freshly resolved URL for the same video resumes the download.
 const MAX_REFRESHES: u32 = 2;
@@ -825,19 +837,19 @@ pub(crate) fn second_host(url: &str) -> Option<String> {
     (next != host).then(|| url.replacen(&format!("//{host}"), &format!("//{next}"), 1))
 }
 
-/// A host that can't be reached, or that took the request and sent nothing for `STALL`
+/// A host that can't be reached, or that sent nothing within its idle timeout
 /// (a broken cache, a blackholed address): the second host is worth a try at once.
 fn unresponsive(e: &anyhow::Error) -> bool {
     e.is::<Stalled>() || e.downcast_ref::<reqwest::Error>().is_some_and(reqwest::Error::is_connect)
 }
 
-/// Nothing came for `STALL`.
+/// Nothing came within this request's current idle budget.
 #[derive(Debug)]
-struct Stalled;
+struct Stalled(Duration);
 
 impl std::fmt::Display for Stalled {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "no data for {} s", STALL.as_secs())
+        write!(f, "no data for {} s", self.0.as_secs())
     }
 }
 
@@ -1094,7 +1106,7 @@ async fn fetch_with_headers(
     range: Range,
     headers: &[(String, String)],
 ) -> anyhow::Result<Bytes> {
-    let stalled = || anyhow::Error::new(Stalled);
+    let startup = range_start_timeout(url);
     let mut req = http.get(url);
     let mut has_ua = false;
     for (k, v) in headers {
@@ -1115,9 +1127,9 @@ async fn fetch_with_headers(
         req = req.header("Range", format!("bytes={a}-{b}"));
     }
     // Errors leave the URL out: it carries the client's IP address and signatures (logs).
-    let mut resp = tokio::time::timeout(STALL, req.send())
+    let mut resp = tokio::time::timeout(startup, req.send())
         .await
-        .map_err(|_| stalled())?
+        .map_err(|_| anyhow::Error::new(Stalled(startup)))?
         .and_then(reqwest::Response::error_for_status)
         .map_err(reqwest::Error::without_url)?;
     if matches!(range, Range::Header(..)) {
@@ -1128,7 +1140,11 @@ async fn fetch_with_headers(
         Range::Whole => None,
     };
     let mut buf = bytes::BytesMut::with_capacity(expect.or(resp.content_length()).unwrap_or(0).min(1024 * 1024) as usize);
-    while let Some(chunk) = tokio::time::timeout(STALL, resp.chunk()).await.map_err(|_| stalled())?.map_err(reqwest::Error::without_url)? {
+    loop {
+        let idle = body_idle_timeout(!buf.is_empty(), startup);
+        let Some(chunk) = tokio::time::timeout(idle, resp.chunk()).await
+            .map_err(|_| anyhow::Error::new(Stalled(idle)))?
+            .map_err(reqwest::Error::without_url)? else { break };
         anyhow::ensure!((buf.len() as u64).saturating_add(chunk.len() as u64) <= expect.unwrap_or(FULL_PRELOAD_MAX), "audio response exceeds expected size");
         buf.extend_from_slice(&chunk);
     }
@@ -1190,9 +1206,9 @@ pub async fn probe_ext_stream(
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
         );
     }
-    let mut resp = tokio::time::timeout(STALL, req.send())
+    let mut resp = tokio::time::timeout(EXT_START, req.send())
         .await
-        .map_err(|_| anyhow::anyhow!("extension CDN did not respond"))?
+        .map_err(|_| anyhow::Error::new(Stalled(EXT_START)))?
         .and_then(reqwest::Response::error_for_status)
         .map_err(reqwest::Error::without_url)?;
     let status = resp.status();
@@ -1217,10 +1233,13 @@ pub async fn probe_ext_stream(
         let expect = (FIRST.min(total)) as usize;
         let mut first = bytes::BytesMut::with_capacity(expect);
         let mut magic_checked = false;
-        while let Some(chunk) = tokio::time::timeout(STALL, resp.chunk())
-            .await
-            .map_err(|_| anyhow::anyhow!("stalled while probing FLAC header"))?
-            .map_err(reqwest::Error::without_url)?
+        while let Some(chunk) = {
+            let idle = body_idle_timeout(!first.is_empty(), EXT_START);
+            tokio::time::timeout(idle, resp.chunk())
+                .await
+                .map_err(|_| anyhow::Error::new(Stalled(idle)))?
+                .map_err(reqwest::Error::without_url)?
+        }
         {
             first.extend_from_slice(&chunk);
             if !magic_checked && first.len() >= 12 {
@@ -1244,9 +1263,10 @@ pub async fn probe_ext_stream(
     if let Some(total) = resp.content_length().filter(|&t| t > 12 && t <= 160 * 1024 * 1024) {
         let mut initial = bytes::BytesMut::with_capacity(FIRST as usize);
         while initial.len() < 12 {
-            let Some(chunk) = tokio::time::timeout(STALL, resp.chunk())
+            let idle = body_idle_timeout(!initial.is_empty(), EXT_START);
+            let Some(chunk) = tokio::time::timeout(idle, resp.chunk())
                 .await
-                .map_err(|_| anyhow::anyhow!("stalled while probing audio stream"))?
+                .map_err(|_| anyhow::Error::new(Stalled(idle)))?
                 .map_err(reqwest::Error::without_url)?
             else {
                 break;
@@ -1264,11 +1284,12 @@ pub async fn probe_ext_stream(
     // Fallback when Content-Length is omitted: validate magic on first chunk, then cap at 120 MiB.
     let mut body = Vec::new();
     let mut checked = false;
-    while let Some(chunk) = tokio::time::timeout(STALL, resp.chunk())
-        .await
-        .map_err(|_| anyhow::anyhow!("stalled while reading extension stream"))?
-        .map_err(reqwest::Error::without_url)?
-    {
+    loop {
+        let idle = body_idle_timeout(!body.is_empty(), EXT_START);
+        let Some(chunk) = tokio::time::timeout(idle, resp.chunk())
+            .await
+            .map_err(|_| anyhow::Error::new(Stalled(idle)))?
+            .map_err(reqwest::Error::without_url)? else { break };
         anyhow::ensure!(body.len() + chunk.len() <= 120 * 1024 * 1024, "extension stream exceeded 120 MiB limit");
         body.extend_from_slice(&chunk);
         if !checked && body.len() >= 12 {
@@ -1913,6 +1934,21 @@ mod tests {
             std::future::pending::<()>().await;
         });
         (url, waiting, server)
+    }
+
+    #[test]
+    fn failover_budget_shortens_only_startup_with_an_alternate() {
+        let url = "https://rr4---sn-first.googlevideo.com/videoplayback?mn=sn-first,sn-second&fvip=2";
+        assert_eq!(super::range_start_timeout(url), Duration::from_secs(6));
+        let alternate = super::second_host(url).unwrap();
+        assert_eq!(super::range_start_timeout(&alternate), super::STALL);
+        assert_eq!(super::range_start_timeout("https://example.org/audio"), super::STALL);
+        assert_eq!(super::body_idle_timeout(false, super::EXT_START), Duration::from_secs(8));
+        assert_eq!(super::body_idle_timeout(true, super::EXT_START), super::STALL);
+        assert_eq!(super::body_idle_timeout(true, super::ALTERNATE_START), super::STALL);
+        let error = anyhow::Error::new(super::Stalled(super::ALTERNATE_START));
+        assert!(super::unresponsive(&error));
+        assert_eq!(error.to_string(), "no data for 6 s");
     }
 
     #[test]
