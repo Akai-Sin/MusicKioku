@@ -1936,6 +1936,86 @@ mod tests {
         (url, waiting, server)
     }
 
+    // Deterministic request-count regression using the same claim, adaptive
+    // policy, and publication path as the downloader. Not a WAN speed benchmark.
+    #[test]
+    fn adaptive_range_request_count_preserves_every_byte() {
+        let total = super::FIRST + 128 * super::BLOCK + 17;
+        let original: Vec<u8> = (0..total).map(|i| (i.wrapping_mul(17) ^ (i >> 8)) as u8).collect();
+        let run = |adaptive: bool| {
+            let shared = super::Shared::new(total, 180_000, None, false, false);
+            let mut policy = super::AdaptiveWorkers::new();
+            let mut requests = 0;
+            loop {
+                let batch = if adaptive { policy.range_blocks } else { 1 };
+                match shared.claim(policy.limit, batch) {
+                    super::Claim::Block(start, end) => {
+                        requests += 1;
+                        let first = shared.range(start).0 as usize;
+                        let last = shared.range(end - 1).1 as usize + 1;
+                        let data = bytes::Bytes::copy_from_slice(&original[first..last]);
+                        policy.success(data.len(), Duration::from_millis(80));
+                        for block in start..end {
+                            let (a, b) = shared.range(block);
+                            shared.put(block, data.slice(a as usize - first..b as usize + 1 - first));
+                        }
+                    }
+                    super::Claim::Done => break,
+                    super::Claim::Wait => panic!("no outstanding requests in this serial simulation"),
+                }
+            }
+            assert_eq!(shared.bytes().as_deref(), Some(original.as_slice()));
+            requests
+        };
+        let fixed = run(false);
+        let adaptive = run(true);
+        println!("request-count simulation: fixed={fixed}, adaptive={adaptive}");
+        assert_eq!(fixed, super::block_count(total));
+        assert!(adaptive < fixed / 2);
+    }
+
+    #[tokio::test]
+    async fn range_http_response_reassembles_exact_bytes() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let total = super::FIRST + 16 * super::BLOCK + 17;
+        let data = std::sync::Arc::new((0..total).map(|i| (i ^ (i >> 8)) as u8).collect::<Vec<_>>());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/audio", listener.local_addr().unwrap());
+        let source = data.clone();
+        let server = tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let source = source.clone();
+                tokio::spawn(async move {
+                    let mut request = Vec::new();
+                    while !request.ends_with(b"\r\n\r\n") {
+                        let mut part = [0; 1024];
+                        let Ok(n) = socket.read(&mut part).await else { return };
+                        if n == 0 || request.len() > 8192 { return; }
+                        request.extend_from_slice(&part[..n]);
+                    }
+                    let header = String::from_utf8_lossy(&request);
+                    let header = header.to_ascii_lowercase();
+                    let Some(range) = header.lines().find_map(|l| l.strip_prefix("range: bytes=")) else { return };
+                    let Some((a, b)) = range.trim().split_once('-') else { return };
+                    let (Ok(a), Ok(b)) = (a.parse::<usize>(), b.parse::<usize>()) else { return };
+                    if a > b || b >= source.len() { return; }
+                    let len = b - a + 1;
+                    let response = format!("HTTP/1.1 206 Partial Content\r\nContent-Length: {len}\r\nContent-Range: bytes {a}-{b}/{}\r\nConnection: close\r\n\r\n", source.len());
+                    if socket.write_all(response.as_bytes()).await.is_ok() {
+                        let _ = socket.write_all(&source[a..=b]).await;
+                    }
+                });
+            }
+        });
+        let shared = super::Shared::new(total, 180_000, None, false, false);
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let result = tokio::time::timeout(Duration::from_secs(30), super::download(http, super::Media::Feed(url), String::new(), shared.clone(), None)).await;
+        server.abort();
+        result.expect("local HTTP transfer timed out");
+        assert_eq!(shared.error(), None);
+        assert_eq!(shared.bytes().as_deref(), Some(data.as_slice()));
+    }
+
     #[test]
     fn failover_budget_shortens_only_startup_with_an_alternate() {
         let url = "https://rr4---sn-first.googlevideo.com/videoplayback?mn=sn-first,sn-second&fvip=2";
