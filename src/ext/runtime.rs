@@ -22,6 +22,8 @@ const DEFAULT_HTTP_TIMEOUT_MS: u64 = 8_000;
 const MAX_HTTP_TIMEOUT_MS: u64 = 30_000;
 const BOOT_TIMEOUT: Duration = Duration::from_secs(6);
 const RACE_LANE_TIMEOUT: Duration = Duration::from_secs(12);
+const STATUS_INTERVAL: Duration = Duration::from_secs(5 * 60);
+const STATUS_BUDGET: Duration = Duration::from_secs(2);
 
 #[derive(Clone, Debug)]
 #[allow(dead_code)]
@@ -38,6 +40,8 @@ pub struct AuthUiState {
     pub active_url: Option<String>,
     pub needs_auth: Option<String>,
     pub last_error: Option<String>,
+    background_failures: u8,
+    background_retry_at: Option<Instant>,
 }
 
 pub struct ExtShared {
@@ -353,7 +357,28 @@ fn run_vm_loop(
         }
     };
 
-    while let Ok(job) = rx.recv() {
+    // The advertised status hook lets extensions decide whether their own
+    // sessions need renewal. Run only when the queue is idle, never poll a
+    // provider's authentication endpoint directly from the host.
+    let mut next_status = Instant::now() + STATUS_INTERVAL;
+    loop {
+        let job = match rx.recv_timeout(next_status.saturating_duration_since(Instant::now())) {
+            Ok(job) => job,
+            Err(RecvTimeoutError::Disconnected) => break,
+            Err(RecvTimeoutError::Timeout) => {
+                next_status = Instant::now() + STATUS_INTERVAL;
+                if let Some((rt, ctx)) = vm.as_ref() {
+                    let ctrl = JobControl::new(0, "status".into(), false, Instant::now() + STATUS_BUDGET, None);
+                    *current_control.lock().unwrap() = Some(ctrl.clone());
+                    let result = call_hook(rt, ctx, "status", "{}", &ctrl);
+                    *current_control.lock().unwrap() = None;
+                    if let Err(e) = result {
+                        shared.push_log(&format!("Status hook error: {e:#}"));
+                    }
+                }
+                continue;
+            }
+        };
         if vm.is_none() {
             match boot_context(&shared, &tx_weak, &current_control, true, true, &manual_auth) {
                 Ok(pair) => vm = Some(pair),
@@ -398,7 +423,9 @@ fn run_vm_loop(
             } => {
                 let ctrl = JobControl::new(0, event.clone(), false, Instant::now() + timeout, None);
                 manual_auth.store(user_initiated, Ordering::Relaxed);
+                *current_control.lock().unwrap() = Some(ctrl.clone());
                 let result = call_emit(rt, ctx, &event, &arg_json, &ctrl);
+                *current_control.lock().unwrap() = None;
                 manual_auth.store(false, Ordering::Relaxed);
                 if let Err(e) = result {
                     shared.push_log(&format!("Event {event} error: {e:#}"));
@@ -849,6 +876,30 @@ fn install_host_bindings(
 }
 
 const INTERACTION_REQUIRED: &str = "interaction_required";
+const BACKGROUND_TIMED_OUT: &str = "background_timed_out";
+
+impl AuthUiState {
+    fn may_start_auth(&self, user_initiated: bool, now: Instant) -> bool {
+        !self.in_flight
+            && (user_initiated
+                || (self.last_error.as_deref() != Some(INTERACTION_REQUIRED)
+                    && self.background_retry_at.is_none_or(|at| now >= at)))
+    }
+
+    fn clear_background_backoff(&mut self) {
+        self.background_failures = 0;
+        self.background_retry_at = None;
+    }
+
+    fn defer_background_retry(&mut self, now: Instant, reason: &str) {
+        self.in_flight = false;
+        self.active_url = None;
+        self.background_failures = self.background_failures.saturating_add(1).min(5);
+        let seconds = (60_u64 << (self.background_failures - 1)).min(15 * 60);
+        self.background_retry_at = Some(now + Duration::from_secs(seconds));
+        self.last_error = Some(reason.to_owned());
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum AuthRequestMode {
@@ -870,6 +921,7 @@ fn mark_interaction_required(st: &mut AuthUiState) {
     st.active_url = None;
     st.needs_auth = Some(crate::tr!("ext-auth-needed").to_owned());
     st.last_error = Some(INTERACTION_REQUIRED.into());
+    st.clear_background_backoff();
 }
 
 fn emit_auth_result(tx_weak: &Weak<Mutex<Option<Sender<VmJob>>>>, arg_json: String) {
@@ -899,7 +951,7 @@ fn spawn_auth_window(
 
     {
         let mut st = shared.auth_state.lock().unwrap();
-        if st.in_flight || (!user_initiated && st.last_error.as_deref() == Some(INTERACTION_REQUIRED)) {
+        if !st.may_start_auth(user_initiated, Instant::now()) {
             return String::new();
         }
         if mode == AuthRequestMode::Deferred {
@@ -909,6 +961,9 @@ fn spawn_auth_window(
             emit_auth_result(tx_weak, serde_json::json!({ "id": auth_id, "error": INTERACTION_REQUIRED }).to_string());
             (shared.wake)();
             return auth_id;
+        }
+        if user_initiated {
+            st.clear_background_backoff();
         }
         st.in_flight = true;
         st.active_url = Some(url.clone());
@@ -938,6 +993,7 @@ fn spawn_auth_window(
                     st.active_url = None;
                     st.needs_auth = None;
                     st.last_error = None;
+                    st.clear_background_backoff();
                     drop(st);
                     (shared_bg.on_auth_verified)(&shared_bg.id);
                     shared_bg.push_log("Verification callback captured automatically");
@@ -948,12 +1004,16 @@ fn spawn_auth_window(
                     shared_bg.push_log("Background verification needs a user action in Extensions");
                     serde_json::json!({ "id": id_bg, "error": INTERACTION_REQUIRED }).to_string()
                 }
+                Ok(crate::ext_auth::AuthOutcome::BackgroundTimedOut) => {
+                    let mut st = shared_bg.auth_state.lock().unwrap();
+                    st.defer_background_retry(Instant::now(), BACKGROUND_TIMED_OUT);
+                    drop(st);
+                    shared_bg.push_log("Background verification timed out; future provider requests are temporarily deferred");
+                    serde_json::json!({ "id": id_bg, "error": BACKGROUND_TIMED_OUT }).to_string()
+                }
                 Ok(crate::ext_auth::AuthOutcome::Cancelled) => {
                     let mut st = shared_bg.auth_state.lock().unwrap();
-                    st.in_flight = false;
-                    st.active_url = None;
-                    st.needs_auth = Some(crate::tr!("ext-auth-needed").to_owned());
-                    st.last_error = Some(INTERACTION_REQUIRED.into());
+                    mark_interaction_required(&mut st);
                     drop(st);
                     shared_bg.push_log("Verification window closed before completion");
                     serde_json::json!({ "id": id_bg, "error": "cancelled" }).to_string()
@@ -961,9 +1021,11 @@ fn spawn_auth_window(
                 Err(e) => {
                     let msg = format!("{e:#}");
                     let mut st = shared_bg.auth_state.lock().unwrap();
-                    st.in_flight = false;
-                    st.active_url = None;
-                    st.last_error = Some(msg.clone());
+                    if hidden {
+                        st.defer_background_retry(Instant::now(), &msg);
+                    } else {
+                        mark_interaction_required(&mut st);
+                    }
                     drop(st);
                     shared_bg.push_log(&format!("Verification error: {msg}"));
                     serde_json::json!({ "id": id_bg, "error": msg }).to_string()
@@ -975,10 +1037,16 @@ fn spawn_auth_window(
 
     if let Err(e) = spawned {
         let mut st = shared.auth_state.lock().unwrap();
-        mark_interaction_required(&mut st);
+        let reason = if hidden {
+            st.defer_background_retry(Instant::now(), "background_start_failed");
+            "background_start_failed"
+        } else {
+            mark_interaction_required(&mut st);
+            INTERACTION_REQUIRED
+        };
         drop(st);
         shared.push_log(&format!("Could not start verification: {e}"));
-        emit_auth_result(tx_weak, serde_json::json!({ "id": auth_id, "error": INTERACTION_REQUIRED }).to_string());
+        emit_auth_result(tx_weak, serde_json::json!({ "id": auth_id, "error": reason }).to_string());
         (shared.wake)();
     }
     auth_id
@@ -1321,6 +1389,33 @@ mod tests {
         assert!(st.active_url.is_none());
         assert!(st.needs_auth.is_some());
         assert_eq!(st.last_error.as_deref(), Some(INTERACTION_REQUIRED));
+    }
+
+    #[test]
+    fn background_timeouts_back_off_without_requiring_manual_verification() {
+        let mut st = AuthUiState::default();
+        let now = Instant::now();
+        for seconds in [60, 120, 240, 480, 900, 900] {
+            st.defer_background_retry(now, BACKGROUND_TIMED_OUT);
+            assert!(!st.may_start_auth(false, now));
+            assert!(st.may_start_auth(true, now));
+            assert!(!st.may_start_auth(false, now + Duration::from_secs(seconds - 1)));
+            assert!(st.may_start_auth(false, now + Duration::from_secs(seconds)));
+        }
+        st.clear_background_backoff();
+        assert!(st.may_start_auth(false, now));
+    }
+
+    #[test]
+    fn explicit_interaction_and_active_requests_are_not_retried() {
+        let mut st = AuthUiState::default();
+        let now = Instant::now();
+        mark_interaction_required(&mut st);
+        assert!(!st.may_start_auth(false, now + Duration::from_secs(3600)));
+        assert!(st.may_start_auth(true, now));
+        st.in_flight = true;
+        assert!(!st.may_start_auth(false, now));
+        assert!(!st.may_start_auth(true, now));
     }
 
     #[test]

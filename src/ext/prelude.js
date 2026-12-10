@@ -197,15 +197,17 @@
       open: function (opts) {
         if (!__hostCanAuth()) return '';
         var o = (opts && typeof opts === 'object') ? opts : {};
-        return __hostAuthOpen(String(o.url || ''), String(o.callback || ''), !!o.hidden);
+        var id = __hostAuthOpen(String(o.url || ''), String(o.callback || ''), !!o.hidden);
+        // A rejected duplicate or deferred request never creates a pending ID.
+        // Extensions can handle the failure without waiting for a nonexistent callback.
+        if (!id) throw new Error('Verification already pending or temporarily deferred; use Verify if needed');
+        return id;
       }
     },
     work: {
       whenOnline: function () {
         if (!_onlineRequested) {
           _onlineRequested = true;
-          __hostWhenOnline();
-        } else {
           __hostWhenOnline();
         }
       }
@@ -290,6 +292,7 @@
   };
 
   global.__myspotiEmit = function (eventName, argJson) {
+    if (eventName === 'online') _onlineRequested = false;
     var list = _listeners[eventName];
     if (!list || !list.length) return;
     var arg = argJson ? _safeJsonParse(argJson) : undefined;

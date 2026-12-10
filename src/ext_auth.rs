@@ -22,8 +22,8 @@ const ENV_CALLBACK: &str = "YTM_EXT_AUTH_CALLBACK";
 const ENV_HIDDEN: &str = "YTM_EXT_AUTH_HIDDEN";
 const ENV_TITLE: &str = "YTM_EXT_AUTH_TITLE";
 
-/// Background requests never reveal a window. If the provider cannot finish without
-/// interaction, return control to the app and let the user choose Verify in Extensions.
+/// Background requests never reveal a window. An explicit interaction request is
+/// distinct from a timeout: only the former requires a user action before another attempt.
 const BACKGROUND_TIMEOUT: Duration = Duration::from_secs(20);
 const GIVE_UP_AFTER: Duration = Duration::from_secs(180);
 
@@ -52,6 +52,7 @@ enum AuthEvent {
 pub enum AuthOutcome {
     Callback(String),
     InteractionRequired,
+    BackgroundTimedOut,
     Cancelled,
 }
 
@@ -92,6 +93,8 @@ pub fn obtain(
         Ok(AuthOutcome::Callback(cb.to_owned()))
     } else if line == "interaction_required" {
         Ok(AuthOutcome::InteractionRequired)
+    } else if line == "background_timed_out" {
+        Ok(AuthOutcome::BackgroundTimedOut)
     } else if line == "cancelled" {
         Ok(AuthOutcome::Cancelled)
     } else if let Some(err) = line.strip_prefix("failed ") {
@@ -114,6 +117,7 @@ pub fn child_main(profile_dir: PathBuf) {
     match run(profile_dir, &url, &callback, hidden, &title) {
         Ok(AuthOutcome::Callback(cb)) => println!("callback {cb}"),
         Ok(AuthOutcome::InteractionRequired) => println!("interaction_required"),
+        Ok(AuthOutcome::BackgroundTimedOut) => println!("background_timed_out"),
         Ok(AuthOutcome::Cancelled) => println!("cancelled"),
         Err(e) => println!("failed {e:#}"),
     }
@@ -253,7 +257,7 @@ fn run(
             }
             Event::NewEvents(StartCause::ResumeTimeReached { .. }) if started.elapsed() >= timeout => {
                 outcome = if hidden {
-                    Ok(AuthOutcome::InteractionRequired)
+                    Ok(AuthOutcome::BackgroundTimedOut)
                 } else {
                     Err(anyhow::anyhow!("timed out waiting for authentication"))
                 };
