@@ -149,7 +149,7 @@ pub fn settings(app: &mut App, ui: &mut Ui) {
             let btn = dropdown_button(ui, cur_lbl, 236.0, tr!("ext-buffer-preset"));
             widgets::menu_popup(&btn).show(|ui| {
                 widgets::menu_body(ui, 240.0);
-                for bm in [BufferMode::FastStart, BufferMode::Balanced, BufferMode::DeepBuffer] {
+                for bm in [BufferMode::Adaptive, BufferMode::FastStart, BufferMode::Balanced, BufferMode::DeepBuffer] {
                     if option_row(ui, bm.label(), prefs.buffer_mode == bm).clicked() {
                         prefs.buffer_mode = bm;
                         prefs_changed = true;
