@@ -522,6 +522,7 @@ ext-logs-empty = Chưa có hoạt động tiện ích nào.
 settings-counting-downloads = Đang đếm số lượt tải xuống…
 ext-buffer-preset = Bộ đệm tải nhạc trước
 ext-buffer-preset-desc = Điều chỉnh dung lượng bộ đệm nạp trước để phát nhạc nhanh và mượt hơn
+ext-buffer-adaptive = Bộ đệm thích ứng (tự động)
 ext-buffer-fast = Khởi động nhanh (~192 KiB)
 ext-buffer-balanced = Cân bằng (~576 KiB)
 ext-buffer-deep = Bộ đệm sâu (~1.6 MiB)
