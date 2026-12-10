@@ -3327,7 +3327,17 @@ impl Backend {
             format!("HQ {}", info.codec)
         };
 
-        match stream::probe_ext_stream(&self.http(), url, headers, !lossless).await? {
+        let probe_started = std::time::Instant::now();
+        let probe = stream::probe_ext_stream(&self.http(), url, headers, !lossless).await;
+        if let Some(ext_id) = info.ext_id.as_deref() {
+            self.ext.health().record_cdn_probe(
+                ext_id,
+                probe_started.elapsed().as_millis().min(u64::MAX as u128) as u64,
+                probe.is_ok(),
+                crate::unix_secs(),
+            );
+        }
+        match probe? {
             stream::ExtProbeResult::Range { url: final_url, total, first_block } => {
                 enrich(&mut info, first_block.as_deref(), Some(total), &final_url);
                 let shared = Shared::ext_feed(total, duration_ms, ahead, lossless);
