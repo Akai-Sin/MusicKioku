@@ -1339,10 +1339,11 @@ impl Backend {
     }
 
     /// A background transfer yields whenever the current track has less than 30 seconds
-    /// of contiguous audio ahead of the playhead. Unknown/windowed heads are conservative.
+    /// of contiguous audio ahead of the playhead, including after a seek.
+    /// Unknown durations remain conservative.
     fn playback_needs_bandwidth(&self) -> Option<Arc<Shared>> {
         let current = self.current.lock().unwrap().as_ref().map(|(_, s)| s.clone())?;
-        let headroom = current.head_in_memory().saturating_sub(self.audio.status.position());
+        let headroom = current.buffered_ahead(self.audio.status.position());
         (current.filling() && headroom < std::time::Duration::from_secs(30)).then_some(current)
     }
 
@@ -2439,7 +2440,7 @@ impl Backend {
         };
         while self.playback_needs_bandwidth().is_some() {
             if !self.preload_valid(ticket, epoch) { return Ok(()); }
-            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
         }
         if !self.preload_valid(ticket, epoch) { return Ok(()); }
         if self.prefetched.lock().unwrap().as_ref().is_some_and(|(id, s)| id == &video_id && self.stream_usable(s))
