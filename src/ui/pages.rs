@@ -4665,11 +4665,16 @@ pub(super) fn setting_row(ui: &mut Ui, title: &str, desc: Option<&str>, control:
 
 /// A settings row whose controls take `control_w` rather than one control's 210.
 pub(super) fn setting_row_wide(ui: &mut Ui, title: &str, desc: Option<&str>, control_w: f32, control: impl FnOnce(&mut Ui)) {
-    setting_row_response(ui, title, desc, control_w, control);
+    setting_row_wide_min_height(ui, title, desc, control_w, 58.0, control);
+}
+
+/// Reserve the actual height needed by multi-row controls, including their padding.
+pub(super) fn setting_row_wide_min_height(ui: &mut Ui, title: &str, desc: Option<&str>, control_w: f32, min_height: f32, control: impl FnOnce(&mut Ui)) {
+    setting_row_response(ui, title, desc, control_w, min_height, control);
 }
 
 /// A settings row, and its hover response; `None` when a search leaves it out.
-fn setting_row_response(ui: &mut Ui, title: &str, desc: Option<&str>, control_w: f32, control: impl FnOnce(&mut Ui)) -> Option<egui::Response> {
+fn setting_row_response(ui: &mut Ui, title: &str, desc: Option<&str>, control_w: f32, min_height: f32, control: impl FnOnce(&mut Ui)) -> Option<egui::Response> {
     if !filter_show(ui, &format!("{title} {}", desc.unwrap_or_default())) {
         return None;
     }
@@ -4684,7 +4689,7 @@ fn setting_row_response(ui: &mut Ui, title: &str, desc: Option<&str>, control_w:
     // Up to three lines, and as many again for each line the description starts itself.
     let desc_g = desc.map(|d| widgets::galley_wrapped_based(ui, d, theme::regular(12.5), theme::text_dim(), text_w, 3 * (1 + d.matches('\n').count()), base));
     let text_h = title_g.size().y + desc_g.as_ref().map_or(0.0, |g| g.size().y + 3.0);
-    let h = (text_h + 26.0).max(58.0);
+    let h = (text_h + 26.0).max(min_height);
     let (rect, row) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
     let fade = if ui.is_enabled() { 1.0 } else { 0.45 };
     let top = rect.center().y - text_h / 2.0;

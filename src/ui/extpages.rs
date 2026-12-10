@@ -277,11 +277,69 @@ fn render_active_stream_row(app: &App, ui: &mut Ui, accent: Color32) {
     });
 }
 
+const TOOLBAR_GAP: f32 = 8.0;
+const TOOLBAR_BUTTON_HEIGHT: f32 = 38.0;
+const TOOLBAR_CONTENT_HEIGHT: f32 = TOOLBAR_BUTTON_HEIGHT * 2.0 + TOOLBAR_GAP;
+const TOOLBAR_ROW_HEIGHT: f32 = TOOLBAR_CONTENT_HEIGHT + 26.0;
+
+fn toolbar_pair_width(first: f32, second: f32) -> f32 {
+    first + TOOLBAR_GAP + second
+}
+
+fn toolbar_fits_columns(available: f32, controls: f32) -> bool {
+    available >= 200.0 + 20.0 + controls
+}
+
 fn render_toolbar_row(app: &mut App, ui: &mut Ui, _snaps: &[ExtSnapshot]) {
-    let can_test = app.playing_track().is_some();
-    setting_row_wide(ui, tr!("ext-actions-heading"), Some(tr!("ext-actions-desc")), 420.0, |ui| {
+    let title = tr!("ext-actions-heading");
+    let desc = tr!("ext-actions-desc");
+    // Match the intrinsic width of widgets::pill (text + 24pt icon + 36pt padding).
+    let button_width = |label: &str| {
+        widgets::galley(ui, label, theme::semibold(14.0), Color32::PLACEHOLDER, f32::INFINITY).size().x + 60.0
+    };
+    let install_width = toolbar_pair_width(button_width(tr!("ext-install-zip")), button_width(tr!("ext-install-folder")));
+    let test_width = button_width(tr!("ext-test-song")).max(button_width(tr!("ext-testing")));
+    let action_width = toolbar_pair_width(test_width, button_width(tr!("ext-reload")));
+    let control_width = install_width.max(action_width).ceil() + 2.0;
+
+    if toolbar_fits_columns(ui.available_width(), control_width) {
+        // The ordinary setting row reserves only one control's height. Explicitly
+        // reserve both rows so the bottom buttons stay inside the settings card.
+        pages::setting_row_wide_min_height(ui, title, Some(desc), control_width, TOOLBAR_ROW_HEIGHT, |ui| {
+            ui.allocate_ui_with_layout(
+                vec2(control_width, TOOLBAR_CONTENT_HEIGHT),
+                egui::Layout::top_down(egui::Align::Max),
+                |ui| {
+                    ui.set_width(control_width);
+                    render_toolbar_actions(app, ui);
+                },
+            );
+        });
+    } else if pages::filter_show(ui, &format!("{title} {desc}")) {
+        // On narrow windows or with long translated labels, stack the controls
+        // under the description and let egui reserve their full wrapped height.
+        ui.add_space(13.0);
+        widgets::note(ui, title, theme::semibold(14.5), theme::text());
+        widgets::note(ui, desc, theme::regular(12.5), theme::text_dim());
+        ui.add_space(8.0);
+        render_toolbar_actions(app, ui);
+        ui.add_space(13.0);
+    }
+}
+
+fn render_toolbar_actions(app: &mut App, ui: &mut Ui) {
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing = vec2(TOOLBAR_GAP, TOOLBAR_GAP);
         ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
+            if pill(ui, tr!("ext-install-zip"), Some(icon::DOWNLOAD), false).clicked() {
+                start_pick_extension(app, false, ui.ctx().clone());
+            }
+            if pill(ui, tr!("ext-install-folder"), Some(icon::FOLDER_OPEN), false).clicked() {
+                start_pick_extension(app, true, ui.ctx().clone());
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            let can_test = app.playing_track().is_some();
             let test_lbl = if app.ext_ui.testing {
                 tr!("ext-testing")
             } else {
@@ -298,13 +356,7 @@ fn render_toolbar_row(app: &mut App, ui: &mut Ui, _snaps: &[ExtSnapshot]) {
                 app.ext_ui.test_report = None;
                 app.backend.request(Req::TestExt(track));
             }
-            if pill(ui, tr!("ext-install-zip"), Some(icon::DOWNLOAD), false).clicked() {
-                start_pick_extension(app, false, ui.ctx().clone());
-            }
-            if pill(ui, tr!("ext-install-folder"), Some(icon::FOLDER_OPEN), false).clicked() {
-                start_pick_extension(app, true, ui.ctx().clone());
-            }
-            if vector_pill_button(ui, REFRESH_SVG, tr!("ext-reload"), false, app.accent_color()).clicked() {
+            if vector_pill_button(ui, REFRESH_SVG, tr!("ext-reload"), false, app.accent_color(), TOOLBAR_BUTTON_HEIGHT).clicked() {
                 app.backend.ext().reload_from_disk();
                 app.backend.clear_ext_prefetch();
                 app.toast(tr!("ext-reloaded"));
@@ -476,7 +528,7 @@ fn render_ext_card(
                 // Auth / Connect quick trigger (opens WebView2 popup)
                 if let Some(btn_key) = &snap.auth_button_key {
                     let highlight = snap.auth_state.needs_auth.is_some();
-                    if vector_pill_button(ui, KEY_SVG, tr!("ext-auth-btn"), highlight, accent).clicked() {
+                    if vector_pill_button(ui, KEY_SVG, tr!("ext-auth-btn"), highlight, accent, 32.0).clicked() {
                         if !snap.enabled {
                             ext_mgr.set_enabled(&snap.id, true);
                         }
@@ -1117,25 +1169,43 @@ fn vector_pill_button(
     label: &str,
     highlight: bool,
     accent: Color32,
+    height: f32,
 ) -> egui::Response {
-    let font = theme::semibold(13.0);
-    let text_w = ui.painter().layout_no_wrap(label.to_owned(), font.clone(), theme::text()).size().x;
-    let w = text_w + 38.0;
-    let (rect, resp) = ui.allocate_exact_size(vec2(w, 32.0), Sense::click());
+    let toolbar = height == TOOLBAR_BUTTON_HEIGHT;
+    let font = theme::semibold(if toolbar { 14.0 } else { 13.0 });
+    let text_w = if toolbar {
+        widgets::galley(ui, label, font.clone(), Color32::PLACEHOLDER, f32::INFINITY).size().x
+    } else {
+        ui.painter().layout_no_wrap(label.to_owned(), font.clone(), theme::text()).size().x
+    };
+    let w = text_w + if toolbar { 60.0 } else { 38.0 };
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, height), Sense::click());
     let resp = named(resp, label).on_hover_cursor(egui::CursorIcon::PointingHand);
     let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.12);
     let fill = if highlight {
         theme::with_alpha(accent, 0.22 + 0.10 * h)
     } else {
-        theme::glass(0.09 + 0.06 * h)
+        if toolbar {
+            let controls = &crate::preset::active().app.controls;
+            theme::glass(controls.button_fill + controls.button_hover * h)
+        } else {
+            theme::glass(0.09 + 0.06 * h)
+        }
     };
     let fg = if highlight { accent } else { theme::text() };
-    ui.painter().rect_filled(rect, 16.0, fill);
+    let radius = height / 2.0;
+    ui.painter().rect_filled(rect, radius, fill);
     if highlight {
-        ui.painter().rect_stroke(rect, 16.0, egui::Stroke::new(1.0, theme::with_alpha(accent, 0.5)), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(rect, radius, egui::Stroke::new(1.0, theme::with_alpha(accent, 0.5)), egui::StrokeKind::Inside);
     }
-    vector::lucide(ui, svg, pos2(rect.left() + 16.0, rect.center().y), 14.0, fg);
-    ui.painter().text(pos2(rect.left() + 28.0, rect.center().y), Align2::LEFT_CENTER, label, font, fg);
+    if toolbar {
+        vector::lucide(ui, svg, pos2(rect.left() + 26.0, rect.center().y), 17.0, fg);
+        let text = widgets::galley(ui, label, font, Color32::PLACEHOLDER, f32::INFINITY);
+        ui.painter().galley(pos2(rect.left() + 42.0, rect.center().y - text.size().y / 2.0), text, fg);
+    } else {
+        vector::lucide(ui, svg, pos2(rect.left() + 16.0, rect.center().y), 14.0, fg);
+        ui.painter().text(pos2(rect.left() + 28.0, rect.center().y), Align2::LEFT_CENTER, label, font, fg);
+    }
     resp
 }
 
@@ -1181,5 +1251,27 @@ fn poll_installer(app: &mut App, _ui: &mut Ui) {
                 app.ext_ui.install_error = Some(format!("{e:#}"));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod toolbar_layout_tests {
+    use super::*;
+
+    #[test]
+    fn toolbar_reserves_both_button_rows_and_padding() {
+        assert_eq!(TOOLBAR_CONTENT_HEIGHT, 84.0);
+        assert_eq!(TOOLBAR_ROW_HEIGHT, 110.0);
+        assert_eq!(toolbar_pair_width(130.0, 180.0), 318.0);
+    }
+
+    #[test]
+    fn toolbar_stacks_when_controls_and_description_cannot_fit() {
+        let controls = 320.0;
+        assert!(toolbar_fits_columns(720.0, controls));
+        assert!(toolbar_fits_columns(540.0, controls));
+        assert!(!toolbar_fits_columns(539.0, controls));
+        assert!(!toolbar_fits_columns(360.0, controls));
+        assert!(!toolbar_fits_columns(720.0, 520.0));
     }
 }
