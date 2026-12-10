@@ -419,12 +419,13 @@ fn render_ext_card(
                     }
                     if is_pinned {
                         draw_badge_pill(ui, tr!("ext-pinned-badge"), accent, true);
-                    } else if snap.in_cooldown {
-                        draw_badge_pill(ui, tr!("ext-cooldown-badge"), Color32::from_rgb(235, 165, 65), true);
-                    } else if snap.auth_state.in_flight {
+                    }
+                    if snap.auth_state.in_flight {
                         draw_badge_pill(ui, tr!("ext-auth-running"), Color32::from_rgb(240, 175, 70), true);
                     } else if snap.auth_state.needs_auth.is_some() {
                         draw_badge_pill(ui, tr!("ext-auth-needed"), Color32::from_rgb(240, 110, 90), true);
+                    } else if snap.in_cooldown {
+                        draw_badge_pill(ui, tr!("ext-cooldown-badge"), Color32::from_rgb(235, 165, 65), true);
                     }
                     if let Some(ms) = snap.ema_ms {
                         let txt = match snap.success_rate {

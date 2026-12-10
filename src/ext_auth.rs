@@ -13,7 +13,7 @@ use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use tao::platform::run_return::EventLoopExtRunReturn;
 use tao::window::WindowBuilder;
-use wry::{PageLoadEvent, WebContext, WebViewBuilder};
+use wry::{WebContext, WebViewBuilder};
 
 pub const FLAG: &str = "--ext-auth";
 
@@ -22,49 +22,22 @@ const ENV_CALLBACK: &str = "YTM_EXT_AUTH_CALLBACK";
 const ENV_HIDDEN: &str = "YTM_EXT_AUTH_HIDDEN";
 const ENV_TITLE: &str = "YTM_EXT_AUTH_TITLE";
 
-/// When `hidden` is requested, reveal the window if Turnstile requests interaction or if
-/// nothing has completed automatically after this delay so the user can interact directly.
-const SHOW_AFTER: Duration = Duration::from_secs(4);
+/// Background requests never reveal a window. If the provider cannot finish without
+/// interaction, return control to the app and let the user choose Verify in Extensions.
+const BACKGROUND_TIMEOUT: Duration = Duration::from_secs(20);
 const GIVE_UP_AFTER: Duration = Duration::from_secs(180);
 
 const VISIBLE_SIZE: tao::dpi::LogicalSize<f64> = tao::dpi::LogicalSize::new(500.0, 680.0);
 const HIDDEN_SIZE: tao::dpi::LogicalSize<f64> = tao::dpi::LogicalSize::new(420.0, 540.0);
 
+// Observe the provider's interaction notification without modifying its challenge UI.
 const BRIDGE: &str = r#"
 (function () {
-  if (window.__ytmExtAuthInstalled) return;
-  window.__ytmExtAuthInstalled = true;
-
-  function notify(type, extra) {
-    try {
-      window.ipc.postMessage(JSON.stringify(Object.assign({ type: type }, extra || {})));
-    } catch (_) {}
-  }
-
-  window.ytmExtAuthInteractive = function () {
-    notify('interactive');
-  };
-
   window.addEventListener('message', function (e) {
-    if (e && e.data && typeof e.data.type === 'string') {
-      if (e.data.type === 'turnstile-interactive') notify('interactive');
+    if (e && e.data && e.data.type === 'turnstile-interactive') {
+      try { window.ipc.postMessage(JSON.stringify({ type: 'interactive' })); } catch (_) {}
     }
   });
-
-  function hookTurnstile() {
-    document.querySelectorAll('.cf-turnstile').forEach(function (el) {
-      if (!el.getAttribute('data-before-interactive-callback')) {
-        el.setAttribute('data-before-interactive-callback', 'ytmExtAuthInteractive');
-      }
-      notify('interactive');
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hookTurnstile);
-  } else {
-    hookTurnstile();
-  }
 })();
 "#;
 
@@ -72,13 +45,13 @@ const BRIDGE: &str = r#"
 enum AuthEvent {
     Callback(String),
     Navigate(String),
-    Loaded,
     Interactive,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum AuthOutcome {
     Callback(String),
+    InteractionRequired,
     Cancelled,
 }
 
@@ -117,6 +90,8 @@ pub fn obtain(
     let line = text.lines().last().unwrap_or_default().trim();
     if let Some(cb) = line.strip_prefix("callback ") {
         Ok(AuthOutcome::Callback(cb.to_owned()))
+    } else if line == "interaction_required" {
+        Ok(AuthOutcome::InteractionRequired)
     } else if line == "cancelled" {
         Ok(AuthOutcome::Cancelled)
     } else if let Some(err) = line.strip_prefix("failed ") {
@@ -138,6 +113,7 @@ pub fn child_main(profile_dir: PathBuf) {
     }
     match run(profile_dir, &url, &callback, hidden, &title) {
         Ok(AuthOutcome::Callback(cb)) => println!("callback {cb}"),
+        Ok(AuthOutcome::InteractionRequired) => println!("interaction_required"),
         Ok(AuthOutcome::Cancelled) => println!("cancelled"),
         Err(e) => println!("failed {e:#}"),
     }
@@ -248,13 +224,9 @@ fn run(
                 }
                 wry::NewWindowResponse::Deny
             })
-            .with_on_page_load_handler(move |ev, page_url| {
+            .with_on_page_load_handler(move |_ev, page_url| {
                 if matches_callback(&page_url, &cb_load) {
                     let _ = proxy_load.send_event(AuthEvent::Callback(page_url));
-                    return;
-                }
-                if matches!(ev, PageLoadEvent::Finished) {
-                    let _ = proxy_load.send_event(AuthEvent::Loaded);
                 }
             })
             .with_url(url),
@@ -262,7 +234,7 @@ fn run(
     )?;
 
     let started = Instant::now();
-    let mut loaded_at: Option<Instant> = None;
+    let timeout = if hidden { BACKGROUND_TIMEOUT } else { GIVE_UP_AFTER };
     let mut outcome = Ok(AuthOutcome::Cancelled);
 
     event_loop.run_return(|event, _, flow| {
@@ -275,19 +247,17 @@ fn run(
             Event::UserEvent(AuthEvent::Navigate(next_url)) => {
                 let _ = webview.load_url(&next_url);
             }
-            Event::UserEvent(AuthEvent::Loaded) => {
-                loaded_at.get_or_insert_with(Instant::now);
+            Event::UserEvent(AuthEvent::Interactive) if hidden => {
+                outcome = Ok(AuthOutcome::InteractionRequired);
+                *flow = ControlFlow::Exit;
             }
-            Event::UserEvent(AuthEvent::Interactive) => {
-                reveal_window(&window);
-            }
-            Event::NewEvents(StartCause::ResumeTimeReached { .. }) => {
-                if started.elapsed() > GIVE_UP_AFTER {
-                    outcome = Err(anyhow::anyhow!("timed out waiting for authentication"));
-                    *flow = ControlFlow::Exit;
-                } else if hidden && loaded_at.is_some_and(|t| t.elapsed() >= SHOW_AFTER) {
-                    reveal_window(&window);
-                }
+            Event::NewEvents(StartCause::ResumeTimeReached { .. }) if started.elapsed() >= timeout => {
+                outcome = if hidden {
+                    Ok(AuthOutcome::InteractionRequired)
+                } else {
+                    Err(anyhow::anyhow!("timed out waiting for authentication"))
+                };
+                *flow = ControlFlow::Exit;
             }
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 *flow = ControlFlow::Exit;
@@ -298,15 +268,6 @@ fn run(
 
     drop(webview);
     outcome
-}
-
-fn reveal_window(window: &tao::window::Window) {
-    if !window.is_visible() {
-        window.set_focusable(false);
-        window.set_visible(true);
-        window.set_always_on_top(true);
-        window.set_focusable(true);
-    }
 }
 
 #[cfg(test)]
