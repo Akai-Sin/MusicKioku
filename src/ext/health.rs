@@ -10,10 +10,12 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "kebab-case")]
 pub enum BufferMode {
+    /// Select a startup target from the estimated bitrate/segment duration.
+    #[default]
+    Adaptive,
     /// Fetch minimal lead blocks (~192 KiB) so playback begins as quickly as possible.
     FastStart,
     /// Balanced pre-buffer (~576 KiB) for fast start plus resilience to short spikes.
-    #[default]
     Balanced,
     /// Deeper pre-buffer (~1.6 MiB) for flaky networks and lossless hi-res streams.
     DeepBuffer,
@@ -22,6 +24,7 @@ pub enum BufferMode {
 impl BufferMode {
     pub fn head_blocks(self) -> usize {
         match self {
+            Self::Adaptive => 0,
             Self::FastStart => 2,
             Self::Balanced => 4,
             Self::DeepBuffer => 8,
@@ -30,6 +33,7 @@ impl BufferMode {
 
     pub fn label(self) -> &'static str {
         match self {
+            Self::Adaptive => crate::tr!("ext-buffer-adaptive"),
             Self::FastStart => crate::tr!("ext-buffer-fast"),
             Self::Balanced => crate::tr!("ext-buffer-balanced"),
             Self::DeepBuffer => crate::tr!("ext-buffer-deep"),
@@ -52,7 +56,7 @@ impl Default for SmartRoutingPrefs {
         Self {
             smart_priority: true,
             hedged_lookup: true,
-            buffer_mode: BufferMode::Balanced,
+            buffer_mode: BufferMode::Adaptive,
             preload_queue: true,
             allow_lossy_fallback: true,
         }
