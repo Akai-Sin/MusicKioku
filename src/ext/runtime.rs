@@ -207,6 +207,7 @@ enum VmJob {
         event: String,
         arg_json: String,
         timeout: Duration,
+        user_initiated: bool,
     },
 }
 
@@ -301,6 +302,17 @@ impl ExtWorker {
             event: event.to_owned(),
             arg_json,
             timeout,
+            user_initiated: false,
+        });
+    }
+
+    /// Only called by the host when the user presses an extension settings button.
+    pub fn emit_user_action(&self, arg_json: String, timeout: Duration) {
+        let _ = self.send_job(VmJob::Emit {
+            event: "setting".into(),
+            arg_json,
+            timeout,
+            user_initiated: true,
         });
     }
 
@@ -332,7 +344,8 @@ fn run_vm_loop(
     current_control: Arc<Mutex<Option<Arc<JobControl>>>>,
     rx: Receiver<VmJob>,
 ) {
-    let mut vm = match boot_context(&shared, &tx_weak, &current_control, true, true) {
+    let manual_auth = Arc::new(AtomicBool::new(false));
+    let mut vm = match boot_context(&shared, &tx_weak, &current_control, true, true, &manual_auth) {
         Ok(pair) => Some(pair),
         Err(e) => {
             shared.push_log(&format!("Failed to load extension script: {e:#}"));
@@ -342,7 +355,7 @@ fn run_vm_loop(
 
     while let Ok(job) = rx.recv() {
         if vm.is_none() {
-            match boot_context(&shared, &tx_weak, &current_control, true, true) {
+            match boot_context(&shared, &tx_weak, &current_control, true, true, &manual_auth) {
                 Ok(pair) => vm = Some(pair),
                 Err(e) => {
                     shared.push_log(&format!("Reload failed: {e:#}"));
@@ -381,9 +394,13 @@ fn run_vm_loop(
                 event,
                 arg_json,
                 timeout,
+                user_initiated,
             } => {
                 let ctrl = JobControl::new(0, event.clone(), false, Instant::now() + timeout, None);
-                if let Err(e) = call_emit(rt, ctx, &event, &arg_json, &ctrl) {
+                manual_auth.store(user_initiated, Ordering::Relaxed);
+                let result = call_emit(rt, ctx, &event, &arg_json, &ctrl);
+                manual_auth.store(false, Ordering::Relaxed);
+                if let Err(e) = result {
                     shared.push_log(&format!("Event {event} error: {e:#}"));
                 }
             }
@@ -397,6 +414,7 @@ fn boot_context(
     current_control: &Arc<Mutex<Option<Arc<JobControl>>>>,
     has_race: bool,
     can_auth: bool,
+    manual_auth: &Arc<AtomicBool>,
 ) -> anyhow::Result<(Runtime, Context)> {
     let rt = Runtime::new()?;
     rt.set_max_stack_size(32 << 20);
@@ -405,7 +423,7 @@ fn boot_context(
     set_watchdog(&rt, &boot_ctrl);
 
     let init_res = ctx.with(|ctx| -> anyhow::Result<()> {
-        install_host_bindings(&ctx, shared, tx_weak, current_control, has_race, can_auth)
+        install_host_bindings(&ctx, shared, tx_weak, current_control, has_race, can_auth, manual_auth)
             .map_err(|e| js_err(&ctx, e))?;
         ctx.eval::<(), _>(PRELUDE).map_err(|e| js_err(&ctx, e))?;
         ctx.eval::<(), _>(shared.script.as_str()).map_err(|e| js_err(&ctx, e))?;
@@ -488,6 +506,7 @@ fn install_host_bindings(
     current_control: &Arc<Mutex<Option<Arc<JobControl>>>>,
     has_race: bool,
     can_auth: bool,
+    manual_auth: &Arc<AtomicBool>,
 ) -> rquickjs::Result<()> {
     let g = ctx.globals();
 
@@ -676,10 +695,14 @@ fn install_host_bindings(
 
     let s_auth = shared.clone();
     let tx_auth = tx_weak.clone();
+    let manual_auth = manual_auth.clone();
     g.set(
         "__hostAuthOpen",
         Function::new(ctx.clone(), move |url: String, callback: String, hidden: bool| -> String {
-            spawn_auth_window(&s_auth, &tx_auth, url, callback, hidden)
+            if !can_auth {
+                return String::new();
+            }
+            spawn_auth_window(&s_auth, &tx_auth, url, callback, hidden, manual_auth.load(Ordering::Relaxed))
         })?,
     )?;
 
@@ -697,6 +720,7 @@ fn install_host_bindings(
                     && let Some(sender) = arc.lock().unwrap().clone()
                 {
                     let _ = sender.send(VmJob::Emit {
+                        user_initiated: false,
                         event: "online".into(),
                         arg_json: "{}".into(),
                         timeout: Duration::from_secs(30),
@@ -824,33 +848,80 @@ fn install_host_bindings(
     Ok(())
 }
 
+const INTERACTION_REQUIRED: &str = "interaction_required";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AuthRequestMode {
+    Background,
+    Interactive,
+    Deferred,
+}
+
+fn auth_request_mode(hidden: bool, user_initiated: bool) -> AuthRequestMode {
+    match (hidden, user_initiated) {
+        (_, true) => AuthRequestMode::Interactive,
+        (true, false) => AuthRequestMode::Background,
+        (false, false) => AuthRequestMode::Deferred,
+    }
+}
+
+fn mark_interaction_required(st: &mut AuthUiState) {
+    st.in_flight = false;
+    st.active_url = None;
+    st.needs_auth = Some(crate::tr!("ext-auth-needed").to_owned());
+    st.last_error = Some(INTERACTION_REQUIRED.into());
+}
+
+fn emit_auth_result(tx_weak: &Weak<Mutex<Option<Sender<VmJob>>>>, arg_json: String) {
+    if let Some(arc) = tx_weak.upgrade()
+        && let Some(sender) = arc.lock().unwrap().clone()
+    {
+        let _ = sender.send(VmJob::Emit {
+            event: "auth".into(),
+            arg_json,
+            timeout: Duration::from_secs(25),
+            user_initiated: false,
+        });
+    }
+}
+
 fn spawn_auth_window(
     shared: &Arc<ExtShared>,
     tx_weak: &Weak<Mutex<Option<Sender<VmJob>>>>,
     url: String,
     callback: String,
     hidden: bool,
+    user_initiated: bool,
 ) -> String {
+    let mode = auth_request_mode(hidden, user_initiated);
     let seq = shared.auth_seq.fetch_add(1, Ordering::Relaxed) + 1;
     let auth_id = format!("auth-{seq}");
 
     {
         let mut st = shared.auth_state.lock().unwrap();
-        if st.in_flight {
-            shared.push_log("Authentication window is already open");
+        if st.in_flight || (!user_initiated && st.last_error.as_deref() == Some(INTERACTION_REQUIRED)) {
+            return String::new();
+        }
+        if mode == AuthRequestMode::Deferred {
+            mark_interaction_required(&mut st);
+            drop(st);
+            shared.push_log("Verification requires a user action in Extensions");
+            emit_auth_result(tx_weak, serde_json::json!({ "id": auth_id, "error": INTERACTION_REQUIRED }).to_string());
+            (shared.wake)();
             return auth_id;
         }
         st.in_flight = true;
         st.active_url = Some(url.clone());
         st.last_error = None;
     }
-    shared.push_log(&format!("Opening verification popup ({})", if hidden { "auto" } else { "interactive" }));
+    let hidden = mode == AuthRequestMode::Background;
+    shared.push_log(if hidden { "Starting background verification" } else { "Opening user-requested verification" });
     (shared.wake)();
 
     let shared_bg = shared.clone();
     let tx_bg = tx_weak.clone();
     let id_bg = auth_id.clone();
-    std::thread::Builder::new()
+    let spawned = std::thread::Builder::new()
         .name(format!("ext-auth-{}", shared.id))
         .spawn(move || {
             let outcome = crate::ext_auth::obtain(
@@ -872,11 +943,17 @@ fn spawn_auth_window(
                     shared_bg.push_log("Verification callback captured automatically");
                     serde_json::json!({ "id": id_bg, "url": cb_url }).to_string()
                 }
+                Ok(crate::ext_auth::AuthOutcome::InteractionRequired) => {
+                    mark_interaction_required(&mut shared_bg.auth_state.lock().unwrap());
+                    shared_bg.push_log("Background verification needs a user action in Extensions");
+                    serde_json::json!({ "id": id_bg, "error": INTERACTION_REQUIRED }).to_string()
+                }
                 Ok(crate::ext_auth::AuthOutcome::Cancelled) => {
                     let mut st = shared_bg.auth_state.lock().unwrap();
                     st.in_flight = false;
                     st.active_url = None;
-                    st.last_error = Some("cancelled".into());
+                    st.needs_auth = Some(crate::tr!("ext-auth-needed").to_owned());
+                    st.last_error = Some(INTERACTION_REQUIRED.into());
                     drop(st);
                     shared_bg.push_log("Verification window closed before completion");
                     serde_json::json!({ "id": id_bg, "error": "cancelled" }).to_string()
@@ -892,19 +969,18 @@ fn spawn_auth_window(
                     serde_json::json!({ "id": id_bg, "error": msg }).to_string()
                 }
             };
-            if let Some(arc) = tx_bg.upgrade()
-                && let Some(sender) = arc.lock().unwrap().clone()
-            {
-                let _ = sender.send(VmJob::Emit {
-                    event: "auth".into(),
-                    arg_json: event_json,
-                    timeout: Duration::from_secs(25),
-                });
-            }
+            emit_auth_result(&tx_bg, event_json);
             (shared_bg.wake)();
-        })
-        .ok();
+        });
 
+    if let Err(e) = spawned {
+        let mut st = shared.auth_state.lock().unwrap();
+        mark_interaction_required(&mut st);
+        drop(st);
+        shared.push_log(&format!("Could not start verification: {e}"));
+        emit_auth_result(tx_weak, serde_json::json!({ "id": auth_id, "error": INTERACTION_REQUIRED }).to_string());
+        (shared.wake)();
+    }
     auth_id
 }
 
@@ -947,7 +1023,8 @@ fn run_source_lanes(
             .spawn(move || {
                 let dummy_weak = Weak::new();
                 let lane_slot = Arc::new(Mutex::new(Some(group_ctrl.clone())));
-                let res = boot_context(&s, &dummy_weak, &lane_slot, false, false)
+                let manual_auth = Arc::new(AtomicBool::new(false));
+                let res = boot_context(&s, &dummy_weak, &lane_slot, false, false, &manual_auth)
                     .and_then(|(rt, ctx)| call_hook(&rt, &ctx, &h, &payload, &group_ctrl));
                 let _ = tx.send(res.ok().flatten());
             });
@@ -1223,6 +1300,28 @@ fn now_hms() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_user_actions_allow_visible_authentication() {
+        assert_eq!(auth_request_mode(false, false), AuthRequestMode::Deferred);
+        assert_eq!(auth_request_mode(true, false), AuthRequestMode::Background);
+        assert_eq!(auth_request_mode(false, true), AuthRequestMode::Interactive);
+        assert_eq!(auth_request_mode(true, true), AuthRequestMode::Interactive);
+    }
+
+    #[test]
+    fn required_interaction_clears_pending_authentication() {
+        let mut st = AuthUiState {
+            in_flight: true,
+            active_url: Some("https://example.com/verify".into()),
+            ..Default::default()
+        };
+        mark_interaction_required(&mut st);
+        assert!(!st.in_flight);
+        assert!(st.active_url.is_none());
+        assert!(st.needs_auth.is_some());
+        assert_eq!(st.last_error.as_deref(), Some(INTERACTION_REQUIRED));
+    }
 
     #[test]
     fn foreground_dispatch_aborts_pending_ahead_job_immediately() {

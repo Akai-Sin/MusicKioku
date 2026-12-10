@@ -710,7 +710,7 @@ impl ExtManager {
                 .unwrap_or(serde_json::Value::Null);
             let ev = serde_json::json!({ "key": key, "value": current, "pressed": true }).to_string();
             w.shared.push_log(&format!("Action triggered: {key}"));
-            w.emit("setting", ev, Duration::from_secs(20));
+            w.emit_user_action(ev, Duration::from_secs(20));
         }
         (self.wake)();
     }
