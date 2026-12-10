@@ -101,10 +101,45 @@ struct StoredHealth {
     metrics: HashMap<String, ExtTelemetry>,
 }
 
+// Direct-audio CDN startup observations are deliberately session-local:
+// a different network or expired CDN route must not bias future sessions.
+const CDN_SAMPLE_TTL: u64 = 10 * 60;
+const CDN_SAMPLE_CAP: usize = 256;
+
+#[derive(Default)]
+struct CdnHealth {
+    ema_ms: f64,
+    failure_ema: f64,
+    last_at: u64,
+}
+
+impl CdnHealth {
+    fn observe(&mut self, elapsed_ms: u64, success: bool, now: u64) {
+        if self.ema_ms == 0.0 || now.saturating_sub(self.last_at) >= CDN_SAMPLE_TTL {
+            *self = Self::default();
+        }
+        let sample = if success { elapsed_ms } else { elapsed_ms.max(2500) };
+        let failure = if success { 0.0 } else { 1.0 };
+        if self.ema_ms == 0.0 {
+            self.failure_ema = failure;
+        } else {
+            self.failure_ema = self.failure_ema * 0.65 + failure * 0.35;
+        }
+        update_ema(&mut self.ema_ms, sample as f64);
+        self.last_at = now;
+    }
+
+    fn penalty(&self, now: u64) -> f64 {
+        if now.saturating_sub(self.last_at) >= CDN_SAMPLE_TTL { return 0.0; }
+        (self.ema_ms / 100.0).min(25.0) + self.failure_ema * 35.0
+    }
+}
+
 pub struct SourceHealthTracker {
     path: PathBuf,
     prefs: RwLock<SmartRoutingPrefs>,
     metrics: RwLock<HashMap<String, ExtTelemetry>>,
+    cdn: RwLock<HashMap<String, CdnHealth>>,
     save_lock: Mutex<()>,
 }
 
@@ -120,6 +155,7 @@ impl SourceHealthTracker {
             path,
             prefs: RwLock::new(stored.prefs),
             metrics: RwLock::new(stored.metrics),
+            cdn: RwLock::new(HashMap::new()),
             save_lock: Mutex::new(()),
         }
     }
@@ -187,6 +223,19 @@ impl SourceHealthTracker {
         });
     }
 
+    /// Record actual direct-media startup, independently from extension resolution.
+    /// No request is issued just to measure a CDN and no URLs or tokens are retained.
+    pub fn record_cdn_probe(&self, ext_id: &str, elapsed_ms: u64, success: bool, now: u64) {
+        let mut cdn = self.cdn.write().unwrap();
+        cdn.retain(|_, m| now.saturating_sub(m.last_at) < CDN_SAMPLE_TTL);
+        if cdn.len() >= CDN_SAMPLE_CAP && !cdn.contains_key(ext_id) {
+            if let Some(oldest) = cdn.iter().min_by_key(|(_, m)| m.last_at).map(|(id, _)| id.clone()) {
+                cdn.remove(&oldest);
+            }
+        }
+        cdn.entry(ext_id.to_owned()).or_default().observe(elapsed_ms, success, now);
+    }
+
     pub fn all_telemetry(&self) -> HashMap<String, ExtTelemetry> {
         self.metrics.read().unwrap().clone()
     }
@@ -200,10 +249,12 @@ impl SourceHealthTracker {
             return plain.into_iter().map(|(id, _, item)| (id, item)).collect();
         }
         let guard = self.metrics.read().unwrap();
+        let cdn = self.cdn.read().unwrap();
         let mut scored: Vec<(f64, usize, String, T)> = candidates
             .into_iter()
             .map(|(id, manual_rank, item)| {
-                let s = compute_score(guard.get(&id), manual_rank, now_unix);
+                let penalty = cdn.get(&id).map_or(0.0, |m| m.penalty(now_unix));
+                let s = compute_score(guard.get(&id), manual_rank, now_unix) - penalty;
                 (s, manual_rank, id, item)
             })
             .collect();
@@ -278,6 +329,41 @@ fn compute_score(metric: Option<&ExtTelemetry>, manual_rank: usize, now_unix: u6
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cdn_observations_decay_and_recover() {
+        let mut m = CdnHealth::default();
+        m.observe(4000, false, 1000);
+        let failed = m.penalty(1000);
+        assert!(failed > 50.0);
+        for i in 1..=12 { m.observe(100, true, 1000 + i); }
+        assert!(m.penalty(1012) < 5.0);
+        assert_eq!(m.penalty(1012 + CDN_SAMPLE_TTL), 0.0);
+        m.observe(120, true, 1012 + CDN_SAMPLE_TTL);
+        assert_eq!(m.failure_ema, 0.0);
+    }
+
+    #[test]
+    fn cdn_ranking_preserves_manual_mode_and_expires() {
+        let dir = std::env::temp_dir();
+        let p = dir.join(format!("ytm-cdn-health-test-{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        let tracker = SourceHealthTracker::load(&p);
+        let candidates = || vec![("slow".to_owned(), 0, ()), ("fast".to_owned(), 1, ())];
+        let ids = |v: Vec<(String, ())>| v.into_iter().map(|(id, _)| id).collect::<Vec<_>>();
+        tracker.record_flac_hit("slow", 200, "FLAC");
+        tracker.record_flac_hit("fast", 200, "FLAC");
+        tracker.record_cdn_probe("slow", 3500, false, 1000);
+        tracker.record_cdn_probe("fast", 100, true, 1000);
+        assert_eq!(ids(tracker.rank_candidates(candidates(), 1001)), vec!["fast", "slow"]);
+        assert_eq!(ids(tracker.rank_candidates(candidates(), 1000 + CDN_SAMPLE_TTL)), vec!["slow", "fast"]);
+        let mut prefs = tracker.prefs();
+        prefs.smart_priority = false;
+        tracker.set_prefs(prefs);
+        assert_eq!(ids(tracker.rank_candidates(candidates(), 1001)), vec!["slow", "fast"]);
+        let _ = std::fs::remove_file(&p);
+        let _ = std::fs::remove_file(p.with_extension("json.tmp"));
+    }
 
     #[test]
     fn adaptive_ranking_promotes_fast_reliable_source_and_cooldowns_broken_one() {
