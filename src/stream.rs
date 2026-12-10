@@ -26,6 +26,7 @@ const MIN_WORKERS: usize = 2;
 const INITIAL_WORKERS: usize = 4;
 const MAX_WORKERS: usize = 8;
 const PREFETCH_WORKERS: usize = 2;
+const MAX_RANGE_BLOCKS: usize = 4;
 
 /// Per-transfer additive increase / multiplicative decrease. Only sustained
 /// useful throughput opens more connections; errors immediately reduce pressure.
@@ -33,11 +34,14 @@ const PREFETCH_WORKERS: usize = 2;
 struct AdaptiveWorkers {
     limit: usize,
     fast_streak: usize,
+    range_streak: usize,
+    range_blocks: usize,
+    range_disabled: bool,
 }
 
 impl AdaptiveWorkers {
     fn new() -> Self {
-        Self { limit: INITIAL_WORKERS, fast_streak: 0 }
+        Self { limit: INITIAL_WORKERS, fast_streak: 0, range_streak: 0, range_blocks: 1, range_disabled: false }
     }
 
     fn success(&mut self, bytes: usize, elapsed: Duration) {
@@ -45,6 +49,18 @@ impl AdaptiveWorkers {
         // throughput sample. Require 6 consecutive fast transfers to grow.
         if bytes < 64 * 1024 { return; }
         let rate = bytes as f64 / elapsed.as_secs_f64().max(0.001);
+        if !self.range_disabled {
+            if rate >= 1024.0 * 1024.0 && elapsed <= Duration::from_millis(500) {
+                self.range_streak += 1;
+                if self.range_streak >= 6 {
+                    self.range_blocks = (self.range_blocks * 2).min(MAX_RANGE_BLOCKS);
+                    self.range_streak = 0;
+                }
+            } else {
+                self.range_streak = 0;
+                self.range_blocks = 1;
+            }
+        }
         if rate >= 512.0 * 1024.0 {
             self.fast_streak += 1;
             if self.fast_streak >= 6 {
@@ -59,6 +75,13 @@ impl AdaptiveWorkers {
     fn failure(&mut self) {
         self.limit = (self.limit / 2).max(MIN_WORKERS);
         self.fast_streak = 0;
+        self.range_streak = 0;
+        self.range_blocks = 1;
+    }
+
+    fn reject_batch(&mut self) {
+        self.failure();
+        self.range_disabled = true;
     }
 }
 /// Tries per block before the download gives up, waiting a little longer each time
@@ -179,7 +202,7 @@ impl Inner {
 }
 
 enum Claim {
-    Block(usize),
+    Block(usize, usize), // first block, exclusive end
     /// Everything allowed so far is fetched or in flight; wait for the limit to lift.
     Wait,
     Done,
@@ -578,7 +601,7 @@ impl Shared {
         }
     }
 
-    fn claim(&self, max_in_flight: usize) -> Claim {
+    fn claim(&self, max_in_flight: usize, range_blocks: usize) -> Claim {
         let mut inner = self.inner.lock().unwrap();
         if inner.cancelled || inner.error.is_some() {
             return Claim::Done;
@@ -596,12 +619,32 @@ impl Shared {
             }
             missing = true;
             if i < inner.limit && inner.in_window(i) {
-                inner.in_flight[i] = true;
-                return Claim::Block(i);
+                // Keep the startup and immediately requested blocks independent.
+                // A batch cannot cross a gap, an existing reservation, or the window.
+                let cap = if i == 0 || i < start.saturating_add(2) {
+                    1
+                } else {
+                    range_blocks.clamp(1, MAX_RANGE_BLOCKS).min(max_in_flight - in_flight)
+                };
+                let mut end = i + 1;
+                while end < n && end < inner.limit && end - i < cap
+                    && inner.blocks[end].is_none() && !inner.in_flight[end] && inner.in_window(end)
+                {
+                    end += 1;
+                }
+                inner.in_flight[i..end].fill(true);
+                return Claim::Block(i, end);
             }
         }
         // A windowed file may need dropped blocks again while it's being read.
         if missing || in_flight != 0 || (inner.windowed && inner.readers > 0) { Claim::Wait } else { Claim::Done }
+    }
+
+    fn release_claim(&self, start: usize, end: usize) {
+        let mut inner = self.inner.lock().unwrap();
+        inner.in_flight[start..end].fill(false);
+        drop(inner);
+        self.changed.notify_waiters();
     }
 
     fn put(&self, idx: usize, data: Bytes) {
@@ -839,6 +882,9 @@ pub async fn download_behind_with_headers(
     let custom_headers = Arc::new(headers);
     let segments = shared.segments.as_ref().map(|s| s.len());
     let transport_stream = matches!(&media, Media::TransportStream(_));
+    // Only standard HTTP Range sources are eligible. Native YouTube range
+    // parameters and HLS/DASH segments retain their established behavior.
+    let can_batch = matches!(&media, Media::Feed(_));
     // YouTube sometimes ends a Safari playlist with an empty segment shorter
     // than one AAC frame (e.g. 2 ms).
     let short_tail = transport_stream && shared.segments.as_ref().and_then(|starts| starts.last())
@@ -870,22 +916,20 @@ pub async fn download_behind_with_headers(
                 changed.as_mut().enable();
                 let claim = {
                     let policy = policy.lock().unwrap();
-                    let limit = if ahead.is_some() && !shared.has_reader() {
-                        policy.limit.min(PREFETCH_WORKERS)
-                    } else {
-                        policy.limit
-                    };
-                    shared.claim(limit)
+                    let background = ahead.is_some() && !shared.has_reader();
+                    let limit = if background { policy.limit.min(PREFETCH_WORKERS) } else { policy.limit };
+                    let batch = if can_batch && !background { policy.range_blocks } else { 1 };
+                    shared.claim(limit, batch)
                 };
-                let idx = match claim {
-                    Claim::Block(idx) => idx,
+                let (idx, end) = match claim {
+                    Claim::Block(idx, end) => (idx, end),
                     Claim::Wait => {
                         changed.await;
                         continue;
                     }
                     Claim::Done => break,
                 };
-                let (a, b) = if segments.is_none() { shared.range(idx) } else { (0, 0) };
+                let (a, b) = if segments.is_none() { (shared.range(idx).0, shared.range(end - 1).1) } else { (0, 0) };
                 let what = if segments.is_some() { format!("segment {idx}") } else { format!("range {a}-{b}") };
                 let mut attempt = 0;
                 loop {
@@ -901,9 +945,9 @@ pub async fn download_behind_with_headers(
                     // current shared client's (a proxy may have switched exits since).
                     let client = if version > 0 { crate::proxy::http() } else { http.clone() };
                     let started = std::time::Instant::now();
-                    let res = if idx >= FAIL_FROM.load(std::sync::atomic::Ordering::Relaxed) {
+                    let res = if end - 1 >= FAIL_FROM.load(std::sync::atomic::Ordering::Relaxed) {
                         Err(anyhow::anyhow!("simulated network failure"))
-                    } else if segments.is_none() && idx >= REFUSE_FROM.load(std::sync::atomic::Ordering::Relaxed) {
+                    } else if segments.is_none() && end - 1 >= REFUSE_FROM.load(std::sync::atomic::Ordering::Relaxed) {
                         Err(anyhow::Error::new(SimulatedRefusal))
                     } else {
                         fetch_with_headers(&client, &url, &ua, range, &custom_headers).await.and_then(|data| {
@@ -919,12 +963,32 @@ pub async fn download_behind_with_headers(
                         let mut policy = policy.lock().unwrap();
                         match &res {
                             Ok(data) => policy.success(data.len(), started.elapsed()),
+                            Err(_) if end - idx > 1 => policy.reject_batch(),
                             Err(_) => policy.failure(),
                         }
                     }
                     match res {
                         Ok(data) => {
-                            shared.put(idx, data);
+                            if end - idx == 1 {
+                                shared.put(idx, data);
+                            } else {
+                                // The exact response length was checked before publication.
+                                // Split into the original immutable block layout without copying.
+                                let mut offset = 0;
+                                for block in idx..end {
+                                    let (first, last) = shared.range(block);
+                                    let len = (last - first + 1) as usize;
+                                    shared.put(block, data.slice(offset..offset + len));
+                                    offset += len;
+                                }
+                            }
+                            break;
+                        }
+                        Err(e) if end - idx > 1 => {
+                            // Some CDNs reject larger ranges. Requeue as single
+                            // blocks rather than burning the normal retry budget.
+                            log::debug!("merged range rejected; using single blocks: {e:#}");
+                            shared.release_claim(idx, end);
                             break;
                         }
                         Err(e) if is_forbidden(&e) && slot.renew(version).await => {}
@@ -1067,6 +1131,14 @@ async fn fetch_with_headers(
     while let Some(chunk) = tokio::time::timeout(STALL, resp.chunk()).await.map_err(|_| stalled())?.map_err(reqwest::Error::without_url)? {
         anyhow::ensure!((buf.len() as u64).saturating_add(chunk.len() as u64) <= expect.unwrap_or(FULL_PRELOAD_MAX), "audio response exceeds expected size");
         buf.extend_from_slice(&chunk);
+    }
+    if let Range::Header(a, b) = range {
+        if b - a + 1 > BLOCK {
+            let prefix = format!("bytes {a}-{b}/");
+            anyhow::ensure!(resp.headers().get(reqwest::header::CONTENT_RANGE)
+                .and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with(&prefix)),
+                "merged response has an unexpected Content-Range");
+        }
     }
     if let Some(expect) = expect {
         anyhow::ensure!(buf.len() as u64 == expect, "short read: {} of {expect} bytes", buf.len());
@@ -1771,18 +1843,53 @@ mod tests {
     }
 
     #[test]
+    fn merged_ranges_keep_startup_priority_and_reservation_budget() {
+        let s = super::Shared::new(super::FIRST + 10 * super::BLOCK, 0, None, false, false);
+        assert!(matches!(s.claim(8, 4), super::Claim::Block(0, 1)));
+        assert!(matches!(s.claim(8, 4), super::Claim::Block(1, 2)));
+        assert!(matches!(s.claim(8, 4), super::Claim::Block(2, 6)));
+        assert!(matches!(s.claim(8, 4), super::Claim::Block(6, 8)));
+        assert!(matches!(s.claim(8, 4), super::Claim::Wait));
+        s.release_claim(2, 6);
+        assert!(matches!(s.claim(8, 1), super::Claim::Block(2, 3)));
+    }
+
+    #[test]
+    fn merged_ranges_do_not_cross_existing_blocks_or_tail() {
+        let s = super::Shared::new(super::FIRST + 5 * super::BLOCK + 3, 0, None, false, false);
+        for i in [0, 1, 4] { s.put(i, bytes::Bytes::from_static(b"x")); }
+        assert!(matches!(s.claim(8, 4), super::Claim::Block(2, 4)));
+        assert!(matches!(s.claim(8, 4), super::Claim::Block(5, 7)));
+        assert_eq!(s.range(6).1 - s.range(6).0 + 1, 3);
+    }
+
+    #[test]
+    fn merged_range_policy_backs_off_and_disables_after_rejection() {
+        let mut p = super::AdaptiveWorkers::new();
+        for _ in 0..12 { p.success(256 * 1024, Duration::from_millis(100)); }
+        assert_eq!(p.range_blocks, 4);
+        p.success(256 * 1024, Duration::from_secs(1));
+        assert_eq!(p.range_blocks, 1);
+        for _ in 0..12 { p.success(256 * 1024, Duration::from_millis(100)); }
+        assert_eq!(p.range_blocks, 4);
+        p.reject_batch();
+        for _ in 0..24 { p.success(256 * 1024, Duration::from_millis(100)); }
+        assert_eq!(p.range_blocks, 1);
+    }
+
+    #[test]
     fn claims_obey_adaptive_limit_and_reopen_after_completion() {
         let shared = super::Shared::new(super::FIRST + 5 * super::BLOCK, 0, None, false, false);
-        assert!(matches!(shared.claim(2), super::Claim::Block(0)));
-        assert!(matches!(shared.claim(2), super::Claim::Block(1)));
-        assert!(matches!(shared.claim(2), super::Claim::Wait));
-        assert!(matches!(shared.claim(3), super::Claim::Block(2)));
+        assert!(matches!(shared.claim(2, 1), super::Claim::Block(0, 1)));
+        assert!(matches!(shared.claim(2, 1), super::Claim::Block(1, 2)));
+        assert!(matches!(shared.claim(2, 1), super::Claim::Wait));
+        assert!(matches!(shared.claim(3, 1), super::Claim::Block(2, 3)));
         shared.put(0, bytes::Bytes::from_static(b"head"));
-        assert!(matches!(shared.claim(2), super::Claim::Wait));
+        assert!(matches!(shared.claim(2, 1), super::Claim::Wait));
         shared.put(1, bytes::Bytes::from_static(b"block"));
-        assert!(matches!(shared.claim(2), super::Claim::Block(3)));
+        assert!(matches!(shared.claim(2, 1), super::Claim::Block(3, 4)));
         shared.cancel();
-        assert!(matches!(shared.claim(2), super::Claim::Done));
+        assert!(matches!(shared.claim(2, 1), super::Claim::Done));
     }
 
     /// One response, with the socket kept open so an incomplete body really stalls.
