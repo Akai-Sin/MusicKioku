@@ -7,11 +7,11 @@
 - **Third-party extensions**: Community audio/lossless extensions are installed dynamically via the Extension Repo Store or release packages. Never hardcode personal account tokens, API secrets, or private cookies inside `src/` or extension manifests.
 - **Build & release artifacts**: Compiled installers (`*.exe`) and portable bundles (`*.zip`) are distributed via GitHub Releases rather than tracked in Git history. Verify `SHA-256` checksums on downloaded binaries before running.
 
-## Supported Versions
+## Supported Releases
 
-| Version | Status |
+| Release | Status |
 | --- | --- |
-| `0.4.x` (Experimental Lossless + Spotify Fork) | Actively maintained |
+| [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) (latest release) | Actively maintained |
 
 ## Reporting a Vulnerability
 
@@ -19,4 +19,4 @@ Please **do not** disclose security vulnerabilities in public GitHub issues, pul
 
 1. Use GitHub **Security › Advisories › Report a vulnerability** (Private Vulnerability Reporting) on this repository if enabled, or contact the maintainer privately before public disclosure.
 2. Include steps to reproduce, affected components (`src/audio.rs`, `src/spotify.rs`, `src/ext/`, etc.), and potential impact.
-3. For security issues that originate in upstream `MusicKioku`, please also follow upstream's security advisory policy at [`grapedjuice/MusicKioku/security`](https://github.com/Akai-Sin/MusicKioku/security/advisories/new).
+3. Report MusicKioku-specific vulnerabilities through the [MusicKioku security page](https://github.com/Akai-Sin/MusicKioku/security). For vulnerabilities originating in upstream projects, consult [NOTICE.md](NOTICE.md) for the correct upstream repositories and follow their security reporting policies.
