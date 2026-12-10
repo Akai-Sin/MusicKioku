@@ -25,6 +25,7 @@ const FIRST: u64 = 64 * 1024;
 const MIN_WORKERS: usize = 2;
 const INITIAL_WORKERS: usize = 4;
 const MAX_WORKERS: usize = 8;
+const PREFETCH_WORKERS: usize = 2;
 
 /// Per-transfer additive increase / multiplicative decrease. Only sustained
 /// useful throughput opens more connections; errors immediately reduce pressure.
@@ -473,6 +474,33 @@ impl Shared {
         Duration::from_secs_f64(secs.max(0.0))
     }
 
+    /// Estimated contiguous audio after the current playhead. Unlike the
+    /// absolute head, this also works after seeking into a windowed file.
+    pub fn buffered_ahead(&self, position: Duration) -> Duration {
+        if self.duration_ms == 0 { return Duration::ZERO; }
+        let duration = self.duration_ms as f64 / 1000.0;
+        let at = position.as_secs_f64().min(duration);
+        if at >= duration { return Duration::ZERO; }
+        let inner = self.inner.lock().unwrap();
+        if inner.blocks.is_empty() { return Duration::ZERO; }
+        let start = if let Some(starts) = &self.segments {
+            if at == 0.0 { 0 } else { starts.partition_point(|&s| s <= at).saturating_sub(1) }
+        } else {
+            if self.total == 0 { return Duration::ZERO; }
+            let byte = ((at / duration * self.total as f64) as u64).min(self.total - 1);
+            block_of(byte)
+        };
+        let start = start.min(inner.blocks.len() - 1);
+        let end = start + inner.blocks[start..].iter().take_while(|b| b.is_some()).count();
+        if end == start { return Duration::ZERO; }
+        let until = match &self.segments {
+            _ if end == inner.blocks.len() => duration,
+            Some(starts) => starts[end],
+            None => block_start(end).min(self.total) as f64 / self.total as f64 * duration,
+        };
+        Duration::from_secs_f64((until.min(duration) - at).max(0.0))
+    }
+
     /// Wait up to `max_wait` for the first `HEAD_BLOCKS` (~320 KB / ~10 s at 256 kbps, or
     /// two HLS segments) to land in memory, so a staged gapless track doesn't stall the
     /// audio callback on the network right after handoff.
@@ -832,7 +860,8 @@ pub async fn download_behind_with_headers(
             loop {
                 if let Some(ahead) = &ahead {
                     while ahead().is_some_and(|s| !Arc::ptr_eq(&s, &shared) && s.filling()) {
-                        tokio::time::sleep(Duration::from_millis(250)).await;
+                        if !shared.is_alive() { return; }
+                        tokio::time::sleep(Duration::from_millis(100)).await;
                     }
                 }
                 // Registered before claiming, so a change in between isn't missed.
@@ -841,7 +870,12 @@ pub async fn download_behind_with_headers(
                 changed.as_mut().enable();
                 let claim = {
                     let policy = policy.lock().unwrap();
-                    shared.claim(policy.limit)
+                    let limit = if ahead.is_some() && !shared.has_reader() {
+                        policy.limit.min(PREFETCH_WORKERS)
+                    } else {
+                        policy.limit
+                    };
+                    shared.claim(limit)
                 };
                 let idx = match claim {
                     Claim::Block(idx) => idx,
@@ -1675,6 +1709,27 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use rodio::Source;
+
+    #[test]
+    fn buffered_ahead_tracks_seek_and_stops_at_gaps() {
+        let s = super::Shared::new(super::FIRST + 5 * super::BLOCK, 21_000, None, false, false);
+        let data = bytes::Bytes::from_static(b"test");
+        s.put(2, data.clone());
+        s.put(3, data.clone());
+        s.put(5, data.clone());
+        assert_eq!(s.buffered_ahead(Duration::ZERO), Duration::ZERO);
+        // Total = 21 * 64 KiB, so each 256 KiB block holds 4 seconds.
+        assert_eq!(s.buffered_ahead(Duration::from_secs(6)), Duration::from_secs(7));
+        assert_eq!(s.buffered_ahead(Duration::from_secs(13)), Duration::ZERO);
+        assert_eq!(s.buffered_ahead(Duration::from_secs(18)), Duration::from_secs(3));
+
+        let segments = super::Shared::segmented_dash_flac(vec![0.0, 0.0, 4.0, 8.0], 12_000, false);
+        segments.put(2, data.clone());
+        segments.put(3, data);
+        assert_eq!(segments.buffered_ahead(Duration::ZERO), Duration::ZERO);
+        assert_eq!(segments.buffered_ahead(Duration::from_secs(5)), Duration::from_secs(7));
+        assert_eq!(segments.buffered_ahead(Duration::from_secs(12)), Duration::ZERO);
+    }
 
     #[test]
     fn adaptive_head_scales_with_bitrate_and_handles_segments() {
