@@ -575,6 +575,37 @@ impl ExtManager {
         }
     }
 
+    /// Cache namespace changes with source mode, extension order, versions and
+    /// settings. Hash only; never persist settings or credentials in the audio cache.
+    pub fn audio_cache_scope(&self) -> Option<(String, Vec<String>)> {
+        use sha2::{Digest, Sha256};
+        let mode = self.source_mode();
+        if matches!(mode, SourceMode::NativeOnly)
+            || (matches!(mode, SourceMode::Auto) && !self.health.prefs().smart_priority)
+        {
+            return None;
+        }
+        let guard = self.extensions.read().unwrap();
+        let mut entries = Vec::new();
+        let mut ids = Vec::new();
+        for ext in guard.iter().filter(|e| e.enabled && e.manifest.supports_hook("audio.source")) {
+            if let SourceMode::Pinned { id } = &mode {
+                if ext.manifest.id != *id { continue; }
+            }
+            let settings = ext.worker.shared.settings.read().unwrap();
+            let sorted: std::collections::BTreeMap<_, _> = settings.iter().collect();
+            entries.push(serde_json::json!({
+                "id": ext.manifest.id,
+                "version": ext.manifest.version,
+                "settings": sorted,
+            }));
+            ids.push(ext.manifest.id.clone());
+        }
+        if ids.is_empty() { return None; }
+        let bytes = serde_json::to_vec(&(mode, entries)).ok()?;
+        Some((format!("{:x}", Sha256::digest(bytes)), ids))
+    }
+
     pub fn source_mode(&self) -> SourceMode {
         self.source_prefs.read().unwrap().mode.clone()
     }
