@@ -56,6 +56,8 @@ pub struct ExtShared {
     pub status_text: Arc<RwLock<String>>,
     pub auth_state: Arc<Mutex<AuthUiState>>,
     pub auth_seq: AtomicU64,
+    /// Changes to extension state invalidate any cached resolved source.
+    pub resolution_revision: AtomicU64,
     pub logs: Mutex<VecDeque<ExtLogEntry>>,
     pub global_logs: Arc<Mutex<VecDeque<ExtLogEntry>>>,
     pub rt_handle: tokio::runtime::Handle,
@@ -101,7 +103,12 @@ impl ExtShared {
         self.logs.lock().unwrap().iter().cloned().collect()
     }
 
+    pub fn invalidate_resolution(&self) {
+        self.resolution_revision.fetch_add(1, Ordering::AcqRel);
+    }
+
     pub fn persist_storage(&self) {
+        self.invalidate_resolution();
         let snapshot = {
             let map = self.storage.lock().unwrap();
             serde_json::to_string_pretty(&*map).ok()
@@ -243,11 +250,20 @@ impl ExtWorker {
     }
 
     pub fn stop(&self) {
+        self.shared.invalidate_resolution();
         let pending = self.inflight.lock().unwrap().clone();
         for ctrl in pending {
             ctrl.cancel();
         }
         *self.tx.lock().unwrap() = None;
+    }
+
+    /// Only reuse a result while the worker is idle and its auth state is usable.
+    pub fn idle_resolution_revision(&self) -> Option<u64> {
+        if !self.inflight.lock().unwrap().is_empty() || self.current_control.lock().unwrap().is_some() { return None; }
+        let auth = self.shared.auth_state.lock().unwrap();
+        if auth.in_flight || auth.needs_auth.is_some() || auth.last_error.is_some() { return None; }
+        Some(self.shared.resolution_revision.load(Ordering::Acquire))
     }
 
     /// Cancel queued or active speculative `ahead` jobs on this worker so a
@@ -304,6 +320,7 @@ impl ExtWorker {
     }
 
     pub fn emit(&self, event: &str, arg_json: String, timeout: Duration) {
+        self.shared.invalidate_resolution();
         let _ = self.send_job(VmJob::Emit {
             event: event.to_owned(),
             arg_json,
@@ -314,6 +331,7 @@ impl ExtWorker {
 
     /// Only called by the host when the user presses an extension settings button.
     pub fn emit_user_action(&self, arg_json: String, timeout: Duration) {
+        self.shared.invalidate_resolution();
         let _ = self.send_job(VmJob::Emit {
             event: "setting".into(),
             arg_json,
@@ -370,6 +388,7 @@ fn run_vm_loop(
             Err(RecvTimeoutError::Timeout) => {
                 next_status = Instant::now() + STATUS_INTERVAL;
                 if let Some((rt, ctx)) = vm.as_ref() {
+                    shared.invalidate_resolution();
                     let ctrl = JobControl::new(0, "status".into(), false, Instant::now() + STATUS_BUDGET, None);
                     *current_control.lock().unwrap() = Some(ctrl.clone());
                     let result = call_hook(rt, ctx, "status", "{}", &ctrl);
@@ -423,6 +442,7 @@ fn run_vm_loop(
                 timeout,
                 user_initiated,
             } => {
+                shared.invalidate_resolution();
                 let ctrl = JobControl::new(0, event.clone(), false, Instant::now() + timeout, None);
                 manual_auth.store(user_initiated, Ordering::Relaxed);
                 *current_control.lock().unwrap() = Some(ctrl.clone());
@@ -712,6 +732,7 @@ fn install_host_bindings(
         Function::new(ctx.clone(), move |key: String, json: String| {
             let val: serde_json::Value = serde_json::from_str(&json).unwrap_or(serde_json::Value::Null);
             s_sts.settings.write().unwrap().insert(key, val);
+            s_sts.invalidate_resolution();
             (s_sts.save_settings_cb)();
             (s_sts.wake)();
         })?,
@@ -1049,6 +1070,7 @@ fn spawn_auth_window(
         if user_initiated {
             st.clear_background_backoff();
         }
+        shared.invalidate_resolution();
         st.in_flight = true;
         st.active_url = Some(url.clone());
         st.last_error = None;
@@ -1626,6 +1648,7 @@ mod tests {
             status_text: Arc::new(RwLock::new(String::new())),
             auth_state: Arc::new(Mutex::new(AuthUiState::default())),
             auth_seq: AtomicU64::new(0),
+            resolution_revision: AtomicU64::new(0),
             logs: Mutex::new(VecDeque::new()),
             global_logs: Arc::new(Mutex::new(VecDeque::new())),
             rt_handle: rt.handle().clone(),
