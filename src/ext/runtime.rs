@@ -454,7 +454,7 @@ fn patch_known_lossless_script(script: &str) -> Option<String> {
     var strictLosslessStream"####, r####"    var order = mkRankProviders(effectiveAudioOrder(), adaptiveRouting);
     var strictLosslessStream"####),
         (r####"        media = fn(track, wantTier, forDownload);"####, r####"        var alternatives = order.slice(i + 1).some(function (next) {
-          return next !== skipCode && next !== 'youtube' && (!strictLosslessStream || next !== 'jiosaavn') && !!AUDIO_DISPATCH[next] && settingBool(next + '_enabled', next !== 'qobuz_backup');
+          return next !== skipCode && next !== 'youtube' && (!strictLosslessStream || next !== 'jiosaavn') && !!AUDIO_DISPATCH[next] && settingBool(next + '_enabled', next !== 'qobuz_backup') && mkKnownFlacProvider(next);
         });
         media = mkRunProvider(fn, track, wantTier, forDownload, adaptiveRouting, code, alternatives);"####),
         (r####"      var dt = Date.now() - tStart;
@@ -1452,6 +1452,29 @@ mod tests {
     use super::*;
 
     #[test]
+    fn lossless_pinned_upstream_script_loads() {
+        // CI provides the exact upstream revision; no live provider traffic.
+        let Some(path) = std::env::var_os("MK_LOSSLESS_FIXTURE") else { return };
+        let original = std::fs::read_to_string(path).unwrap();
+        let patched = lossless_routing_patch("audio.lossless.flac", "1.1.1", &original)
+            .expect("pinned upstream extension fingerprint or anchors changed");
+        let rt = Runtime::new().unwrap();
+        let ctx = Context::full(&rt).unwrap();
+        ctx.with(|ctx| {
+            ctx.eval::<(), _>(r#"
+                var hooks = {};
+                var myspoti = {
+                    provide: function(name, fn) { hooks[name] = fn; },
+                    on: function() {}
+                };
+            "#).unwrap();
+            ctx.eval::<(), _>(patched.as_str()).unwrap();
+            let registered: bool = ctx.eval("typeof hooks['audio-source'] === 'function' && typeof hooks['download-source'] === 'function'").unwrap();
+            assert!(registered);
+        });
+    }
+
+    #[test]
     fn lossless_patch_rejects_unknown_source_or_identity() {
         assert!(lossless_routing_patch("audio.lossless.flac", "1.1.1", "custom").is_none());
         assert!(lossless_routing_patch("other", "1.1.1", "").is_none());
@@ -1481,10 +1504,13 @@ mod tests {
                 var ranked = mkRankProviders(['a','b'], true).join(',') === 'b,a';
                 manual = true;
                 var manualOk = mkRankProviders(['a','b'], true).join(',') === 'a,b';
-                mkStoreSource('good', {url:'valid'}, 'b');
-                mkStoreSource('bad', {url:'unknown'}, 'a');
+                mkStoreSource('good', {url:'valid',mimeType:'audio/flac',expiresInMs:90000}, 'b');
+                mkStoreSource('bad', {url:'unknown',mimeType:'audio/flac'}, 'a');
+                mkStoreSource('lossy', {url:'valid',mimeType:'audio/mp4'}, 'a');
                 var cacheOk = mkCachedSource('good', false, false).code === 'b'
                     && !mkCachedSource('bad', false, false)
+                    && !mkCachedSource('lossy', false, false)
+                    && mkCachedSource('good', false, false).stream.expiresInMs <= 60000
                     && !mkCachedSource('good', true, false);
                 var previous = deadlineAt;
                 var bounded = mkRunProvider(function () { return deadlineAt < previous; }, {}, 'LOSSLESS', false, true, 'b', true);
