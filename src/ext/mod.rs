@@ -220,6 +220,66 @@ pub struct TestTrackReport {
     pub elapsed_ms: u64,
 }
 
+const RESOLUTION_CACHE_CAP: usize = 64;
+const RESOLUTION_CACHE_MAX_MS: u64 = 30_000;
+const RESOLUTION_CACHE_MARGIN_MS: u64 = 15_000;
+
+#[derive(Default)]
+struct ResolutionCache {
+    entries: HashMap<(String, String), CachedResolution>,
+}
+
+struct CachedResolution {
+    stream: ResolvedExtStream,
+    epoch: u64,
+    revision: u64,
+    worker: std::sync::Weak<ExtWorker>,
+    until: Instant,
+}
+
+fn resolution_cache_key(payload: &str) -> Option<String> {
+    let mut v: serde_json::Value = serde_json::from_str(payload).ok()?;
+    if v.get("id")?.as_str()?.is_empty() || v.get("test").and_then(|v| v.as_bool()) == Some(true)
+        || v.get("again").and_then(|v| v.as_bool()) == Some(true) { return None; }
+    v.as_object_mut()?.insert("ahead".into(), false.into());
+    serde_json::to_string(&v).ok()
+}
+
+fn cache_deadline(stream: &ResolvedExtStream, started: Instant, now: Instant) -> Option<Instant> {
+    if !stream.lossless || stream.parsed_mpd.is_some() || !stream.headers.is_empty() { return None; }
+    let url = reqwest::Url::parse(stream.url.as_deref()?).ok()?;
+    if url.scheme() != "https" || !url.username().is_empty() || url.password().is_some() { return None; }
+    let safe_ms = stream.expires_in_ms?.checked_sub(RESOLUTION_CACHE_MARGIN_MS)?;
+    let expires = started.checked_add(Duration::from_millis(safe_ms.min(RESOLUTION_CACHE_MAX_MS)))?;
+    (expires > now).then_some(expires)
+}
+
+impl ResolutionCache {
+    fn prune(&mut self, now: Instant, epoch: u64) {
+        self.entries.retain(|_, e| e.until > now && e.epoch == epoch && e.worker.strong_count() > 0);
+    }
+    fn insert(&mut self, key: (String, String), entry: CachedResolution, now: Instant) {
+        self.prune(now, entry.epoch);
+        if self.entries.len() >= RESOLUTION_CACHE_CAP && !self.entries.contains_key(&key) {
+            if let Some(oldest) = self.entries.iter().min_by_key(|(_, e)| e.until).map(|(k, _)| k.clone()) {
+                self.entries.remove(&oldest);
+            }
+        }
+        self.entries.insert(key, entry);
+    }
+    fn get(&mut self, key: &(String, String), worker: &Arc<ExtWorker>, epoch: u64, revision: u64, now: Instant) -> Option<ResolvedExtStream> {
+        self.prune(now, epoch);
+        let entry = self.entries.get(key)?;
+        if entry.revision != revision || !entry.worker.ptr_eq(&Arc::downgrade(worker)) {
+            self.entries.remove(key);
+            return None;
+        }
+        let mut stream = entry.stream.clone();
+        stream.expires_in_ms = Some(entry.until.saturating_duration_since(now).as_millis() as u64);
+        Some(stream)
+    }
+}
+
 struct LoadedExt {
     manifest: ExtManifest,
     enabled: bool,
@@ -240,6 +300,7 @@ pub struct ExtManager {
     source_prefs: RwLock<SourcePrefs>,
     source_epoch: AtomicU64,
     health: Arc<health::SourceHealthTracker>,
+    resolution_cache: Mutex<ResolutionCache>,
     extensions: Arc<RwLock<Vec<LoadedExt>>>,
     store_repos: RwLock<Vec<store::SavedStoreRepo>>,
     store_entries: RwLock<Vec<store::StoreEntry>>,
@@ -280,6 +341,7 @@ impl ExtManager {
             source_prefs: RwLock::new(source_prefs),
             source_epoch: AtomicU64::new(0),
             health,
+            resolution_cache: Mutex::new(ResolutionCache::default()),
             extensions: Arc::new(RwLock::new(Vec::new())),
             store_repos: RwLock::new(repos),
             store_entries: RwLock::new(entries),
@@ -514,6 +576,7 @@ impl ExtManager {
         let on_auth_verified: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(move |ext_id| {
             if let Some(mgr) = mgr_weak_auth.upgrade() {
                 mgr.health.clear_cooldown(ext_id);
+                mgr.source_epoch.fetch_add(1, Ordering::AcqRel);
                 (mgr.wake)();
             }
         });
@@ -530,6 +593,7 @@ impl ExtManager {
             status_text: Arc::new(RwLock::new(String::new())),
             auth_state: Arc::new(Mutex::new(AuthUiState::default())),
             auth_seq: Default::default(),
+            resolution_revision: Default::default(),
             logs: Mutex::new(VecDeque::new()),
             global_logs: self.global_logs.clone(),
             rt_handle: self.rt_handle.clone(),
@@ -683,6 +747,8 @@ impl ExtManager {
             guard.iter().find(|e| e.manifest.id == id).map(|e| (e.enabled, e.worker.clone()))
         };
         if let Some((enabled, w)) = worker {
+            self.source_epoch.fetch_add(1, Ordering::AcqRel);
+            w.shared.invalidate_resolution();
             w.shared.settings.write().unwrap().insert(key.to_owned(), val.clone());
             self.save_extensions_index();
             if enabled {
@@ -700,6 +766,7 @@ impl ExtManager {
         };
         if let Some(w) = worker {
             self.health.clear_cooldown(id);
+            self.source_epoch.fetch_add(1, Ordering::AcqRel);
             let current = w
                 .shared
                 .settings
@@ -766,7 +833,7 @@ impl ExtManager {
             PLAY_EXT_WAIT
         };
         let allow_lossy = self.health.prefs().allow_lossy_fallback;
-        let (resolved, trace) = self.resolve_audio_with_trace_excluding(&enriched, wait, &[], allow_lossy).await;
+        let (resolved, trace) = self.resolve_audio_with_trace_excluding(&enriched, wait, &[], allow_lossy, false).await;
         TestTrackReport {
             track_label: label,
             isrc: enriched_isrc.or(enriched.isrc),
@@ -784,7 +851,7 @@ impl ExtManager {
         }
         let _ = self.enrich_isrc(&mut track).await;
         let allow_lossy = self.health.prefs().allow_lossy_fallback;
-        let (resolved, _) = self.resolve_audio_with_trace_excluding(&track, timeout, &[], allow_lossy).await;
+        let (resolved, _) = self.resolve_audio_with_trace_excluding(&track, timeout, &[], allow_lossy, true).await;
         resolved
     }
 
@@ -802,7 +869,7 @@ impl ExtManager {
         }
         let _ = self.enrich_isrc(&mut track).await;
         let allow_lossy = self.health.prefs().allow_lossy_fallback;
-        self.resolve_audio_with_trace_excluding(&track, timeout, exclude_ids, allow_lossy).await
+        self.resolve_audio_with_trace_excluding(&track, timeout, exclude_ids, allow_lossy, true).await
     }
 
     /// Resolves strictly lossless FLAC streams via active extensions (used by `.flac` downloads).
@@ -817,7 +884,7 @@ impl ExtManager {
             return (None, Vec::new());
         }
         let _ = self.enrich_isrc(&mut track).await;
-        self.resolve_audio_with_trace_excluding(&track, timeout, exclude_ids, false).await
+        self.resolve_audio_with_trace_excluding(&track, timeout, exclude_ids, false, false).await
     }
 
     async fn enrich_isrc(&self, track: &mut ExtTrackInput) -> Option<String> {
@@ -847,6 +914,7 @@ impl ExtManager {
         timeout: Duration,
         exclude_ids: &[String],
         allow_lossy: bool,
+        playback_cache: bool,
     ) -> (Option<ResolvedExtStream>, Vec<ResolveTraceStep>) {
         use futures_util::stream::{FuturesUnordered, StreamExt};
 
@@ -910,6 +978,11 @@ impl ExtManager {
         };
 
         let prefs = self.health.prefs();
+        if track.again || !exclude_ids.is_empty() {
+            self.resolution_cache.lock().unwrap().entries.clear();
+        }
+        let use_cache = playback_cache && prefs.smart_priority && matches!(mode, SourceMode::Auto)
+            && !track.test && !track.again && exclude_ids.is_empty();
         let mode_label = match &mode {
             SourceMode::Auto if prefs.smart_priority => "SmartAuto",
             SourceMode::Auto => "Auto",
@@ -958,7 +1031,7 @@ impl ExtManager {
             for (ext_id, ext_name, worker) in candidates {
                 let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
                 let (stream_opt, step) = self
-                    .evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy)
+                    .evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy, use_cache)
                     .await;
                 trace.push(step);
                 if let Some(stream) = stream_opt {
@@ -992,7 +1065,7 @@ impl ExtManager {
         if let Some((ext_id, ext_name, worker)) = iter.next() {
             hedge_delay = self.health.hedge_delay(&ext_id, crate::unix_secs(), adaptive);
             let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
-            inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy));
+            inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy, use_cache));
         }
 
         let mut exhaust = false;
@@ -1012,7 +1085,7 @@ impl ExtManager {
                         if let Some((ext_id, ext_name, worker)) = iter.next() {
                             hedge_delay = self.health.hedge_delay(&ext_id, crate::unix_secs(), adaptive);
                             let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
-                            inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy));
+                            inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy, use_cache));
                         } else {
                             exhaust = true;
                         }
@@ -1022,7 +1095,7 @@ impl ExtManager {
                     if let Some((ext_id, ext_name, worker)) = iter.next() {
                         hedge_delay = self.health.hedge_delay(&ext_id, crate::unix_secs(), adaptive);
                         let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
-                        inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy));
+                        inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy, use_cache));
                     } else {
                         exhaust = true;
                     }
@@ -1050,8 +1123,18 @@ impl ExtManager {
         timeout: Duration,
         ahead: bool,
         allow_lossy: bool,
+        use_cache: bool,
     ) -> (Option<ResolvedExtStream>, ResolveTraceStep) {
         let t0 = Instant::now();
+        let epoch = self.source_epoch();
+        let cache_key = if use_cache { resolution_cache_key(&payload).map(|key| (ext_id.clone(), key)) } else { None };
+        if let Some(key) = &cache_key
+            && let Some(revision) = worker.idle_resolution_revision()
+            && let Some(stream) = self.resolution_cache.lock().unwrap().get(key, &worker, epoch, revision, t0)
+            && self.source_epoch() == epoch && worker.idle_resolution_revision() == Some(revision)
+        {
+            return (Some(stream), ResolveTraceStep { ext_id, ext_name, elapsed_ms: 0, outcome: "resolved-source cache hit".into(), matched: true });
+        }
         let raw = match worker.dispatch_with_options("audio-source", payload, timeout, ahead).await {
             Ok(Some(json_str)) => json_str,
             Ok(None) => {
@@ -1137,6 +1220,7 @@ impl ExtManager {
             );
         }
 
+        let revision = worker.idle_resolution_revision();
         match self.validate_audio_response(&ext_id, &ext_name, &val, allow_lossy).await {
             Ok(stream) => {
                 let ms = t0.elapsed().as_millis() as u64;
@@ -1145,6 +1229,16 @@ impl ExtManager {
                     st.needs_auth = None;
                 }
                 if stream.lossless {
+                    let now = Instant::now();
+                    if let Some(key) = cache_key
+                        && let Some(revision) = revision
+                        && self.source_epoch() == epoch && worker.idle_resolution_revision() == Some(revision)
+                        && let Some(until) = cache_deadline(&stream, t0, now)
+                    {
+                        self.resolution_cache.lock().unwrap().insert(key, CachedResolution {
+                            stream: stream.clone(), epoch, revision, worker: Arc::downgrade(&worker), until,
+                        }, now);
+                    }
                     let summary = format!(
                         "FLAC verified ({}{}) via {} in {}ms",
                         stream.bit_depth.map_or(String::new(), |b| format!("{b}-bit")),
@@ -1711,6 +1805,39 @@ pub(super) fn install_from_zip_bytes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resolution_cache_key_separates_quality_and_retries() {
+        let payload = |ahead, again, quality| serde_json::json!({"id":"song","ahead":ahead,"again":again,"quality":quality}).to_string();
+        assert_eq!(resolution_cache_key(&payload(true, false, "cd")), resolution_cache_key(&payload(false, false, "cd")));
+        assert_ne!(resolution_cache_key(&payload(false, false, "cd")), resolution_cache_key(&payload(false, false, "hi-res")));
+        assert!(resolution_cache_key(&payload(false, true, "cd")).is_none());
+        assert!(resolution_cache_key(r#"{"id":"song","test":true}"#).is_none());
+        assert!(resolution_cache_key(r#"{"id":""}"#).is_none());
+    }
+
+    #[test]
+    fn cache_deadline_is_conservative() {
+        let mut stream = ResolvedExtStream {
+            ext_id: "test".into(), ext_name: "test".into(), provider: "test".into(),
+            url: Some("https://example.invalid/a.flac".into()), parsed_mpd: None,
+            headers: vec![], codec: "FLAC".into(), bit_depth: None, sample_rate: None,
+            bitrate_kbps: None, duration_ms: None, expires_in_ms: Some(90_000), lossless: true,
+        };
+        let now = Instant::now();
+        assert_eq!(cache_deadline(&stream, now, now), Some(now + Duration::from_secs(30)));
+        stream.expires_in_ms = Some(20_000);
+        assert_eq!(cache_deadline(&stream, now, now), Some(now + Duration::from_secs(5)));
+        assert!(cache_deadline(&stream, now, now + Duration::from_secs(5)).is_none());
+        stream.expires_in_ms = None;
+        assert!(cache_deadline(&stream, now, now).is_none());
+        stream.expires_in_ms = Some(90_000);
+        stream.headers.push(("Authorization".into(), "secret".into()));
+        assert!(cache_deadline(&stream, now, now).is_none());
+        stream.headers.clear();
+        stream.lossless = false;
+        assert!(cache_deadline(&stream, now, now).is_none());
+    }
 
     #[test]
     fn loads_legacy_source_string_safely() {
