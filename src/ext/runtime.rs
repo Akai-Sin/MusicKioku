@@ -435,6 +435,84 @@ fn run_vm_loop(
     }
 }
 
+// Apply only to the exact upstream file; unknown/custom versions retain their original behavior.
+// Git blob SHA-1 here is a compatibility fingerprint, not an authentication mechanism.
+fn lossless_routing_patch(id: &str, version: &str, script: &str) -> Option<String> {
+    if id != "audio.lossless.flac" || version != "1.1.1" { return None; }
+    let mut hash = Sha1::new();
+    hash.update(format!("blob {}\0", script.len()).as_bytes());
+    hash.update(script.as_bytes());
+    if format!("{:x}", hash.finalize()) != "1f0083456e2476d49a236237ded86bd338e54432" { return None; }
+    patch_known_lossless_script(script)
+}
+
+fn patch_known_lossless_script(script: &str) -> Option<String> {
+    let mut result = script.to_owned();
+    let replacements = [
+        (r####"  function resolveAudioCandidates(rawTrack, wantTier, forDownload, maxCount, skipCode, traceOut, allowLossyOverride) {"####, r####"  function resolveAudioCandidates(rawTrack, wantTier, forDownload, maxCount, skipCode, traceOut, allowLossyOverride, adaptiveRouting) {"####),
+        (r####"    var order = effectiveAudioOrder();
+    var strictLosslessStream"####, r####"    var order = mkRankProviders(effectiveAudioOrder(), adaptiveRouting);
+    var strictLosslessStream"####),
+        (r####"        media = fn(track, wantTier, forDownload);"####, r####"        var alternatives = order.slice(i + 1).some(function (next) {
+          return next !== skipCode && next !== 'youtube' && (!strictLosslessStream || next !== 'jiosaavn') && !!AUDIO_DISPATCH[next] && settingBool(next + '_enabled', next !== 'qobuz_backup');
+        });
+        media = mkRunProvider(fn, track, wantTier, forDownload, adaptiveRouting, code, alternatives);"####),
+        (r####"      var dt = Date.now() - tStart;
+
+      if (!media)"####, r####"      var dt = Date.now() - tStart;
+      if (adaptiveRouting) mkObserveProvider(code, dt, media);
+
+      if (!media)"####),
+        (r####"      var cacheKey = trackKey + '::' + wantTier + (hostAllowLossy === true ? '::hq' : (hostAllowLossy === false ? '::strict' : ''));
+
+      if (isAhead) {
+        var cached = memStreamCache[cacheKey];
+        if (cached && cached.until > Date.now()) {
+          return cached.stream;
+        }
+      } else {
+        delete memStreamCache[cacheKey];
+      }
+
+      var isTest = !!(input && input.test);
+      var isRetry = !!(input && input.again === true);"####, r####"      var cacheKey = JSON.stringify([trackKey, track.isrc || '', track.durationMs || 0, wantTier, hostAllowLossy, settingBool('strict_lossless_stream', true)]);
+      var isTest = !!(input && input.test);
+      var isRetry = !!(input && input.again === true);
+      var adaptiveRouting = !isTest && settingList('audio_priority', DEFAULT_AUDIO_ORDER).join(',') === DEFAULT_AUDIO_ORDER;
+      var cached = (track.id || track.uri) ? mkCachedSource(cacheKey, isRetry, isTest) : null;
+      if (cached) {
+        if (!isAhead) recentStreamPick[trackKey] = { code: cached.code, at: Date.now() };
+        log('audio-source cache hit');
+        return cached.stream;
+      }"####),
+        (r####"resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace, hostAllowLossy);"####, r####"resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace, hostAllowLossy, adaptiveRouting);"####),
+        (r####"      if (isAhead) {
+        memStreamCache[cacheKey] = {
+          stream: stream,
+          until: Date.now() + 60000
+        };
+      } else if (!isTest) {"####, r####"      if (!isTest && !isRetry && (track.id || track.uri)) mkStoreSource(cacheKey, stream, media._code || '');
+      if (!isAhead && !isTest) {"####),
+        (r####"  function clearAllCachesAndCooldowns() {
+    memStreamCache = {};"####, r####"  function clearAllCachesAndCooldowns() {
+    mkResetRouting();"####),
+        (r####"  myspoti.on('auth', function (ev) {"####, r####"  myspoti.on('auth', function (ev) {
+    mkResetRouting();"####),
+        (r####"  myspoti.on('setting', function (ev) {
+    if (!ev || !ev.pressed) return;"####, r####"  myspoti.on('setting', function (ev) {
+    mkResetRouting();
+    if (!ev || !ev.pressed) return;"####),
+    ];
+    for (before, after) in replacements {
+        if result.matches(before).count() != 1 { return None; }
+        result = result.replacen(before, after, 1);
+    }
+    let anchor = "  function resolveAudioCandidates(";
+    if result.matches(anchor).count() != 1 { return None; }
+    result = result.replacen(anchor, &format!("{}\n{}", include_str!("lossless_routing.js"), anchor), 1);
+    Some(result)
+}
+
 fn boot_context(
     shared: &Arc<ExtShared>,
     tx_weak: &Weak<Mutex<Option<Sender<VmJob>>>>,
@@ -453,7 +531,11 @@ fn boot_context(
         install_host_bindings(&ctx, shared, tx_weak, current_control, has_race, can_auth, manual_auth)
             .map_err(|e| js_err(&ctx, e))?;
         ctx.eval::<(), _>(PRELUDE).map_err(|e| js_err(&ctx, e))?;
-        ctx.eval::<(), _>(shared.script.as_str()).map_err(|e| js_err(&ctx, e))?;
+        let optimized = lossless_routing_patch(&shared.id, &shared.version, shared.script.as_str());
+        if optimized.is_some() && has_race {
+            shared.push_log("MusicKioku: adaptive provider routing enabled");
+        }
+        ctx.eval::<(), _>(optimized.as_deref().unwrap_or(shared.script.as_str())).map_err(|e| js_err(&ctx, e))?;
         Ok(())
     });
 
@@ -1368,6 +1450,49 @@ fn now_hms() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lossless_patch_rejects_unknown_source_or_identity() {
+        assert!(lossless_routing_patch("audio.lossless.flac", "1.1.1", "custom").is_none());
+        assert!(lossless_routing_patch("other", "1.1.1", "").is_none());
+        assert!(lossless_routing_patch("audio.lossless.flac", "1.1.2", "").is_none());
+        assert!(patch_known_lossless_script("missing anchors").is_none());
+    }
+
+    #[test]
+    fn lossless_routing_helpers_respect_priority_and_expiry() {
+        let rt = Runtime::new().unwrap();
+        let ctx = Context::full(&rt).unwrap();
+        ctx.with(|ctx| {
+            ctx.eval::<(), _>(r#"
+                var deadlineAt = Date.now() + 13000;
+                var memStreamCache = {};
+                var DEFAULT_AUDIO_ORDER = 'a,b';
+                var manual = false;
+                function settingList() { return manual ? ['b','a'] : ['a','b']; }
+                function urlRemainingMs(url) { return url === 'valid' ? 90000 : 0; }
+            "#).unwrap();
+            ctx.eval::<(), _>(include_str!("lossless_routing.js")).unwrap();
+            let ok: bool = ctx.eval(r#"
+                mkObserveProvider('a', 5000, null);
+                mkObserveProvider('a', 5000, null);
+                mkObserveProvider('b', 400, {format:'flac'});
+                mkObserveProvider('b', 400, {format:'flac'});
+                var ranked = mkRankProviders(['a','b'], true).join(',') === 'b,a';
+                manual = true;
+                var manualOk = mkRankProviders(['a','b'], true).join(',') === 'a,b';
+                mkStoreSource('good', {url:'valid'}, 'b');
+                mkStoreSource('bad', {url:'unknown'}, 'a');
+                var cacheOk = mkCachedSource('good', false, false).code === 'b'
+                    && !mkCachedSource('bad', false, false)
+                    && !mkCachedSource('good', true, false);
+                var previous = deadlineAt;
+                var bounded = mkRunProvider(function () { return deadlineAt < previous; }, {}, 'LOSSLESS', false, true, 'b', true);
+                ranked && manualOk && cacheOk && bounded && deadlineAt === previous
+            "#).unwrap();
+            assert!(ok);
+        });
+    }
 
     #[test]
     fn only_user_actions_allow_visible_authentication() {
