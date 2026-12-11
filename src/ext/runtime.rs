@@ -161,7 +161,7 @@ impl JobControl {
 
     fn cancel(&self) {
         if !self.abort.swap(true, Ordering::AcqRel) {
-            let _ = self.cancel_tx.send(true);
+            self.cancel_tx.send_replace(true);
         }
     }
 
@@ -192,10 +192,14 @@ impl JobControl {
 struct InflightGuard {
     id: u64,
     list: Arc<Mutex<Vec<Arc<JobControl>>>>,
+    pending: Option<Arc<JobControl>>,
 }
 
 impl Drop for InflightGuard {
     fn drop(&mut self) {
+        // Dropping a losing hedged lookup must stop its actual worker, not just
+        // the Rust receiver. Completed dispatches disarm this cancellation.
+        if let Some(control) = self.pending.take() { control.cancel(); }
         self.list.lock().unwrap().retain(|c| c.id != self.id);
     }
 }
@@ -282,9 +286,10 @@ impl ExtWorker {
         let id = self.next_job_id.fetch_add(1, Ordering::Relaxed) + 1;
         let control = JobControl::new(id, hook.to_owned(), ahead, deadline, None);
         self.inflight.lock().unwrap().push(control.clone());
-        let _guard = InflightGuard {
+        let mut guard = InflightGuard {
             id,
             list: self.inflight.clone(),
+            pending: Some(control.clone()),
         };
         self.send_job(VmJob::Dispatch {
             control: control.clone(),
@@ -292,12 +297,9 @@ impl ExtWorker {
             reply: tx,
         })?;
         match tokio::time::timeout(timeout + Duration::from_millis(250), rx).await {
-            Ok(Ok(res)) => res,
+            Ok(Ok(res)) => { guard.pending = None; res }
             Ok(Err(_)) => anyhow::bail!("extension worker stopped unexpectedly"),
-            Err(_) => {
-                control.cancel();
-                anyhow::bail!("extension {hook} timed out after {:?}", timeout);
-            }
+            Err(_) => anyhow::bail!("extension {hook} timed out after {:?}", timeout),
         }
     }
 
@@ -1472,6 +1474,23 @@ mod tests {
             let registered: bool = ctx.eval("typeof hooks['audio-source'] === 'function' && typeof hooks['download-source'] === 'function'").unwrap();
             assert!(registered);
         });
+    }
+
+    #[tokio::test]
+    async fn abandoned_dispatch_cancels_worker_and_releases_tracking() {
+        let control = JobControl::new(7, "audio-source".into(), false, Instant::now() + Duration::from_secs(10), None);
+        let list = Arc::new(Mutex::new(vec![control.clone()]));
+        let guard = InflightGuard { id: 7, list: list.clone(), pending: Some(control.clone()) };
+        drop(guard);
+        assert!(control.is_cancelled());
+        assert!(list.lock().unwrap().is_empty());
+        tokio::time::timeout(Duration::from_millis(100), control.cancelled()).await.unwrap();
+
+        let complete = JobControl::new(8, "audio-source".into(), false, Instant::now() + Duration::from_secs(10), None);
+        let list = Arc::new(Mutex::new(vec![complete.clone()]));
+        drop(InflightGuard { id: 8, list: list.clone(), pending: None });
+        assert!(!complete.is_cancelled());
+        assert!(list.lock().unwrap().is_empty());
     }
 
     #[test]
