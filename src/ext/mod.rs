@@ -229,6 +229,48 @@ struct ResolutionCache {
     entries: HashMap<(String, String), CachedResolution>,
 }
 
+// Coalesce identical, simultaneous playback requests without keeping a
+// background task alive after its caller drops. Distinct ahead/foreground
+// requests deliberately use different keys so foreground can preempt ahead.
+const RESOLUTION_FLIGHT_CAP: usize = 64;
+
+#[derive(Hash, PartialEq, Eq)]
+struct ResolutionFlightKey {
+    epoch: u64,
+    revision: u64,
+    worker: usize,
+    payload: String,
+    timeout: Duration,
+}
+
+#[derive(Default)]
+struct ResolutionFlights {
+    entries: HashMap<ResolutionFlightKey, std::sync::Weak<tokio::sync::Mutex<Option<SharedMiss>>>>,
+}
+
+struct SharedMiss {
+    revision: u64,
+    until: Instant,
+    trace: ResolveTraceStep,
+}
+
+impl ResolutionFlights {
+    fn gate(&mut self, key: ResolutionFlightKey) -> Option<Arc<tokio::sync::Mutex<Option<SharedMiss>>>> {
+        self.entries.retain(|_, gate| gate.strong_count() > 0);
+        if let Some(gate) = self.entries.get(&key).and_then(|gate| gate.upgrade()) {
+            return Some(gate);
+        }
+        if self.entries.len() >= RESOLUTION_FLIGHT_CAP { return None; }
+        let gate = Arc::new(tokio::sync::Mutex::new(None));
+        self.entries.insert(key, Arc::downgrade(&gate));
+        Some(gate)
+    }
+}
+
+fn shared_miss_is_safe(step: &ResolveTraceStep) -> bool {
+    !step.matched && matches!(step.outcome.as_str(), "no stream returned" | "not-found: not-found")
+}
+
 struct CachedResolution {
     stream: ResolvedExtStream,
     epoch: u64,
@@ -318,6 +360,7 @@ pub struct ExtManager {
     source_epoch: AtomicU64,
     health: Arc<health::SourceHealthTracker>,
     resolution_cache: Mutex<ResolutionCache>,
+    resolution_flights: Mutex<ResolutionFlights>,
     extensions: Arc<RwLock<Vec<LoadedExt>>>,
     store_repos: RwLock<Vec<store::SavedStoreRepo>>,
     store_entries: RwLock<Vec<store::StoreEntry>>,
@@ -359,6 +402,7 @@ impl ExtManager {
             source_epoch: AtomicU64::new(0),
             health,
             resolution_cache: Mutex::new(ResolutionCache::default()),
+            resolution_flights: Mutex::new(ResolutionFlights::default()),
             extensions: Arc::new(RwLock::new(Vec::new())),
             store_repos: RwLock::new(repos),
             store_entries: RwLock::new(entries),
@@ -1167,6 +1211,74 @@ impl ExtManager {
         allow_lossy: bool,
         use_cache: bool,
     ) -> (Option<ResolvedExtStream>, ResolveTraceStep) {
+        let started = Instant::now();
+        let epoch = self.source_epoch();
+        let revision = worker.shared.resolution_revision.load(Ordering::Acquire);
+        let gate = if use_cache && resolution_cache_key(&payload).is_some() {
+            let key = ResolutionFlightKey {
+                epoch, revision, worker: Arc::as_ptr(&worker) as usize, payload: payload.clone(), timeout,
+            };
+            self.resolution_flights.lock().unwrap().gate(key)
+        } else { None };
+        let Some(gate) = gate else {
+            return self.evaluate_candidate_inner(ext_id, ext_name, worker, payload, track_title, timeout, ahead, allow_lossy, use_cache).await;
+        };
+        let deferred = |outcome: &str| (None, ResolveTraceStep {
+            ext_id: ext_id.clone(), ext_name: ext_name.clone(),
+            elapsed_ms: started.elapsed().as_millis() as u64, outcome: outcome.into(), matched: false,
+        });
+        let Ok(mut slot) = tokio::time::timeout(timeout, gate.lock()).await else {
+            return deferred("duplicate lookup wait expired");
+        };
+        // A caller joining a flight must never dispatch obsolete work after a
+        // change in source selection, credentials, settings or worker state.
+        if self.source_epoch() != epoch {
+            return deferred("duplicate lookup cancelled: source configuration changed");
+        }
+        let current_revision = worker.shared.resolution_revision.load(Ordering::Acquire);
+        if let Some(miss) = slot.as_ref()
+            && miss.until > Instant::now()
+            && miss.revision == current_revision
+            && worker.idle_resolution_revision() == Some(current_revision)
+        {
+            let mut trace = miss.trace.clone();
+            trace.elapsed_ms = started.elapsed().as_millis() as u64;
+            trace.outcome = "coalesced lookup: no match".into();
+            return (None, trace);
+        }
+        let remaining = timeout.saturating_sub(started.elapsed());
+        if remaining.is_zero() { return deferred("duplicate lookup wait expired"); }
+        // The normal verified FLAC cache handles successful sharing with its
+        // existing URL-expiry and worker-state safeguards. Other successes
+        // and transient errors deliberately use fresh resolution.
+        let result = self.evaluate_candidate_inner(
+            ext_id, ext_name, worker.clone(), payload, track_title, remaining, ahead, allow_lossy, use_cache,
+        ).await;
+        if result.0.is_none() && shared_miss_is_safe(&result.1)
+            && self.source_epoch() == epoch
+            && let Some(after) = worker.idle_resolution_revision()
+            && after == current_revision
+        {
+            *slot = Some(SharedMiss {
+                revision: after, until: Instant::now() + Duration::from_secs(1), trace: result.1.clone(),
+            });
+        }
+        result
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn evaluate_candidate_inner(
+        &self,
+        ext_id: String,
+        ext_name: String,
+        worker: Arc<ExtWorker>,
+        payload: String,
+        track_title: &str,
+        timeout: Duration,
+        ahead: bool,
+        allow_lossy: bool,
+        use_cache: bool,
+    ) -> (Option<ResolvedExtStream>, ResolveTraceStep) {
         let t0 = Instant::now();
         let epoch = self.source_epoch();
         let cache_key = if use_cache { resolution_cache_key(&payload).map(|key| (ext_id.clone(), key)) } else { None };
@@ -1847,6 +1959,49 @@ pub(super) fn install_from_zip_bytes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn identical_flights_share_gate_and_release_on_cancel() {
+        let mut flights = ResolutionFlights::default();
+        let key = |epoch, revision, ahead| ResolutionFlightKey {
+            epoch, revision, worker: 1,
+            payload: serde_json::json!({"id":"song","ahead":ahead,"quality":"hi-res"}).to_string(),
+            timeout: Duration::from_secs(5),
+        };
+        let first = flights.gate(key(1, 1, false)).unwrap();
+        let duplicate = flights.gate(key(1, 1, false)).unwrap();
+        assert!(Arc::ptr_eq(&first, &duplicate));
+        let ahead = flights.gate(key(1, 1, true)).unwrap();
+        let changed = flights.gate(key(1, 2, false)).unwrap();
+        let switched = flights.gate(key(2, 1, false)).unwrap();
+        assert!(!Arc::ptr_eq(&first, &ahead));
+        assert!(!Arc::ptr_eq(&first, &changed));
+        assert!(!Arc::ptr_eq(&first, &switched));
+        let leader = first.lock().await;
+        assert!(duplicate.try_lock().is_err());
+        drop(leader);
+        assert!(duplicate.try_lock().is_ok());
+        drop(first);
+        drop(duplicate);
+        drop(ahead);
+        drop(changed);
+        drop(switched);
+        let _fresh = flights.gate(key(1, 1, false)).unwrap();
+        assert_eq!(flights.entries.len(), 1);
+    }
+
+    #[test]
+    fn coalesced_misses_never_hide_auth_or_transport_failures() {
+        let trace = |outcome: &str| ResolveTraceStep {
+            ext_id: "test".into(), ext_name: "Test".into(), elapsed_ms: 200,
+            outcome: outcome.into(), matched: false,
+        };
+        assert!(shared_miss_is_safe(&trace("no stream returned")));
+        assert!(shared_miss_is_safe(&trace("not-found: not-found")));
+        for failure in ["sign-in: expired", "server-down: HTTP 503", "rate-limited: 429", "extension cancelled", "rejected: invalid audio"] {
+            assert!(!shared_miss_is_safe(&trace(failure)));
+        }
+    }
 
     #[test]
     fn circuit_breaker_defers_cooling_sources_without_losing_foreground_coverage() {
