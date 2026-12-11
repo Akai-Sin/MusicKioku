@@ -56,3 +56,66 @@ jobs:
         env:
           MK_LOSSLESS_FIXTURE: ${{ github.workspace }}/_lossless-fixture/extensions/audio.lossless.flac/main.js
         run: cargo test --locked lossless_pinned_upstream_script_loads
+
+  preview-windows:
+    name: Windows preview installer
+    needs: test
+    if: github.event_name == 'pull_request' && github.head_ref == 'perf/source-resolution' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: vtungo7/ytm-rs-extensions
+          ref: c349ad06f6fbdfb402e5714dcc324d4505924387
+          path: _exts
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          mssystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkg-config
+      - name: Locate UCRT64 toolchain
+        id: ucrt
+        shell: msys2 {0}
+        run: echo "bin=$(cygpath -w /ucrt64/bin)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable-x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: Test and package Windows application
+        shell: pwsh
+        env:
+          MSYS_BIN: ${{ steps.ucrt.outputs.bin }}
+        run: |
+          $env:PATH = "$env:MSYS_BIN;$env:PATH"
+          $env:MK_LOSSLESS_FIXTURE = Join-Path $PWD "_exts/extensions/audio.lossless.flac/main.js"
+          cargo test --locked
+          if ($LASTEXITCODE -ne 0) { throw "Application tests failed" }
+          Remove-Item Env:MK_LOSSLESS_FIXTURE
+          cargo fetch --manifest-path installer_win/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw "Installer dependencies unavailable" }
+          .\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN -ExtensionsDir "_exts\extensions"
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          Copy-Item dist/MusicKioku-Setup.exe release-assets/MusicKioku-Setup.exe
+          $head = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -ne "${{ github.event.pull_request.head.sha }}") { throw "Unexpected source revision" }
+          $extHead = git -C _exts rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $extHead -ne "c349ad06f6fbdfb402e5714dcc324d4505924387") { throw "Unexpected extension revision" }
+          @("MusicKioku commit: $head", "Extension commit: $extHead", "Build: Windows x64", "Preview only; no release publication") | Set-Content -Encoding ascii release-assets/BUILD.txt
+          $exe = [IO.File]::ReadAllBytes((Resolve-Path release-assets/MusicKioku-Setup.exe))
+          if ($exe.Length -lt 1024 -or $exe[0] -ne 77 -or $exe[1] -ne 90) { throw "Invalid Windows executable" }
+          $offset = [BitConverter]::ToInt32($exe, 60)
+          if ([BitConverter]::ToUInt32($exe, $offset) -ne 0x4550 -or [BitConverter]::ToUInt16($exe, $offset + 4) -ne 0x8664) { throw "Expected Windows x64 PE" }
+          $sums = Get-ChildItem release-assets -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" }
+          $sums | Set-Content -Encoding ascii release-assets/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicKioku-Source-Resolution-Preview
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
