@@ -183,6 +183,13 @@ impl SourceHealthTracker {
         });
     }
 
+    /// Hedge earlier for known slow or failing extensions. Preserve the
+    /// original delay for unknown sources, manual routing and background work.
+    pub fn hedge_delay(&self, ext_id: &str, now: u64, adaptive: bool) -> std::time::Duration {
+        let metrics = self.metrics.read().unwrap();
+        std::time::Duration::from_millis(hedge_delay_ms(metrics.get(ext_id), now, adaptive))
+    }
+
     pub fn all_telemetry(&self) -> HashMap<String, ExtTelemetry> {
         self.metrics.read().unwrap().clone()
     }
@@ -238,6 +245,17 @@ impl SourceHealthTracker {
     }
 }
 
+fn hedge_delay_ms(metric: Option<&ExtTelemetry>, now: u64, adaptive: bool) -> u64 {
+    if !adaptive { return 800; }
+    let Some(m) = metric else { return 800; };
+    if m.cooldown_until > now || m.consecutive_fails >= 2 { return 250; }
+    if m.total_calls() < 3 || !m.ema_ms.is_finite() || m.ema_ms <= 0.0 { return 800; }
+    if m.ema_ms >= 3000.0 { 250 }
+    else if m.ema_ms >= 1500.0 { 400 }
+    else if m.ema_ms >= 800.0 { 500 }
+    else { 800 }
+}
+
 fn update_ema(ema: &mut f64, sample_ms: f64) {
     let clamped = sample_ms.clamp(20.0, 20_000.0);
     if *ema <= 1.0 {
@@ -274,6 +292,24 @@ fn compute_score(metric: Option<&ExtTelemetry>, manual_rank: usize, now_unix: u6
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hedging_respects_history_and_manual_mode() {
+        let mut m = ExtTelemetry { flac_count: 3, ema_ms: 450.0, ..Default::default() };
+        assert_eq!(hedge_delay_ms(None, 100, true), 800);
+        assert_eq!(hedge_delay_ms(Some(&m), 100, true), 800);
+        m.ema_ms = 1200.0;
+        assert_eq!(hedge_delay_ms(Some(&m), 100, true), 500);
+        m.ema_ms = 1900.0;
+        assert_eq!(hedge_delay_ms(Some(&m), 100, true), 400);
+        m.ema_ms = 5000.0;
+        assert_eq!(hedge_delay_ms(Some(&m), 100, true), 250);
+        assert_eq!(hedge_delay_ms(Some(&m), 100, false), 800);
+        m.flac_count = 1;
+        assert_eq!(hedge_delay_ms(Some(&m), 100, true), 800);
+        m.cooldown_until = 200;
+        assert_eq!(hedge_delay_ms(Some(&m), 100, true), 250);
+    }
 
     #[test]
     fn adaptive_ranking_promotes_fast_reliable_source_and_cooldowns_broken_one() {
