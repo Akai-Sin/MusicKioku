@@ -507,7 +507,13 @@ fn patch_known_lossless_script(script: &str) -> Option<String> {
         log('audio-source cache hit');
         return cached.stream;
       }"####),
-        (r####"resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace, hostAllowLossy);"####, r####"resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace, hostAllowLossy, adaptiveRouting);"####),
+        (r####"var candidates = resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace, hostAllowLossy);
+      var media = candidates[0];"####, r####"var raceStrict = hostAllowLossy !== null ? !hostAllowLossy : settingBool('strict_lossless_stream', true);
+      var media = mkRaceProviders(track, wantTier, adaptiveRouting, isRetry, raceStrict, trace);
+      if (!media) {
+        var candidates = resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace, hostAllowLossy, adaptiveRouting);
+        media = candidates[0];
+      }"####),
         (r####"      if (isAhead) {
         memStreamCache[cacheKey] = {
           stream: stream,
@@ -517,7 +523,8 @@ fn patch_known_lossless_script(script: &str) -> Option<String> {
       if (!isAhead && !isTest) {"####),
         (r####"  function clearAllCachesAndCooldowns() {
     memStreamCache = {};"####, r####"  function clearAllCachesAndCooldowns() {
-    mkResetRouting();"####),
+    mkResetRouting();
+    mkRaceBackoffUntil = 0;"####),
         (r####"  myspoti.on('auth', function (ev) {"####, r####"  myspoti.on('auth', function (ev) {
     mkResetRouting();"####),
         (r####"  myspoti.on('setting', function (ev) {
@@ -531,7 +538,87 @@ fn patch_known_lossless_script(script: &str) -> Option<String> {
     }
     let anchor = "  function resolveAudioCandidates(";
     if result.matches(anchor).count() != 1 { return None; }
-    result = result.replacen(anchor, &format!("{}\n{}", include_str!("lossless_routing.js"), anchor), 1);
+    const PARALLEL_HELPERS: &str = r####"
+  // Two independent, zero-config providers only. Do not race session refresh,
+  // account/Cloud Pool operations, explicit priorities, downloads, tests or retries.
+  var mkRaceBackoffUntil = 0;
+
+  function mkRaceEligible() {
+    return hostHas('sources.race') && !aheadMode
+      && !settingBool('pool_enabled', false)
+      && !settingStr('tidal_token', '')
+      && !myspoti.storage.get('tidal.session')
+      && !settingUrlList('tidal_instances').length
+      && settingBool('netease_enabled', true)
+      && settingBool('tidal_enabled', true)
+      && settingBool('monochrome_enabled', true)
+      && !isCooledDown('provider:netease_gd')
+      && !isCooledDown('mono_v210:' + stripSlash(settingStr('monochrome_url', 'https://tracks.monochrome.st')).toLowerCase());
+  }
+
+  function mkRaceProviders(track, tier, adaptive, retry, strict, trace) {
+    if (!adaptive || retry || !strict || tier === 'HIGH' || tier === 'small'
+        || Date.now() < mkRaceBackoffUntil || !hasTime(10000) || !mkRaceEligible()) return null;
+    var order = mkRankProviders(effectiveAudioOrder(), true);
+    var first = order[0], second = order[1];
+    if (!((first === 'netease' && second === 'tidal') || (first === 'tidal' && second === 'netease'))) return null;
+    var h = mkProviderHealth[first];
+    // Keep the first provider's priority when it is known to be fast.
+    if (h && h.n >= 2 && Date.now() - h.at < 600000 && h.hit >= 0.5 && h.ms < 800) return null;
+    var delay = h && h.ms >= 3000 ? 250 : 400;
+    var result = myspoti.sources.race('mk-provider', {
+      track: track, tier: tier, _sourceBudgetMs: Math.min(5500, timeLeft() - 4500), _mkHedgeMs: delay
+    }, [first, second]);
+    if (!result || (result._code !== first && result._code !== second)
+        || (result.format !== 'flac' && result.format !== 'dash-flac')) {
+      // Avoid duplicating failed speculative requests on every subsequent song.
+      mkRaceBackoffUntil = Date.now() + 30000;
+      trace.push('parallel:miss');
+      return null;
+    }
+    mkObserveProvider(result._code, result._mkElapsed || 0, result);
+    trace.push(result._code + ':parallel-ok(' + (result._mkElapsed || 0) + 'ms)');
+    delete result._mkElapsed;
+    return result;
+  }
+
+  // Private worker hook. Each lane has its own JS context; use a local
+  // cooldown overlay so losing speculative work cannot overwrite shared state.
+  myspoti.provide('mk-provider', function (input) {
+    if (!input || (input.source !== 'netease' && input.source !== 'tidal')
+        || settingBool('pool_enabled', false) || settingStr('tidal_token', '')
+        || myspoti.storage.get('tidal.session') || settingUrlList('tidal_instances').length) return null;
+    var code = input.source;
+    if (!settingBool(code + '_enabled', true)) return null;
+    var originalGet = myspoti.storage.get;
+    var originalSet = myspoti.storage.set;
+    var originalRemove = myspoti.storage.remove;
+    var overlay = Object.create(null);
+    myspoti.storage.get = function (key) {
+      return Object.prototype.hasOwnProperty.call(overlay, key) ? overlay[key] : originalGet(key);
+    };
+    myspoti.storage.set = function (key, value) { overlay[key] = value; };
+    myspoti.storage.remove = function (key) { overlay[key] = undefined; };
+    try {
+      return withBudget(Math.min(5500, Number(input._sourceBudgetMs) || 5500), false, function () {
+        var start = Date.now();
+        var track = normalizeTrackInput(input.track);
+        if (!track.title) return null;
+        var media = AUDIO_DISPATCH[code](track, input.tier, false);
+        if (!media || (media.format !== 'flac' && media.format !== 'dash-flac') || !toStreamSource(media, track)) return null;
+        media._code = code;
+        media._mkElapsed = Date.now() - start;
+        return media;
+      });
+    } finally {
+      myspoti.storage.get = originalGet;
+      myspoti.storage.set = originalSet;
+      myspoti.storage.remove = originalRemove;
+    }
+  });
+
+"####;
+    result = result.replacen(anchor, &format!("{}\n{}\n{}", include_str!("lossless_routing.js"), PARALLEL_HELPERS, anchor), 1);
     Some(result)
 }
 
@@ -1158,6 +1245,16 @@ fn spawn_auth_window(
     auth_id
 }
 
+fn wait_for_source_lane(control: &JobControl, delay: Duration) -> bool {
+    let start_at = Instant::now() + delay;
+    loop {
+        if control.is_cancelled() { return false; }
+        let remaining = start_at.saturating_duration_since(Instant::now());
+        if remaining.is_zero() { return true; }
+        std::thread::sleep(remaining.min(Duration::from_millis(20)));
+    }
+}
+
 fn run_source_lanes(
     shared: &Arc<ExtShared>,
     hook: &str,
@@ -1176,13 +1273,24 @@ fn run_source_lanes(
         .map(|v| Duration::from_millis(v.min(25_000)))
         .unwrap_or(RACE_LANE_TIMEOUT);
 
+    // Only the local Lossless FLAC adaptation opts into staggered internal
+    // provider execution. Third-party sources.race calls keep their semantics.
+    let internal_hedge = hook == "mk-provider";
+    if internal_hedge && (shared.id != "audio.lossless.flac" || lanes.len() != 2
+        || lanes[0] == lanes[1] || lanes.iter().any(|s| s != "netease" && s != "tidal")) {
+        return None;
+    }
+    let hedge_delay = if internal_hedge {
+        Duration::from_millis(query_val.get("_mkHedgeMs").and_then(|v| v.as_u64()).unwrap_or(400).clamp(250, 500))
+    } else { Duration::ZERO };
     let (tx, rx) = unbounded::<Option<String>>();
     let deadline = Instant::now() + budget_ms;
     let total = lanes.len();
     let ahead = parent_ctrl.as_ref().is_some_and(|p| p.ahead);
     let race_group = JobControl::new(0, hook.to_owned(), ahead, deadline, parent_ctrl);
 
-    for lane in lanes {
+    for (index, lane) in lanes.iter().enumerate() {
+        let start_delay = if index == 0 { Duration::ZERO } else { hedge_delay };
         let mut lane_query = query_val.clone();
         if let Some(obj) = lane_query.as_object_mut() {
             obj.insert("source".into(), serde_json::Value::String(lane.clone()));
@@ -1195,11 +1303,20 @@ fn run_source_lanes(
         let _ = std::thread::Builder::new()
             .name(format!("race-{lane}"))
             .spawn(move || {
+                // Stagger the second private lane; cancellation prevents an
+                // unnecessary VM boot or request after the first lane wins.
+                if !wait_for_source_lane(&group_ctrl, start_delay) {
+                    let _ = tx.send(None);
+                    return;
+                }
                 let dummy_weak = Weak::new();
                 let lane_slot = Arc::new(Mutex::new(Some(group_ctrl.clone())));
                 let manual_auth = Arc::new(AtomicBool::new(false));
                 let res = boot_context(&s, &dummy_weak, &lane_slot, false, false, &manual_auth)
-                    .and_then(|(rt, ctx)| call_hook(&rt, &ctx, &h, &payload, &group_ctrl));
+                    .and_then(|(rt, ctx)| {
+                        anyhow::ensure!(!group_ctrl.is_cancelled(), "source lane cancelled");
+                        call_hook(&rt, &ctx, &h, &payload, &group_ctrl)
+                    });
                 let _ = tx.send(res.ok().flatten());
             });
     }
@@ -1493,7 +1610,7 @@ mod tests {
                 };
             "#).unwrap();
             ctx.eval::<(), _>(patched.as_str()).unwrap();
-            let registered: bool = ctx.eval("typeof hooks['audio-source'] === 'function' && typeof hooks['download-source'] === 'function'").unwrap();
+            let registered: bool = ctx.eval("typeof hooks['audio-source'] === 'function' && typeof hooks['download-source'] === 'function' && typeof hooks['mk-provider'] === 'function'").unwrap();
             assert!(registered);
         });
     }
@@ -1513,6 +1630,17 @@ mod tests {
         drop(InflightGuard { id: 8, list: list.clone(), pending: None });
         assert!(!complete.is_cancelled());
         assert!(list.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn staggered_lane_never_starts_after_parent_cancel() {
+        let parent = JobControl::new(1, "audio-source".into(), false, Instant::now() + Duration::from_secs(5), None);
+        let group = JobControl::new(2, "mk-provider".into(), false, Instant::now() + Duration::from_secs(5), Some(parent.clone()));
+        assert!(wait_for_source_lane(&group, Duration::ZERO));
+        parent.cancel();
+        assert!(!wait_for_source_lane(&group, Duration::from_millis(400)));
+        let expired = JobControl::new(3, "mk-provider".into(), false, Instant::now(), None);
+        assert!(!wait_for_source_lane(&expired, Duration::ZERO));
     }
 
     #[test]
