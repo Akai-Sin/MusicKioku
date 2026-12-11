@@ -38,5 +38,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libasound2-dev libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev libdbus-1-dev
 
+      - name: Checkout pinned Lossless FLAC fixture
+        if: runner.os == 'Linux'
+        uses: actions/checkout@v4
+        with:
+          repository: vtungo7/ytm-rs-extensions
+          ref: c349ad06f6fbdfb402e5714dcc324d4505924387
+          path: _lossless-fixture
+          sparse-checkout: extensions/audio.lossless.flac
+          persist-credentials: false
+
       - name: Run unit tests
         run: cargo test --locked
+
+      - name: Verify actual Lossless FLAC compatibility
+        if: runner.os == 'Linux'
+        env:
+          MK_LOSSLESS_FIXTURE: ${{ github.workspace }}/_lossless-fixture/extensions/audio.lossless.flac/main.js
+        run: cargo test --locked lossless_pinned_upstream_script_loads
