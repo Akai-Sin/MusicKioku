@@ -977,11 +977,12 @@ impl ExtManager {
             return (None, trace);
         }
 
-        // Hedged concurrent waterfall: launch #1 immediately, then hedge next candidate every 800 ms
-        // (or as soon as an in-flight attempt misses) up to 4 concurrent lanes.
-        // Lossless FLAC returns immediately; HQ lossy fallback waits for remaining lossless lanes.
-        const HEDGE_DELAY: Duration = Duration::from_millis(800);
-        const MAX_IN_FLIGHT: usize = 4;
+        // Hedge slow sources earlier in SmartAuto, without reducing any extension's
+        // individual timeout. Keep the manual scheduler's original concurrency.
+        // FLAC wins immediately; HQ fallback waits for remaining lossless lanes.
+        let adaptive = prefs.smart_priority && !track.ahead && !track.test;
+        let max_in_flight = if track.ahead { 2 } else if adaptive { 3 } else { 4 };
+        let mut hedge_delay = Duration::from_millis(800);
 
         let mut iter = candidates.into_iter();
         let mut inflight = FuturesUnordered::new();
@@ -989,13 +990,14 @@ impl ExtManager {
         let mut best_lossy: Option<(ResolvedExtStream, usize)> = None;
 
         if let Some((ext_id, ext_name, worker)) = iter.next() {
+            hedge_delay = self.health.hedge_delay(&ext_id, crate::unix_secs(), adaptive);
             let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
             inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy));
         }
 
         let mut exhaust = false;
         while !inflight.is_empty() {
-            let hedge_timer = tokio::time::sleep(HEDGE_DELAY);
+            let hedge_timer = tokio::time::sleep(hedge_delay);
             tokio::pin!(hedge_timer);
             tokio::select! {
                 Some((stream_opt, step)) = inflight.next() => {
@@ -1006,8 +1008,9 @@ impl ExtManager {
                         }
                         pick_best_lossy(&mut best_lossy, stream, trace.len() - 1);
                     }
-                    if !exhaust && inflight.len() < MAX_IN_FLIGHT {
+                    if !exhaust && inflight.len() < max_in_flight {
                         if let Some((ext_id, ext_name, worker)) = iter.next() {
+                            hedge_delay = self.health.hedge_delay(&ext_id, crate::unix_secs(), adaptive);
                             let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
                             inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy));
                         } else {
@@ -1015,8 +1018,9 @@ impl ExtManager {
                         }
                     }
                 }
-                _ = &mut hedge_timer, if !exhaust && inflight.len() < MAX_IN_FLIGHT => {
+                _ = &mut hedge_timer, if !exhaust && inflight.len() < max_in_flight => {
                     if let Some((ext_id, ext_name, worker)) = iter.next() {
+                        hedge_delay = self.health.hedge_delay(&ext_id, crate::unix_secs(), adaptive);
                         let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
                         inflight.push(self.evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy));
                     } else {
