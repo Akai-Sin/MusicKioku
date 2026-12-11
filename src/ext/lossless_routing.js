@@ -41,11 +41,17 @@
     if (!adaptive || !alternatives) return fn(track, tier, download);
     var h = mkProviderHealth[code];
     var recent = h && Date.now() - h.at < 600000 && h.n >= 2;
-    var budget = recent ? Math.max(3500, Math.min(7000, Math.ceil(h.ms * 2 + 1000))) : 5500;
+    if (!recent) return fn(track, tier, download);
+    var budget = Math.max(3500, Math.min(7000, Math.ceil(h.ms * 2 + 1000)));
     var previous = deadlineAt;
     deadlineAt = Math.min(previous || Date.now() + budget, Date.now() + budget);
     try { return fn(track, tier, download); }
     finally { deadlineAt = previous; }
+  }
+
+  function mkKnownFlacProvider(code) {
+    var h = mkProviderHealth[code];
+    return !!(h && h.n >= 2 && h.hit >= 0.5 && Date.now() - h.at < 600000);
   }
 
   function mkCachedSource(key, retry, test) {
@@ -56,11 +62,14 @@
       delete memStreamCache[key];
       return null;
     }
-    return item;
+    var stream = Object.assign({}, item.stream);
+    var remaining = urlRemainingMs(stream.url) - 30000;
+    if (typeof stream.expiresInMs === 'number') stream.expiresInMs = Math.min(stream.expiresInMs, remaining, item.until - Date.now());
+    return { stream: stream, code: item.code };
   }
 
   function mkStoreSource(key, stream, code) {
-    if (!stream || !stream.url || stream.manifest) return;
+    if (!stream || !stream.url || stream.manifest || stream.mimeType !== 'audio/flac') return;
     var remaining = urlRemainingMs(stream.url);
     // Unknown/expired signed URLs and manifests must be resolved again.
     if (remaining <= 30000) return;
