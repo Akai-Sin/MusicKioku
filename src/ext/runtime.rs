@@ -461,11 +461,19 @@ fn run_vm_loop(
 // Git blob SHA-1 here is a compatibility fingerprint, not an authentication mechanism.
 fn lossless_routing_patch(id: &str, version: &str, script: &str) -> Option<String> {
     if id != "audio.lossless.flac" || version != "1.1.1" { return None; }
+    // Git's Windows checkout may convert LF to CRLF. Verify the canonical
+    // bytes against the same pinned blob before applying any replacements.
+    // All other content changes still fail the compatibility guard.
+    let canonical = if script.contains("\r\n") {
+        std::borrow::Cow::Owned(script.replace("\r\n", "\n"))
+    } else {
+        std::borrow::Cow::Borrowed(script)
+    };
     let mut hash = Sha1::new();
-    hash.update(format!("blob {}\0", script.len()).as_bytes());
-    hash.update(script.as_bytes());
+    hash.update(format!("blob {}\0", canonical.len()).as_bytes());
+    hash.update(canonical.as_bytes());
     if format!("{:x}", hash.finalize()) != "1f0083456e2476d49a236237ded86bd338e54432" { return None; }
-    patch_known_lossless_script(script)
+    patch_known_lossless_script(canonical.as_ref())
 }
 
 fn patch_known_lossless_script(script: &str) -> Option<String> {
@@ -1597,8 +1605,20 @@ mod tests {
         // CI provides the exact upstream revision; no live provider traffic.
         let Some(path) = std::env::var_os("MK_LOSSLESS_FIXTURE") else { return };
         let original = std::fs::read_to_string(path).unwrap();
-        let patched = lossless_routing_patch("audio.lossless.flac", "1.1.1", &original)
-            .expect("pinned upstream extension fingerprint or anchors changed");
+        let lf = original.replace("\r\n", "\n");
+        let crlf = lf.replace('\n', "\r\n");
+        let patched = lossless_routing_patch("audio.lossless.flac", "1.1.1", &lf)
+            .expect("pinned upstream LF fingerprint or anchors changed");
+        let patched_crlf = lossless_routing_patch("audio.lossless.flac", "1.1.1", &crlf)
+            .expect("pinned upstream CRLF fingerprint or anchors changed");
+        assert_eq!(patched, patched_crlf);
+        assert_eq!(
+            lossless_routing_patch("audio.lossless.flac", "1.1.1", &original).as_deref(),
+            Some(patched.as_str())
+        );
+        // Newline normalization must not accept any other changes.
+        let modified = format!("{crlf}\r\n// altered fixture");
+        assert!(lossless_routing_patch("audio.lossless.flac", "1.1.1", &modified).is_none());
         let rt = Runtime::new().unwrap();
         let ctx = Context::full(&rt).unwrap();
         ctx.with(|ctx| {
