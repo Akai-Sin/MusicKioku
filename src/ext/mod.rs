@@ -280,6 +280,23 @@ impl ResolutionCache {
     }
 }
 
+// Keep ranked order in both groups. Cooling sources are not permanently
+// excluded from foreground playback: they remain a last-resort fallback.
+fn split_circuit_candidates<T>(
+    candidates: Vec<(String, String, T)>,
+    metrics: &HashMap<String, health::ExtTelemetry>,
+    now: u64,
+    enabled: bool,
+    ahead: bool,
+) -> (Vec<(String, String, T)>, Vec<(String, String, T)>) {
+    if !enabled { return (candidates, Vec::new()); }
+    let (ready, mut deferred): (Vec<_>, Vec<_>) = candidates.into_iter()
+        .partition(|(id, _, _)| !metrics.get(id).is_some_and(|m| m.in_cooldown(now).is_some()));
+    // Speculative work must not repeatedly hit known failing extensions.
+    if ahead { deferred.clear(); }
+    (ready, deferred)
+}
+
 struct LoadedExt {
     manifest: ExtManifest,
     enabled: bool,
@@ -983,6 +1000,17 @@ impl ExtManager {
         }
         let use_cache = playback_cache && prefs.smart_priority && matches!(mode, SourceMode::Auto)
             && !track.test && !track.again && exclude_ids.is_empty();
+        // Only normal SmartAuto playback uses this breaker. Pinned/manual,
+        // explicit tests, downloads and failover retries retain their behavior.
+        let (candidates, deferred) = split_circuit_candidates(
+            candidates, &self.health.all_telemetry(), crate::unix_secs(), use_cache, track.ahead,
+        );
+        if candidates.is_empty() && deferred.is_empty() {
+            return (None, Vec::new());
+        }
+        if !deferred.is_empty() {
+            log::debug!("ext: {} cooling source(s) deferred until ordinary lookup misses", deferred.len());
+        }
         let mode_label = match &mode {
             SourceMode::Auto if prefs.smart_priority => "SmartAuto",
             SourceMode::Auto => "Auto",
@@ -1028,10 +1056,11 @@ impl ExtManager {
         if !prefs.hedged_lookup || candidates.len() <= 1 || !matches!(mode, SourceMode::Auto) {
             let mut trace = Vec::new();
             let mut best_lossy: Option<(ResolvedExtStream, usize)> = None;
-            for (ext_id, ext_name, worker) in candidates {
+            for ((ext_id, ext_name, worker), cache_ok) in candidates.into_iter().map(|c| (c, use_cache))
+                .chain(deferred.into_iter().map(|c| (c, false))) {
                 let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
                 let (stream_opt, step) = self
-                    .evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy, use_cache)
+                    .evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy, cache_ok)
                     .await;
                 trace.push(step);
                 if let Some(stream) = stream_opt {
@@ -1103,6 +1132,19 @@ impl ExtManager {
             }
         }
 
+        // Cooling sources never run alongside ordinary lanes. If no ordinary
+        // source returned FLAC, try them serially with their original timeout.
+        for (ext_id, ext_name, worker) in deferred {
+            let (payload, eff_lossy) = payload_for(&ext_id, &worker.shared.version);
+            let (stream_opt, step) = self
+                .evaluate_candidate(ext_id, ext_name, worker, payload, &track.title, timeout, track.ahead, eff_lossy, false)
+                .await;
+            trace.push(step);
+            if let Some(stream) = stream_opt {
+                if stream.lossless { return (Some(stream), trace); }
+                pick_best_lossy(&mut best_lossy, stream, trace.len() - 1);
+            }
+        }
         if let Some((lossy, idx)) = best_lossy {
             if let Some(step) = trace.get_mut(idx) {
                 step.matched = true;
@@ -1805,6 +1847,33 @@ pub(super) fn install_from_zip_bytes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn circuit_breaker_defers_cooling_sources_without_losing_foreground_coverage() {
+        let metrics = HashMap::from([
+            ("broken".to_owned(), health::ExtTelemetry { cooldown_until: 120, ..Default::default() }),
+            ("recovering".to_owned(), health::ExtTelemetry { cooldown_until: 100, ..Default::default() }),
+        ]);
+        let candidates = || vec![("broken".into(), "Broken".into(), 1), ("good".into(), "Good".into(), 2), ("recovering".into(), "Recovering".into(), 3)];
+        let ids = |v: Vec<(String, String, i32)>| v.into_iter().map(|(_, _, i)| i).collect::<Vec<_>>();
+        let (ready, deferred) = split_circuit_candidates(candidates(), &metrics, 100, true, false);
+        assert_eq!(ids(ready), vec![2, 3]);
+        assert_eq!(ids(deferred), vec![1]);
+        let (ready, deferred) = split_circuit_candidates(candidates(), &metrics, 100, true, true);
+        assert_eq!(ids(ready), vec![2, 3]);
+        assert!(deferred.is_empty());
+        let (ready, deferred) = split_circuit_candidates(candidates(), &metrics, 100, false, false);
+        assert_eq!(ids(ready), vec![1, 2, 3]);
+        assert!(deferred.is_empty());
+        let (ready, deferred) = split_circuit_candidates(vec![("broken".into(), "Broken".into(), 1)], &metrics, 100, true, false);
+        assert!(ready.is_empty());
+        assert_eq!(ids(deferred), vec![1]);
+        let (ready, deferred) = split_circuit_candidates(vec![("broken".into(), "Broken".into(), 1)], &metrics, 100, true, true);
+        assert!(ready.is_empty() && deferred.is_empty());
+        let (ready, deferred) = split_circuit_candidates(candidates(), &metrics, 120, true, false);
+        assert_eq!(ids(ready), vec![1, 2, 3]);
+        assert!(deferred.is_empty());
+    }
 
     #[test]
     fn resolution_cache_key_separates_quality_and_retries() {
