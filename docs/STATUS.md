@@ -15,6 +15,14 @@
 - Cargo audit 0.23.0 against RustSec database `9af89d8dc6de67777f9d58b78106c8add835ea2b` reported zero vulnerabilities and eight unmaintained-package warnings in the root lockfile with no ignores. The vendored source was checked separately against the original crate and upstream patch. Linux still reports 34 lifetime and parentheses warnings in the original binding code.
 - Next, review the two branches and track upstream replacements for paste, proc-macro-error and the zbus_names / zvariant / zvariant_derive dependencies. Revisit the override when the GTK stack supports a fixed release. Keep main unchanged pending owner approval.
 
+## Combined maintenance preview — awaiting owner test
+
+- [CI #58](https://github.com/Akai-Sin/MusicKioku/actions/runs/49149378896) passed on `security/cargo-patch-updates` at `9d5464aa8d0d2bd8005473fc02ebbc269d3bc7ff`: Windows, Linux, macOS and Windows preview packaging all passed.
+- [PR #9](https://github.com/Akai-Sin/MusicKioku/pull/9) is draft and unmerged. [Preview artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49149378896/artifacts/16693112098) was downloaded; archive SHA-256 matches GitHub metadata, all embedded checksums match, installer PE x64 and source revision verified.
+- Installer SHA-256: `74d98d0e9e4a07c12d8b3dac2d5905acc5d7f67c58392d7f4b1e6710adfbf67c`. Bundled extensions revision: `c349ad06f6fbdfb402e5714dcc324d4505924387`.
+- Owner reports Dependabot is disabled. Keep the security backport and Cargo Audit; do not treat disabling Dependabot as evidence of vulnerability resolution.
+- Next: owner tests the preview and explicitly approves merge; verify post-merge CI; then retire obsolete Dependabot instructions in agent/status documentation while preserving historical results and continuing manual dependency auditing. No official release publication requested.
+
 ## Hi-Res buffering and download optimization — complete
 
 - Merged PR: [#8](https://github.com/Akai-Sin/MusicKioku/pull/8), merge commit `3f0c0550ff9301d24f9e77db8be31f58cd03eff7`.
