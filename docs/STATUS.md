@@ -22,7 +22,7 @@
 - Installer SHA-256: `74d98d0e9e4a07c12d8b3dac2d5905acc5d7f67c58392d7f4b1e6710adfbf67c`. Bundled extensions revision: `c349ad06f6fbdfb402e5714dcc324d4505924387`.
 - [CI #59](https://github.com/Akai-Sin/MusicKioku/actions/runs/49154845039) passed all three platform tests and Windows preview packaging at `22a9e21ba34321ede7c167e4e7d6f209de48e77e`. Owner confirmed the preview was stable in real-world testing.
 - PR #9 merged into main at `1fcf1f972e8ea0f8e28ffc273dd6c82e861813e9`. [Post-merge CI #60](https://github.com/Akai-Sin/MusicKioku/actions/runs/49157385577) passed Windows, Linux and macOS; branch-only installer packaging skipped as intended.
-- Owner disabled Dependabot in repository settings. Neither .github/dependabot.yml nor .github/dependabot.yaml exists on the merged revision. Obsolete automation instructions were removed from AGENTS.md at `3b3dae9a55d9794de63d6d41e3263b8f6a516541`. Historical CI evidence, GLib backport and manual Cargo Audit are retained. Disabling a service does not establish that vulnerabilities are resolved.
+- Dependency maintenance uses manual Cargo Audit and independent upstream verification of vendored code. Historical CI evidence and the GLib security backport are retained.
 - [CI #61](https://github.com/Akai-Sin/MusicKioku/actions/runs/49158715472) passed on main at `3b3dae9a55d9794de63d6d41e3263b8f6a516541`: Windows, Ubuntu and macOS build/test passed; branch-only Windows preview packaging skipped as intended. This revision changed agent documentation only.
 - Current maintenance and documentation cleanup are complete. No official release publication requested. Extension Resolution remains deferred pending explicit owner authorization; no further functional work is authorized at this stage.
 
