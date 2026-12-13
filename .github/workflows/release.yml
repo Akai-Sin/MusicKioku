@@ -22,7 +22,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: vtungo7/ytm-rs-extensions
+          ref: c349ad06f6fbdfb402e5714dcc324d4505924387
           path: _exts
+          persist-credentials: false
       - uses: msys2/setup-msys2@v2
         with:
           mssystem: UCRT64
@@ -43,6 +45,10 @@ jobs:
           MSYS_BIN: ${{ steps.ucrt.outputs.bin }}
         run: |
           $env:PATH = "$env:MSYS_BIN;$env:PATH"
+          $head = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -ne $env:GITHUB_SHA) { throw "Unexpected application revision" }
+          $extHead = git -C _exts rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $extHead -ne "c349ad06f6fbdfb402e5714dcc324d4505924387") { throw "Unexpected bundled extension revision" }
           cargo test --locked
           if ($LASTEXITCODE -ne 0) { throw "Application tests failed" }
           cargo fetch --manifest-path installer_win/Cargo.toml
@@ -58,6 +64,7 @@ jobs:
           if ([BitConverter]::ToUInt32($exe, $offset) -ne 0x4550 -or [BitConverter]::ToUInt16($exe, $offset + 4) -ne 0x8664) { throw "Expected Windows x64 PE" }
           $sums = Get-ChildItem release-assets -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" }
           $sums | Set-Content -Encoding ascii release-assets/SHA256SUMS.txt
+          @("MusicKioku commit: $head", "Bundled extensions commit: $extHead", "Windows x64 release build") | Set-Content -Encoding ascii release-assets/BUILD.txt
       - uses: actions/upload-artifact@v4
         with:
           name: MusicKioku-Windows
