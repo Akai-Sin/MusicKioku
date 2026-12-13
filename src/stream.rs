@@ -26,6 +26,9 @@ const WORKERS: usize = 4;
 // Bounded extra HTTP range concurrency for Hi-Res FLAC. Keep the existing
 // worker count for all other streams and for unknown-size/oversized files.
 const HIRES_RANGE_WORKERS: usize = 6;
+/// Coalesce at most four 256-KiB blocks into one HTTP request. Keep
+/// startup and the immediate read/seek neighbourhood on small requests.
+const HIRES_RANGE_BATCH: usize = 4;
 /// Tries per block before the download gives up, waiting a little longer each time
 /// (about half a minute in all): long enough to ride out a dropped connection.
 const RETRIES: u32 = 6;
@@ -552,6 +555,34 @@ impl Shared {
         if missing || (inner.windowed && inner.readers > 0) { Claim::Wait } else { Claim::Done }
     }
 
+    /// Extend an already-claimed block with adjacent missing blocks, never
+    /// across the prefetch limit, a cached/in-flight block or a seek window.
+    fn extend_range_claim(&self, first: usize) -> usize {
+        let mut inner = self.inner.lock().unwrap();
+        if inner.cancelled || inner.error.is_some() || inner.windowed
+            || first < head_blocks().max(HIRES_RANGE_WORKERS)
+            || first.abs_diff(inner.want) < HIRES_RANGE_BATCH
+        {
+            return first;
+        }
+        let mut last = first;
+        for i in first + 1..(first + HIRES_RANGE_BATCH).min(inner.limit).min(inner.blocks.len()) {
+            if inner.blocks[i].is_some() || inner.in_flight[i] || !inner.in_window(i) { break; }
+            inner.in_flight[i] = true;
+            last = i;
+        }
+        last
+    }
+
+    fn release_range_tail(&self, first: usize, last: usize) {
+        let mut inner = self.inner.lock().unwrap();
+        for i in first + 1..=last {
+            inner.in_flight[i] = false;
+        }
+        drop(inner);
+        self.changed.notify_waiters();
+    }
+
     fn put(&self, idx: usize, data: Bytes) {
         let mut inner = self.inner.lock().unwrap();
         if inner.cancelled || inner.error.is_some() { return; }
@@ -792,6 +823,9 @@ pub async fn download_behind_with_headers(
     // For known-size Hi-Res files, validate the byte coordinates as well as
     // the body length. Concurrent equal-sized replies must not be swapped.
     let expected_total = (workers == HIRES_RANGE_WORKERS).then_some(shared.total);
+    let batch_enabled = Arc::new(std::sync::atomic::AtomicBool::new(expected_total.is_some()
+        && FAIL_FROM.load(std::sync::atomic::Ordering::Relaxed) == usize::MAX
+        && REFUSE_FROM.load(std::sync::atomic::Ordering::Relaxed) == usize::MAX));
     let slot = Arc::new(UrlSlot { url: tokio::sync::Mutex::new((media, 0)), refresh, segments });
     let mut set = tokio::task::JoinSet::new();
     for _ in 0..workers {
@@ -803,6 +837,7 @@ pub async fn download_behind_with_headers(
             ahead.clone(),
             custom_headers.clone(),
         );
+        let batch_enabled = batch_enabled.clone();
         set.spawn(async move {
             loop {
                 if let Some(ahead) = &ahead {
@@ -822,10 +857,13 @@ pub async fn download_behind_with_headers(
                     }
                     Claim::Done => break,
                 };
-                let (a, b) = if segments.is_none() { shared.range(idx) } else { (0, 0) };
-                let what = if segments.is_some() { format!("segment {idx}") } else { format!("range {a}-{b}") };
+                let mut last = if batch_enabled.load(std::sync::atomic::Ordering::Relaxed) {
+                    shared.extend_range_claim(idx)
+                } else { idx };
                 let mut attempt = 0;
                 loop {
+                    let (a, b) = if segments.is_none() { (shared.range(idx).0, shared.range(last).1) } else { (0, 0) };
+                    let what = if segments.is_some() { format!("segment {idx}") } else { format!("range {a}-{b}") };
                     let (url, range, version) = {
                         let slot = slot.url.lock().await;
                         match &slot.0 {
@@ -853,8 +891,25 @@ pub async fn download_behind_with_headers(
                     };
                     match res {
                         Ok(data) => {
-                            shared.put(idx, data);
+                            if last == idx {
+                                shared.put(idx, data);
+                            } else {
+                                // The response length and Content-Range have been validated.
+                                // Keep the existing block layout and use zero-copy slices.
+                                for i in idx..=last {
+                                    let (start, end) = shared.range(i);
+                                    shared.put(i, data.slice((start - a) as usize..(end - a + 1) as usize));
+                                }
+                            }
                             break;
+                        }
+                        Err(e) if last > idx => {
+                            // Some CDNs cap response range size. Fall back for the
+                            // remainder of this download; no extra blocks stay claimed.
+                            log::warn!("{what}: {e:#}; retrying with single-block ranges");
+                            batch_enabled.store(false, std::sync::atomic::Ordering::Relaxed);
+                            shared.release_range_tail(idx, last);
+                            last = idx;
                         }
                         Err(e) if is_forbidden(&e) && slot.renew(version).await => {}
                         // A host that can't be reached (one blocked by name) or that sends
@@ -1952,7 +2007,9 @@ mod tests {
                                 let (a, b): (u64, u64) = (a.parse().unwrap(), b.parse().unwrap());
                                 let idx = super::block_of(a);
                                 assert_eq!(a, super::block_start(idx));
-                                assert_eq!(b + 1, super::block_start(idx + 1).min(total));
+                                let last = super::block_of(b);
+                                assert_eq!(b + 1, super::block_start(last + 1).min(total));
+                                assert!(last - idx < super::HIRES_RANGE_BATCH);
                                 let len = (b - a + 1) as usize;
                                 let sequence = requests.fetch_add(1, Ordering::SeqCst);
                                 // The first six requests must be active before any can
@@ -1960,7 +2017,10 @@ mod tests {
                                 if sequence < super::HIRES_RANGE_WORKERS { barrier.wait().await; }
                                 let header = format!("HTTP/1.1 206 Partial Content\r\nContent-Length: {len}\r\nContent-Range: bytes {a}-{b}/{total}\r\nConnection: close\r\n\r\n");
                                 socket.write_all(header.as_bytes()).await.unwrap();
-                                socket.write_all(&vec![(idx % 251) as u8; len]).await.unwrap();
+                                for i in idx..=last {
+                                    let block_len = (super::block_start(i + 1).min(total) - super::block_start(i)) as usize;
+                                    socket.write_all(&vec![(i % 251) as u8; block_len]).await.unwrap();
+                                }
                             });
                         }
                         completed = connections.join_next(), if !connections.is_empty() => {
@@ -1978,13 +2038,33 @@ mod tests {
         result.expect("Hi-Res HTTP download stalled with an idle reader");
         assert!(shared.error().is_none());
         assert!(shared.is_complete());
-        assert_eq!(requests.load(Ordering::SeqCst), super::block_count(total));
+        assert!(requests.load(Ordering::SeqCst) < super::block_count(total) * 3 / 4,
+            "coalescing did not materially reduce HTTP request count");
         let inner = shared.inner.lock().unwrap();
         for (idx, block) in inner.blocks.iter().enumerate() {
             let block = block.as_ref().unwrap();
             assert_eq!(block.len() as u64, super::block_start(idx + 1).min(total) - super::block_start(idx));
             assert!(block.iter().all(|&byte| byte == (idx % 251) as u8), "wrong bytes in block {idx}");
         }
+    }
+
+    #[test]
+    fn hires_coalescing_preserves_startup_and_releases_failed_batch_tail() {
+        let shared = super::Shared::ext_feed(48 * 1024 * 1024, 0, false, true);
+        shared.set_info(hires_info(48_000, 24));
+        let _reader = super::StreamReader::new(shared.clone());
+        {
+            let mut inner = shared.inner.lock().unwrap();
+            inner.in_flight[0] = true;
+            inner.in_flight[20] = true;
+            inner.in_flight[23] = true;
+        }
+        assert_eq!(shared.extend_range_claim(0), 0);
+        assert_eq!(shared.extend_range_claim(20), 22);
+        shared.release_range_tail(20, 22);
+        let inner = shared.inner.lock().unwrap();
+        assert!(inner.in_flight[20] && inner.in_flight[23]);
+        assert!(!inner.in_flight[21] && !inner.in_flight[22]);
     }
 
     #[test]
