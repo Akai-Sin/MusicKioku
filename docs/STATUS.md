@@ -32,27 +32,33 @@
 - Post-merge [CI #54](https://github.com/Akai-Sin/MusicKioku/actions/runs/49144989440): Windows, macOS and Linux build/test passed; branch-only preview packaging skipped as intended.
 - Preview [CI #53](https://github.com/Akai-Sin/MusicKioku/actions/runs/49140233286): all platform tests and Windows installer packaging passed. Owner confirmed the real-world benchmark was satisfactory; exact throughput measurements were not supplied.
 - Eligible known-size direct 24-bit/48–96 kHz FLAC up to 256 MiB buffers fully while paused. Six range workers, up to 1 MiB coalesced HTTP ranges, byte-range checks and single-block fallback. One-track prefetch and playback quality settings unchanged.
-- Official GitHub release assets have not been republished as part of this update.
 
-## Official release build — verified, not published
+## Official release build — published
 
-- Update the existing version-free MusicKioku release; retain MusicKioku-Setup.exe, MusicKioku-Portable.zip, MusicKioku-Source.zip and SHA256SUMS.txt. CI #61 passed; the subsequent changes to main are documentation only. The owner confirmed stability of the maintenance preview.
 - Release workflow updated at `8f9725825b97afdaa015f203299d30ae69b7c85e` to pin the previously tested bundled extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`, verify both checkout revisions, and record BUILD.txt in the Actions artifact only. The application source was unchanged.
-- Existing MusicKioku tag points to aef81b7b65530c61516aa288da87d9de59741fe3. The existing publication step replaces assets but does not update an existing tag or release notes. Align the tag with the actual verified build revision and update release notes before treating the release as complete.
 - [CI #62](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359041) passed Windows, Ubuntu and macOS at `8f9725825b97afdaa015f203299d30ae69b7c85e`; branch-only preview packaging skipped as intended.
-- [Release build #8](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359026) passed Windows testing, packaging and artifact upload at the same revision. Publication was skipped on the push trigger as intended. [MusicKioku-Windows artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359026/artifacts/16697746186), 52558989 bytes, GitHub-reported archive SHA-256 `12e21f17dd691559a61c5580af570edca9349645b1587cf572b97f7423d052ed`. Independent inspection passed: archive digest and all three asset checksums match, archive CRC checks passed (including both nested ZIPs), installer and portable application are Windows PE x64, BUILD.txt identifies the exact application and extension revisions, and the source archive comment identifies the build SHA. Source ZIP file count matches the Git tree (1144 blobs); nine selected source/configuration files match Git blob hashes after CRLF normalization. BUILD.txt is absent from both distributed ZIPs. The exact official binary has not been run interactively; the owner previously tested the maintenance preview. The live release still points to the earlier build.
+- [Release build #8](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359026) passed Windows testing, packaging and artifact upload at the same revision. Publication was skipped on the push trigger as intended. [MusicKioku-Windows artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359026/artifacts/16697746186), 52558989 bytes, GitHub-reported archive SHA-256 `12e21f17dd691559a61c5580af570edca9349645b1587cf572b97f7423d052ed`. Independent inspection passed: archive digest and all three asset checksums match, archive CRC checks passed (including both nested ZIPs), installer and portable application are Windows PE x64, BUILD.txt identifies the exact application and extension revisions, and the source archive comment identifies the build SHA. Source ZIP file count matches the Git tree (1144 blobs); nine selected source/configuration files match Git blob hashes after CRLF normalization. BUILD.txt is absent from both distributed ZIPs. The exact official binary has not been run interactively; the owner previously tested the maintenance preview.
 
 ## Publication preflight — passed
 
 - [Release #9](https://github.com/Akai-Sin/MusicKioku/actions/runs/49166468788) passed on the temporary branch `release/verified-windows` at [5e74154](https://github.com/Akai-Sin/MusicKioku/commit/5e7415478205f055207b1e38a44883fd497d1287) with publication disabled. It verified the exact archive from #8, the four distribution file digests, the successful CI and packaging revisions, and the existing release ID, asset IDs and tag. SHA-256 of `SHA256SUMS.txt`: `ae1a8663bcfab976df189f37e9424be93e426be8488bfee2ece8d4646995ae70`.
-- Pending owner confirmation for replacing the four public assets. Use the existing Release MusicKioku manual workflow on `release/verified-windows` only. This one-time workflow reuses #8, stages and verifies uploads, updates the notes, advances the tag to `8f97258`, then removes the previous files. The write path has only been simulated. Do not merge this temporary branch into main.
-- After publication, check the live release digests, notes and tag, then record the result here and retire the temporary branch.
+
+## Official publication — complete
+
+- [Release #10](https://github.com/Akai-Sin/MusicKioku/actions/runs/49167289919) passed on 2026-12-14 (Vietnam time) at workflow revision `5e7415478205f055207b1e38a44883fd497d1287`. After owner approval it promoted the exact Windows build from #8 and replaced the four previous assets on the [MusicKioku release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku).
+- Verified the public tag advanced from `aef81b7` to `8f9725825b97afdaa015f203299d30ae69b7c85e`. Release notes link to the build and extension revisions. All four GitHub asset digests match the archived build. The temporary release branch was retired after publication.
+
+| Public file | SHA-256 |
+| --- | --- |
+| [MusicKioku-Portable.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) | `dfb908242d87aec95f0574434e492e3aacd4ef7fe4256bb35599535ed3458761` |
+| [MusicKioku-Setup.exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | `8a6f7541230d769f3247de6c4b386e1f423c1ca02e4aab966d1dabe9dad377f9` |
+| [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `bac1a85eba6a5a678d968a3f46b8cea9aaa6b0454707151db9a50893dfa52b92` |
+| [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `ae1a8663bcfab976df189f37e9424be93e426be8488bfee2ece8d4646995ae70` |
 
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
 - Extension Resolution is the owner-selected next development area, but implementation is deferred until explicit authorization. Do not start profiling, branch creation or code changes for that work yet. Preserve the current 6-worker, 1 MiB HTTP range configuration and one-track preload.
-- Official build and independent asset checks passed. Verified SHA-256: Setup `8a6f7541230d769f3247de6c4b386e1f423c1ca02e4aab966d1dabe9dad377f9`; Portable `dfb908242d87aec95f0574434e492e3aacd4ef7fe4256bb35599535ed3458761`; Source `bac1a85eba6a5a678d968a3f46b8cea9aaa6b0454707151db9a50893dfa52b92`. Publish exactly these three assets and their SHA256SUMS.txt, not BUILD.txt. Preserve the existing release until publication can be performed; tag still points to the previous commit.
 
 ## CI synchronization
 
