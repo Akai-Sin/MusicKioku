@@ -24,7 +24,7 @@
 - PR #9 merged into main at `1fcf1f972e8ea0f8e28ffc273dd6c82e861813e9`. [Post-merge CI #60](https://github.com/Akai-Sin/MusicKioku/actions/runs/49157385577) passed Windows, Linux and macOS; branch-only installer packaging skipped as intended.
 - Dependency maintenance uses manual Cargo Audit and independent upstream verification of vendored code. Historical CI evidence and the GLib security backport are retained.
 - [CI #61](https://github.com/Akai-Sin/MusicKioku/actions/runs/49158715472) passed on main at `3b3dae9a55d9794de63d6d41e3263b8f6a516541`: Windows, Ubuntu and macOS build/test passed; branch-only Windows preview packaging skipped as intended. This revision changed agent documentation only.
-- Current maintenance and documentation cleanup are complete. No official release publication requested. Extension Resolution remains deferred pending explicit owner authorization; no further functional work is authorized at this stage.
+- Current maintenance and documentation cleanup are complete. Owner authorized the official release update on 2026-12-14. Extension Resolution remains deferred pending explicit owner authorization; no further functional work is authorized at this stage.
 
 ## Hi-Res buffering and download optimization — complete
 
@@ -34,11 +34,18 @@
 - Eligible known-size direct 24-bit/48–96 kHz FLAC up to 256 MiB buffers fully while paused. Six range workers, up to 1 MiB coalesced HTTP ranges, byte-range checks and single-block fallback. One-track prefetch and playback quality settings unchanged.
 - Official GitHub release assets have not been republished as part of this update.
 
+## Official release preparation — authorized, not published
+
+- Update the existing version-free MusicKioku release; retain MusicKioku-Setup.exe, MusicKioku-Portable.zip, MusicKioku-Source.zip and SHA256SUMS.txt. CI #61 passed; the subsequent changes to main are documentation only. The owner confirmed stability of the maintenance preview.
+- The release workflow is configured for a manual dispatch. Build and verify the official Windows artifact from main before replacing the existing release assets. Record the actual app and bundled extension revisions, validate checksums, and confirm source archive consistency. The current upstream extension HEAD checked during preparation matches the previously tested revision c349ad06f6fbdfb402e5714dcc324d4505924387; recheck the actual checkout at build time.
+- Existing MusicKioku tag points to aef81b7b65530c61516aa288da87d9de59741fe3. The existing publication step replaces assets but does not update an existing tag or release notes. Align the tag with the actual verified build revision and update release notes before treating the release as complete.
+- Manual workflow dispatch is not available through the current GitHub connection; no official build has been triggered and the published release remains unchanged. Use a supported authenticated GitHub interface for the dispatch. Do not publish preview artifacts as official assets.
+
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
 - Extension Resolution is the owner-selected next development area, but implementation is deferred until explicit authorization. Do not start profiling, branch creation or code changes for that work yet. Preserve the current 6-worker, 1 MiB HTTP range configuration and one-track preload.
-- Publish a verified Windows installer only after the maintainer requests a release update.
+- Publish the authorized release only after the official build and asset checks pass.
 
 ## CI synchronization
 
