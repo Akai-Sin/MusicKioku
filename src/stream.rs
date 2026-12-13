@@ -1971,6 +1971,15 @@ mod tests {
 
     #[tokio::test]
     async fn paused_hires_range_download_uses_six_workers_and_preserves_bytes() {
+        exercise_hires_range_server(false).await;
+    }
+
+    #[tokio::test]
+    async fn paused_hires_range_download_falls_back_when_cdn_rejects_large_ranges() {
+        exercise_hires_range_server(true).await;
+    }
+
+    async fn exercise_hires_range_server(reject_batches: bool) {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         use std::sync::atomic::{AtomicUsize, Ordering};
         let total = super::WINDOWED_FROM + super::BLOCK + 17;
@@ -1980,9 +1989,11 @@ mod tests {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/flac", listener.local_addr().unwrap());
         let requests = std::sync::Arc::new(AtomicUsize::new(0));
+        let rejected = std::sync::Arc::new(AtomicUsize::new(0));
         let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(super::HIRES_RANGE_WORKERS));
         let server = tokio::spawn({
             let requests = requests.clone();
+            let rejected = rejected.clone();
             async move {
                 let mut connections = tokio::task::JoinSet::new();
                 loop {
@@ -1990,6 +2001,7 @@ mod tests {
                         accepted = listener.accept() => {
                             let (mut socket, _) = accepted.unwrap();
                             let requests = requests.clone();
+                            let rejected = rejected.clone();
                             let barrier = barrier.clone();
                             connections.spawn(async move {
                                 let mut request = Vec::new();
@@ -2015,6 +2027,11 @@ mod tests {
                                 // The first six requests must be active before any can
                                 // complete: a four-worker implementation cannot pass.
                                 if sequence < super::HIRES_RANGE_WORKERS { barrier.wait().await; }
+                                if reject_batches && last > idx {
+                                    rejected.fetch_add(1, Ordering::SeqCst);
+                                    socket.write_all(b"HTTP/1.1 416 Range Not Satisfiable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await.unwrap();
+                                    return;
+                                }
                                 let header = format!("HTTP/1.1 206 Partial Content\r\nContent-Length: {len}\r\nContent-Range: bytes {a}-{b}/{total}\r\nConnection: close\r\n\r\n");
                                 socket.write_all(header.as_bytes()).await.unwrap();
                                 for i in idx..=last {
@@ -2038,8 +2055,20 @@ mod tests {
         result.expect("Hi-Res HTTP download stalled with an idle reader");
         assert!(shared.error().is_none());
         assert!(shared.is_complete());
-        assert!(requests.load(Ordering::SeqCst) < super::block_count(total) * 3 / 4,
-            "coalescing did not materially reduce HTTP request count");
+        let count = requests.load(Ordering::SeqCst);
+        let rejected = rejected.load(Ordering::SeqCst);
+        if reject_batches {
+            assert!(rejected > 0, "the large-range fallback was never exercised");
+            // All successful requests must be single blocks after the CDN
+            // refuses batches. A duplicate or leaked claim fails this check.
+            assert_eq!(count, super::block_count(total) + rejected);
+            assert!(rejected <= super::HIRES_RANGE_WORKERS,
+                "batching remained enabled after the CDN rejected it");
+        } else {
+            assert_eq!(rejected, 0);
+            assert!(count < super::block_count(total) * 3 / 4,
+                "coalescing did not materially reduce HTTP request count");
+        }
         let inner = shared.inner.lock().unwrap();
         for (idx, block) in inner.blocks.iter().enumerate() {
             let block = block.as_ref().unwrap();
