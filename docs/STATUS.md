@@ -63,3 +63,8 @@
 ## CI synchronization
 
 Keep this file current after completed CI runs, recording pass/fail, limitations and next steps. Documentation-only status updates are excluded from the existing push CI trigger.
+
+## PR #10 — CI tracking (unmerged)
+
+- [CI #63](https://github.com/Akai-Sin/MusicKioku/actions/runs/49168924674) passed at `d3af386dddde5e46e55e9a7c680421f9d7e5a133`: Windows 941, Ubuntu 940, macOS 934 tests passed, 48 ignored each; all five HTTP 200 regressions and Windows preview packaging passed. These changes remain on `fix/http-200-streaming`.
+- [CI #64](https://github.com/Akai-Sin/MusicKioku/actions/runs/49175992746) failed at `ddbf76de9f7676218ea818cf6cba09f4d7e3b930`. Rust tests passed on Windows, Linux and macOS. Ubuntu offline publication tests ran six cases, five passed and one errored: `test_local_checksums_and_source_revision` calls `hashlib.file_digest`, unavailable in the runner's Python environment. Windows preview skipped because the test matrix failed. Next: replace that API with incremental SHA-256 compatible with Python 3.10, run offline tests and rerun CI before preview delivery. No code fix, merge, publication or tag change performed during this status check.
