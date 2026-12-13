@@ -23,6 +23,9 @@ const BLOCK: u64 = 256 * 1024;
 /// waits on this one alone, and it still holds seconds of audio while the next arrive.
 const FIRST: u64 = 64 * 1024;
 const WORKERS: usize = 4;
+// Bounded extra HTTP range concurrency for Hi-Res FLAC. Keep the existing
+// worker count for all other streams and for unknown-size/oversized files.
+const HIRES_RANGE_WORKERS: usize = 6;
 /// Tries per block before the download gives up, waiting a little longer each time
 /// (about half a minute in all): long enough to ride out a dropped connection.
 const RETRIES: u32 = 6;
@@ -52,6 +55,9 @@ pub fn head_blocks() -> usize {
 const WINDOWED_FROM: u64 = 40 * 1024 * 1024;
 /// Maximum retained speculative audio for one upcoming track (not total process RAM).
 const FULL_PRELOAD_MAX: u64 = 256 * 1024 * 1024;
+/// Retain a complete known-size Hi-Res FLAC track, even with an idle reader.
+/// Larger files keep the normal sliding window rather than unbounded RAM use.
+const HIRES_FULL_BUFFER_MAX: u64 = FULL_PRELOAD_MAX;
 const AHEAD: usize = 40;
 const BEHIND: usize = 8;
 
@@ -302,7 +308,34 @@ impl Shared {
     }
 
     pub fn set_info(&self, info: StreamSourceInfo) {
+        let full_hires = self.ext_lossless && self.feed && self.segments.is_none()
+            && self.total > 0 && self.total <= HIRES_FULL_BUFFER_MAX
+            && Self::is_hires_flac(&info);
         *self.info.lock().unwrap() = Some(info);
+        if full_hires {
+            // Do not lift a speculative head limit here: promotion and the
+            // existing one-track preload policy still own that decision.
+            self.inner.lock().unwrap().windowed = false;
+            self.changed.notify_waiters();
+        }
+    }
+
+    fn is_hires_flac(info: &StreamSourceInfo) -> bool {
+        info.lossless && info.codec.eq_ignore_ascii_case("flac")
+            && info.bit_depth == Some(24)
+            && info.sample_rate.is_some_and(|rate| (48_000..=96_000).contains(&rate))
+    }
+
+    fn range_worker_count(&self, media: &Media) -> usize {
+        if matches!(media, Media::Feed(_))
+            && self.ext_lossless && self.feed && self.segments.is_none()
+            && self.total > 0 && self.total <= HIRES_FULL_BUFFER_MAX
+            && self.info.lock().unwrap().as_ref().is_some_and(Self::is_hires_flac)
+        {
+            HIRES_RANGE_WORKERS
+        } else {
+            WORKERS
+        }
     }
 
     pub fn get_info(&self) -> Option<StreamSourceInfo> {
@@ -755,9 +788,10 @@ pub async fn download_behind_with_headers(
     // than one AAC frame (e.g. 2 ms).
     let short_tail = transport_stream && shared.segments.as_ref().and_then(|starts| starts.last())
         .is_some_and(|&start| (shared.duration_ms as f64 - start * 1000.0) < 10.0);
+    let workers = shared.range_worker_count(&media);
     let slot = Arc::new(UrlSlot { url: tokio::sync::Mutex::new((media, 0)), refresh, segments });
     let mut set = tokio::task::JoinSet::new();
-    for _ in 0..WORKERS {
+    for _ in 0..workers {
         let (http, ua, shared, slot, ahead, custom_headers) = (
             http.clone(),
             ua.clone(),
@@ -1808,6 +1842,70 @@ mod tests {
         }
         stopped.expect("a cancelled prefetch kept refreshing its URL").unwrap();
         assert!(weak.upgrade().is_none(), "the prefetch buffer is still held");
+    }
+
+    fn hires_info(rate: u32, bits: u32) -> super::StreamSourceInfo {
+        super::StreamSourceInfo {
+            codec: "FLAC".into(), lossless: true,
+            bit_depth: Some(bits), sample_rate: Some(rate),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn paused_hires_reader_can_fill_and_retain_the_whole_track() {
+        let total = 48 * 1024 * 1024;
+        let shared = super::Shared::ext_feed(total, 240_000, false, true);
+        assert!(shared.is_windowed());
+        shared.set_info(hires_info(48_000, 24));
+        assert!(!shared.is_windowed());
+        // Keep an open reader without advancing its playhead (paused).
+        let _reader = super::StreamReader::new(shared.clone());
+        let block = bytes::Bytes::from(vec![0; super::BLOCK as usize]);
+        let mut claimed = 0;
+        loop {
+            match shared.claim() {
+                super::Claim::Block(idx) => {
+                    let (a, b) = shared.range(idx);
+                    shared.put(idx, block.slice(..(b - a + 1) as usize));
+                    claimed += 1;
+                }
+                super::Claim::Done => break,
+                super::Claim::Wait => panic!("paused Hi-Res download stalled after {claimed} blocks"),
+            }
+        }
+        assert_eq!(claimed, super::block_count(total));
+        assert!(shared.is_complete());
+        assert_eq!(shared.buffer_progress(), (claimed, claimed, total));
+    }
+
+    #[test]
+    fn hires_policy_is_bounded_and_preserves_speculative_head_limit() {
+        let size = 48 * 1024 * 1024;
+        let direct = super::Media::Feed(String::new());
+        for rate in [48_000, 88_200, 96_000] {
+            let shared = super::Shared::ext_feed(size, 0, true, true);
+            let before = shared.inner.lock().unwrap().limit;
+            shared.set_info(hires_info(rate, 24));
+            assert!(!shared.is_windowed());
+            assert_eq!(shared.inner.lock().unwrap().limit, before);
+            assert_eq!(shared.range_worker_count(&direct), super::HIRES_RANGE_WORKERS);
+            assert_eq!(shared.range_worker_count(&super::Media::File(String::new())), super::WORKERS);
+        }
+        for (rate, bits) in [(44_100, 24), (48_000, 16), (192_000, 24)] {
+            let shared = super::Shared::ext_feed(size, 0, false, true);
+            shared.set_info(hires_info(rate, bits));
+            assert!(shared.is_windowed());
+            assert_eq!(shared.range_worker_count(&direct), super::WORKERS);
+        }
+        let large = super::Shared::ext_feed(super::HIRES_FULL_BUFFER_MAX + 1, 0, false, true);
+        large.set_info(hires_info(96_000, 24));
+        assert!(large.is_windowed());
+        assert_eq!(large.range_worker_count(&direct), super::WORKERS);
+        let native = super::Shared::new(size, 0, None, false, false);
+        native.set_info(hires_info(48_000, 24));
+        assert!(native.is_windowed());
+        assert_eq!(native.range_worker_count(&direct), super::WORKERS);
     }
 
     #[test]
