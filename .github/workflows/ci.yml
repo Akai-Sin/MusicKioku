@@ -42,9 +42,9 @@ jobs:
         run: cargo test --locked
 
   hires-preview-windows:
-    name: Hi-Res Windows preview installer
+    name: Windows preview installer
     needs: test
-    if: github.event_name == 'pull_request' && github.head_ref == 'perf/hires-buffer' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && (github.head_ref == 'perf/hires-buffer' || github.head_ref == 'security/cargo-patch-updates') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -97,7 +97,7 @@ jobs:
           $sums | Set-Content -Encoding ascii release-assets/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MusicKioku-HiRes-Preview
+          name: ${{ github.head_ref == 'security/cargo-patch-updates' && 'MusicKioku-Security-Preview' || 'MusicKioku-HiRes-Preview' }}
           path: release-assets/*
           if-no-files-found: error
           retention-days: 14
