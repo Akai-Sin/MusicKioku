@@ -23,6 +23,12 @@ const BLOCK: u64 = 256 * 1024;
 /// waits on this one alone, and it still holds seconds of audio while the next arrive.
 const FIRST: u64 = 64 * 1024;
 const WORKERS: usize = 4;
+// Bounded extra HTTP range concurrency for Hi-Res FLAC. Keep the existing
+// worker count for all other streams and for unknown-size/oversized files.
+const HIRES_RANGE_WORKERS: usize = 6;
+/// Coalesce at most four 256-KiB blocks into one HTTP request. Keep
+/// startup and the immediate read/seek neighbourhood on small requests.
+const HIRES_RANGE_BATCH: usize = 4;
 /// Tries per block before the download gives up, waiting a little longer each time
 /// (about half a minute in all): long enough to ride out a dropped connection.
 const RETRIES: u32 = 6;
@@ -52,6 +58,9 @@ pub fn head_blocks() -> usize {
 const WINDOWED_FROM: u64 = 40 * 1024 * 1024;
 /// Maximum retained speculative audio for one upcoming track (not total process RAM).
 const FULL_PRELOAD_MAX: u64 = 256 * 1024 * 1024;
+/// Retain a complete known-size Hi-Res FLAC track, even with an idle reader.
+/// Larger files keep the normal sliding window rather than unbounded RAM use.
+const HIRES_FULL_BUFFER_MAX: u64 = FULL_PRELOAD_MAX;
 const AHEAD: usize = 40;
 const BEHIND: usize = 8;
 
@@ -302,7 +311,34 @@ impl Shared {
     }
 
     pub fn set_info(&self, info: StreamSourceInfo) {
+        let full_hires = self.ext_lossless && self.feed && self.segments.is_none()
+            && self.total > 0 && self.total <= HIRES_FULL_BUFFER_MAX
+            && Self::is_hires_flac(&info);
         *self.info.lock().unwrap() = Some(info);
+        if full_hires {
+            // Do not lift a speculative head limit here: promotion and the
+            // existing one-track preload policy still own that decision.
+            self.inner.lock().unwrap().windowed = false;
+            self.changed.notify_waiters();
+        }
+    }
+
+    fn is_hires_flac(info: &StreamSourceInfo) -> bool {
+        info.lossless && info.codec.eq_ignore_ascii_case("flac")
+            && info.bit_depth == Some(24)
+            && info.sample_rate.is_some_and(|rate| (48_000..=96_000).contains(&rate))
+    }
+
+    fn range_worker_count(&self, media: &Media) -> usize {
+        if matches!(media, Media::Feed(_))
+            && self.ext_lossless && self.feed && self.segments.is_none()
+            && self.total > 0 && self.total <= HIRES_FULL_BUFFER_MAX
+            && self.info.lock().unwrap().as_ref().is_some_and(Self::is_hires_flac)
+        {
+            HIRES_RANGE_WORKERS
+        } else {
+            WORKERS
+        }
     }
 
     pub fn get_info(&self) -> Option<StreamSourceInfo> {
@@ -517,6 +553,34 @@ impl Shared {
         }
         // A windowed file may need dropped blocks again while it's being read.
         if missing || (inner.windowed && inner.readers > 0) { Claim::Wait } else { Claim::Done }
+    }
+
+    /// Extend an already-claimed block with adjacent missing blocks, never
+    /// across the prefetch limit, a cached/in-flight block or a seek window.
+    fn extend_range_claim(&self, first: usize) -> usize {
+        let mut inner = self.inner.lock().unwrap();
+        if inner.cancelled || inner.error.is_some() || inner.windowed
+            || first < head_blocks().max(HIRES_RANGE_WORKERS)
+            || first.abs_diff(inner.want) < HIRES_RANGE_BATCH
+        {
+            return first;
+        }
+        let mut last = first;
+        for i in first + 1..(first + HIRES_RANGE_BATCH).min(inner.limit).min(inner.blocks.len()) {
+            if inner.blocks[i].is_some() || inner.in_flight[i] || !inner.in_window(i) { break; }
+            inner.in_flight[i] = true;
+            last = i;
+        }
+        last
+    }
+
+    fn release_range_tail(&self, first: usize, last: usize) {
+        let mut inner = self.inner.lock().unwrap();
+        for i in first + 1..=last {
+            inner.in_flight[i] = false;
+        }
+        drop(inner);
+        self.changed.notify_waiters();
     }
 
     fn put(&self, idx: usize, data: Bytes) {
@@ -755,9 +819,16 @@ pub async fn download_behind_with_headers(
     // than one AAC frame (e.g. 2 ms).
     let short_tail = transport_stream && shared.segments.as_ref().and_then(|starts| starts.last())
         .is_some_and(|&start| (shared.duration_ms as f64 - start * 1000.0) < 10.0);
+    let workers = shared.range_worker_count(&media);
+    // For known-size Hi-Res files, validate the byte coordinates as well as
+    // the body length. Concurrent equal-sized replies must not be swapped.
+    let expected_total = (workers == HIRES_RANGE_WORKERS).then_some(shared.total);
+    let batch_enabled = Arc::new(std::sync::atomic::AtomicBool::new(expected_total.is_some()
+        && FAIL_FROM.load(std::sync::atomic::Ordering::Relaxed) == usize::MAX
+        && REFUSE_FROM.load(std::sync::atomic::Ordering::Relaxed) == usize::MAX));
     let slot = Arc::new(UrlSlot { url: tokio::sync::Mutex::new((media, 0)), refresh, segments });
     let mut set = tokio::task::JoinSet::new();
-    for _ in 0..WORKERS {
+    for _ in 0..workers {
         let (http, ua, shared, slot, ahead, custom_headers) = (
             http.clone(),
             ua.clone(),
@@ -766,6 +837,7 @@ pub async fn download_behind_with_headers(
             ahead.clone(),
             custom_headers.clone(),
         );
+        let batch_enabled = batch_enabled.clone();
         set.spawn(async move {
             loop {
                 if let Some(ahead) = &ahead {
@@ -785,10 +857,13 @@ pub async fn download_behind_with_headers(
                     }
                     Claim::Done => break,
                 };
-                let (a, b) = if segments.is_none() { shared.range(idx) } else { (0, 0) };
-                let what = if segments.is_some() { format!("segment {idx}") } else { format!("range {a}-{b}") };
+                let mut last = if batch_enabled.load(std::sync::atomic::Ordering::Relaxed) {
+                    shared.extend_range_claim(idx)
+                } else { idx };
                 let mut attempt = 0;
                 loop {
+                    let (a, b) = if segments.is_none() { (shared.range(idx).0, shared.range(last).1) } else { (0, 0) };
+                    let what = if segments.is_some() { format!("segment {idx}") } else { format!("range {a}-{b}") };
                     let (url, range, version) = {
                         let slot = slot.url.lock().await;
                         match &slot.0 {
@@ -805,7 +880,7 @@ pub async fn download_behind_with_headers(
                     } else if segments.is_none() && idx >= REFUSE_FROM.load(std::sync::atomic::Ordering::Relaxed) {
                         Err(anyhow::Error::new(SimulatedRefusal))
                     } else {
-                        fetch_with_headers(&client, &url, &ua, range, &custom_headers).await.and_then(|data| {
+                        fetch_with_headers(&client, &url, &ua, range, &custom_headers, expected_total).await.and_then(|data| {
                             let empty_tail = short_tail && Some(idx + 1) == segments && data.is_empty();
                             if transport_stream && !empty_tail {
                                 crate::hls::unpack_audio(&data)
@@ -816,8 +891,25 @@ pub async fn download_behind_with_headers(
                     };
                     match res {
                         Ok(data) => {
-                            shared.put(idx, data);
+                            if last == idx {
+                                shared.put(idx, data);
+                            } else {
+                                // The response length and Content-Range have been validated.
+                                // Keep the existing block layout and use zero-copy slices.
+                                for i in idx..=last {
+                                    let (start, end) = shared.range(i);
+                                    shared.put(i, data.slice((start - a) as usize..(end - a + 1) as usize));
+                                }
+                            }
                             break;
+                        }
+                        Err(e) if last > idx => {
+                            // Some CDNs cap response range size. Fall back for the
+                            // remainder of this download; no extra blocks stay claimed.
+                            log::warn!("{what}: {e:#}; retrying with single-block ranges");
+                            batch_enabled.store(false, std::sync::atomic::Ordering::Relaxed);
+                            shared.release_range_tail(idx, last);
+                            last = idx;
                         }
                         Err(e) if is_forbidden(&e) && slot.renew(version).await => {}
                         // A host that can't be reached (one blocked by name) or that sends
@@ -914,6 +1006,20 @@ enum Range {
     Whole,
 }
 
+/// A known-size range must identify exactly the requested bytes and file.
+fn matches_content_range(value: &str, a: u64, b: u64, total: u64) -> bool {
+    let mut fields = value.split_ascii_whitespace();
+    let Some(unit) = fields.next() else { return false };
+    let Some(spec) = fields.next() else { return false };
+    if !unit.eq_ignore_ascii_case("bytes") || fields.next().is_some() { return false; }
+    let Some((span, size)) = spec.split_once('/') else { return false };
+    let Some((first, last)) = span.split_once('-') else { return false };
+    first.parse::<u64>().ok() == Some(a)
+        && last.parse::<u64>().ok() == Some(b)
+        && size.parse::<u64>().ok() == Some(total)
+        && a <= b && b < total
+}
+
 /// A range comes back with exactly its length; a segment's isn't known.
 async fn fetch_with_headers(
     http: &reqwest::Client,
@@ -921,6 +1027,7 @@ async fn fetch_with_headers(
     ua: &str,
     range: Range,
     headers: &[(String, String)],
+    expected_total: Option<u64>,
 ) -> anyhow::Result<Bytes> {
     let stalled = || anyhow::Error::new(Stalled);
     let mut req = http.get(url);
@@ -948,8 +1055,16 @@ async fn fetch_with_headers(
         .map_err(|_| stalled())?
         .and_then(reqwest::Response::error_for_status)
         .map_err(reqwest::Error::without_url)?;
-    if matches!(range, Range::Header(..)) {
+    if let Range::Header(a, b) = range {
         anyhow::ensure!(resp.status() == reqwest::StatusCode::PARTIAL_CONTENT, "the server sent the whole file, not a range");
+        if let Some(total) = expected_total {
+            anyhow::ensure!(
+                resp.headers().get(reqwest::header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .is_some_and(|v| matches_content_range(v, a, b, total)),
+                "Hi-Res response Content-Range does not match requested bytes"
+            );
+        }
     }
     let expect = match range {
         Range::Param(a, b) | Range::Header(a, b) => Some(b - a + 1),
@@ -1808,6 +1923,206 @@ mod tests {
         }
         stopped.expect("a cancelled prefetch kept refreshing its URL").unwrap();
         assert!(weak.upgrade().is_none(), "the prefetch buffer is still held");
+    }
+
+    fn hires_info(rate: u32, bits: u32) -> super::StreamSourceInfo {
+        super::StreamSourceInfo {
+            codec: "FLAC".into(), lossless: true,
+            bit_depth: Some(bits), sample_rate: Some(rate),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn paused_hires_reader_can_fill_and_retain_the_whole_track() {
+        let total = 48 * 1024 * 1024;
+        let shared = super::Shared::ext_feed(total, 240_000, false, true);
+        assert!(shared.is_windowed());
+        shared.set_info(hires_info(48_000, 24));
+        assert!(!shared.is_windowed());
+        // Keep an open reader without advancing its playhead (paused).
+        let _reader = super::StreamReader::new(shared.clone());
+        let block = bytes::Bytes::from(vec![0; super::BLOCK as usize]);
+        let mut claimed = 0;
+        loop {
+            match shared.claim() {
+                super::Claim::Block(idx) => {
+                    let (a, b) = shared.range(idx);
+                    shared.put(idx, block.slice(..(b - a + 1) as usize));
+                    claimed += 1;
+                }
+                super::Claim::Done => break,
+                super::Claim::Wait => panic!("paused Hi-Res download stalled after {claimed} blocks"),
+            }
+        }
+        assert_eq!(claimed, super::block_count(total));
+        assert!(shared.is_complete());
+        assert_eq!(shared.buffer_progress(), (claimed, claimed, total));
+    }
+
+    #[test]
+    fn hires_range_validation_rejects_wrong_coordinates_or_total() {
+        assert!(super::matches_content_range("bytes 65536-327679/500000", 65536, 327679, 500000));
+        for wrong in ["bytes 0-262143/500000", "bytes 65536-327679/500001",
+            "bytes 65536-327679/*", "bytes 65536-327678/500000", "items 65536-327679/500000", ""] {
+            assert!(!super::matches_content_range(wrong, 65536, 327679, 500000), "{wrong}");
+        }
+    }
+
+    #[tokio::test]
+    async fn paused_hires_range_download_uses_six_workers_and_preserves_bytes() {
+        exercise_hires_range_server(false).await;
+    }
+
+    #[tokio::test]
+    async fn paused_hires_range_download_falls_back_when_cdn_rejects_large_ranges() {
+        exercise_hires_range_server(true).await;
+    }
+
+    async fn exercise_hires_range_server(reject_batches: bool) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let total = super::WINDOWED_FROM + super::BLOCK + 17;
+        let shared = super::Shared::ext_feed(total, 240_000, false, true);
+        shared.set_info(hires_info(96_000, 24));
+        let _reader = super::StreamReader::new(shared.clone()); // never advances
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/flac", listener.local_addr().unwrap());
+        let requests = std::sync::Arc::new(AtomicUsize::new(0));
+        let rejected = std::sync::Arc::new(AtomicUsize::new(0));
+        let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(super::HIRES_RANGE_WORKERS));
+        let server = tokio::spawn({
+            let requests = requests.clone();
+            let rejected = rejected.clone();
+            async move {
+                let mut connections = tokio::task::JoinSet::new();
+                loop {
+                    tokio::select! {
+                        accepted = listener.accept() => {
+                            let (mut socket, _) = accepted.unwrap();
+                            let requests = requests.clone();
+                            let rejected = rejected.clone();
+                            let barrier = barrier.clone();
+                            connections.spawn(async move {
+                                let mut request = Vec::new();
+                                while !request.ends_with(b"\r\n\r\n") {
+                                    let mut chunk = [0; 1024];
+                                    let n = socket.read(&mut chunk).await.unwrap();
+                                    assert!(n > 0 && request.len() < 16384);
+                                    request.extend_from_slice(&chunk[..n]);
+                                }
+                                let request = String::from_utf8(request).unwrap();
+                                let span = request.lines().filter_map(|line| line.split_once(':'))
+                                    .find(|(name, _)| name.eq_ignore_ascii_case("range"))
+                                    .unwrap().1.trim().strip_prefix("bytes=").unwrap();
+                                let (a, b) = span.split_once('-').unwrap();
+                                let (a, b): (u64, u64) = (a.parse().unwrap(), b.parse().unwrap());
+                                let idx = super::block_of(a);
+                                assert_eq!(a, super::block_start(idx));
+                                let last = super::block_of(b);
+                                assert_eq!(b + 1, super::block_start(last + 1).min(total));
+                                assert!(last - idx < super::HIRES_RANGE_BATCH);
+                                let len = (b - a + 1) as usize;
+                                let sequence = requests.fetch_add(1, Ordering::SeqCst);
+                                // The first six requests must be active before any can
+                                // complete: a four-worker implementation cannot pass.
+                                if sequence < super::HIRES_RANGE_WORKERS { barrier.wait().await; }
+                                if reject_batches && last > idx {
+                                    rejected.fetch_add(1, Ordering::SeqCst);
+                                    socket.write_all(b"HTTP/1.1 416 Range Not Satisfiable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await.unwrap();
+                                    return;
+                                }
+                                let header = format!("HTTP/1.1 206 Partial Content\r\nContent-Length: {len}\r\nContent-Range: bytes {a}-{b}/{total}\r\nConnection: close\r\n\r\n");
+                                socket.write_all(header.as_bytes()).await.unwrap();
+                                for i in idx..=last {
+                                    let block_len = (super::block_start(i + 1).min(total) - super::block_start(i)) as usize;
+                                    socket.write_all(&vec![(i % 251) as u8; block_len]).await.unwrap();
+                                }
+                            });
+                        }
+                        completed = connections.join_next(), if !connections.is_empty() => {
+                            completed.unwrap().unwrap();
+                        }
+                    }
+                }
+            }
+        });
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let result = tokio::time::timeout(Duration::from_secs(30), super::download(
+            http, super::Media::Feed(url), String::new(), shared.clone(), None,
+        )).await;
+        server.abort();
+        result.expect("Hi-Res HTTP download stalled with an idle reader");
+        assert!(shared.error().is_none());
+        assert!(shared.is_complete());
+        let count = requests.load(Ordering::SeqCst);
+        let rejected = rejected.load(Ordering::SeqCst);
+        if reject_batches {
+            assert!(rejected > 0, "the large-range fallback was never exercised");
+            // All successful requests must be single blocks after the CDN
+            // refuses batches. A duplicate or leaked claim fails this check.
+            assert_eq!(count, super::block_count(total) + rejected);
+            assert!(rejected <= super::HIRES_RANGE_WORKERS,
+                "batching remained enabled after the CDN rejected it");
+        } else {
+            assert_eq!(rejected, 0);
+            assert!(count < super::block_count(total) * 3 / 4,
+                "coalescing did not materially reduce HTTP request count");
+        }
+        let inner = shared.inner.lock().unwrap();
+        for (idx, block) in inner.blocks.iter().enumerate() {
+            let block = block.as_ref().unwrap();
+            assert_eq!(block.len() as u64, super::block_start(idx + 1).min(total) - super::block_start(idx));
+            assert!(block.iter().all(|&byte| byte == (idx % 251) as u8), "wrong bytes in block {idx}");
+        }
+    }
+
+    #[test]
+    fn hires_coalescing_preserves_startup_and_releases_failed_batch_tail() {
+        let shared = super::Shared::ext_feed(48 * 1024 * 1024, 0, false, true);
+        shared.set_info(hires_info(48_000, 24));
+        let _reader = super::StreamReader::new(shared.clone());
+        {
+            let mut inner = shared.inner.lock().unwrap();
+            inner.in_flight[0] = true;
+            inner.in_flight[20] = true;
+            inner.in_flight[23] = true;
+        }
+        assert_eq!(shared.extend_range_claim(0), 0);
+        assert_eq!(shared.extend_range_claim(20), 22);
+        shared.release_range_tail(20, 22);
+        let inner = shared.inner.lock().unwrap();
+        assert!(inner.in_flight[20] && inner.in_flight[23]);
+        assert!(!inner.in_flight[21] && !inner.in_flight[22]);
+    }
+
+    #[test]
+    fn hires_policy_is_bounded_and_preserves_speculative_head_limit() {
+        let size = 48 * 1024 * 1024;
+        let direct = super::Media::Feed(String::new());
+        for rate in [48_000, 88_200, 96_000] {
+            let shared = super::Shared::ext_feed(size, 0, true, true);
+            let before = shared.inner.lock().unwrap().limit;
+            shared.set_info(hires_info(rate, 24));
+            assert!(!shared.is_windowed());
+            assert_eq!(shared.inner.lock().unwrap().limit, before);
+            assert_eq!(shared.range_worker_count(&direct), super::HIRES_RANGE_WORKERS);
+            assert_eq!(shared.range_worker_count(&super::Media::File(String::new())), super::WORKERS);
+        }
+        for (rate, bits) in [(44_100, 24), (48_000, 16), (192_000, 24)] {
+            let shared = super::Shared::ext_feed(size, 0, false, true);
+            shared.set_info(hires_info(rate, bits));
+            assert!(shared.is_windowed());
+            assert_eq!(shared.range_worker_count(&direct), super::WORKERS);
+        }
+        let large = super::Shared::ext_feed(super::HIRES_FULL_BUFFER_MAX + 1, 0, false, true);
+        large.set_info(hires_info(96_000, 24));
+        assert!(large.is_windowed());
+        assert_eq!(large.range_worker_count(&direct), super::WORKERS);
+        let native = super::Shared::new(size, 0, None, false, false);
+        native.set_info(hires_info(48_000, 24));
+        assert!(native.is_windowed());
+        assert_eq!(native.range_worker_count(&direct), super::WORKERS);
     }
 
     #[test]
