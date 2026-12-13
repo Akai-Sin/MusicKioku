@@ -34,12 +34,13 @@
 - Eligible known-size direct 24-bit/48–96 kHz FLAC up to 256 MiB buffers fully while paused. Six range workers, up to 1 MiB coalesced HTTP ranges, byte-range checks and single-block fallback. One-track prefetch and playback quality settings unchanged.
 - Official GitHub release assets have not been republished as part of this update.
 
-## Official release preparation — authorized, not published
+## Official release build — passed, not published
 
 - Update the existing version-free MusicKioku release; retain MusicKioku-Setup.exe, MusicKioku-Portable.zip, MusicKioku-Source.zip and SHA256SUMS.txt. CI #61 passed; the subsequent changes to main are documentation only. The owner confirmed stability of the maintenance preview.
-- The release workflow is configured for a manual dispatch. Build and verify the official Windows artifact from main before replacing the existing release assets. Record the actual app and bundled extension revisions, validate checksums, and confirm source archive consistency. The current upstream extension HEAD checked during preparation matches the previously tested revision c349ad06f6fbdfb402e5714dcc324d4505924387; recheck the actual checkout at build time.
+- Release workflow updated at `8f9725825b97afdaa015f203299d30ae69b7c85e` to pin the previously tested bundled extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`, verify both checkout revisions, and record BUILD.txt in the Actions artifact only. The application source was unchanged.
 - Existing MusicKioku tag points to aef81b7b65530c61516aa288da87d9de59741fe3. The existing publication step replaces assets but does not update an existing tag or release notes. Align the tag with the actual verified build revision and update release notes before treating the release as complete.
-- Manual workflow dispatch is not available through the current GitHub connection; no official build has been triggered and the published release remains unchanged. Use a supported authenticated GitHub interface for the dispatch. Do not publish preview artifacts as official assets.
+- [CI #62](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359041) passed Windows, Ubuntu and macOS at `8f9725825b97afdaa015f203299d30ae69b7c85e`; branch-only preview packaging skipped as intended.
+- [Release build #8](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359026) passed Windows testing, packaging and artifact upload at the same revision. Publication was skipped on the push trigger as intended. [MusicKioku-Windows artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49161359026/artifacts/16697746186), 52558989 bytes, GitHub-reported archive SHA-256 `12e21f17dd691559a61c5580af570edca9349645b1587cf572b97f7423d052ed`. Independent inspection of archive, embedded checksums and build metadata remains pending. Next: verify actual assets, align release tag and notes, and publish verified assets. The existing release has not been replaced by this build. Do not publish preview artifacts as official assets.
 
 ## Remaining work
 
