@@ -379,6 +379,22 @@ pub fn take() -> Vec<Cmd> {
 mod tests {
     use super::*;
 
+    // Exercise the GLib version selected by GTK3 without opening a display.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn gtk_variant_string_iteration() {
+        use gtk::glib::prelude::ToVariant;
+
+        let array = ["", "音楽", "two", "three", "four", "cuối"].to_variant();
+        let mut strings = array.array_iter_str().unwrap();
+        assert_eq!(strings.next(), Some(""));
+        assert_eq!(strings.next_back(), Some("cuối"));
+        assert_eq!(strings.nth(1), Some("two"));
+        assert_eq!(strings.nth_back(1), Some("three"));
+        assert_eq!(strings.next(), None);
+        assert_eq!(array.array_iter_str().unwrap().last(), Some("cuối"));
+    }
+
     #[cfg(target_os = "linux")]
     #[test]
     fn a_flatpak_keeps_its_icon_in_its_own_runtime_folder() {

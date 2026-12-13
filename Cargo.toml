@@ -157,5 +157,7 @@ winresource = "0.1.31"
 # from them (#326): see the musickioku notes in vendor/winit/src/platform_impl/linux/x11/xdisplay.rs.
 [patch.crates-io]
 epaint = { path = "vendor/epaint" }
+# GTK3 still requires 0.18. See NOTICE.md for the upstream iterator backport.
+glib = { path = "vendor/glib" }
 souvlaki = { path = "vendor/souvlaki" }
 winit = { path = "vendor/winit" }
