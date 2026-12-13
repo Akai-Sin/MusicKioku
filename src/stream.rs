@@ -789,6 +789,9 @@ pub async fn download_behind_with_headers(
     let short_tail = transport_stream && shared.segments.as_ref().and_then(|starts| starts.last())
         .is_some_and(|&start| (shared.duration_ms as f64 - start * 1000.0) < 10.0);
     let workers = shared.range_worker_count(&media);
+    // For known-size Hi-Res files, validate the byte coordinates as well as
+    // the body length. Concurrent equal-sized replies must not be swapped.
+    let expected_total = (workers == HIRES_RANGE_WORKERS).then_some(shared.total);
     let slot = Arc::new(UrlSlot { url: tokio::sync::Mutex::new((media, 0)), refresh, segments });
     let mut set = tokio::task::JoinSet::new();
     for _ in 0..workers {
@@ -839,7 +842,7 @@ pub async fn download_behind_with_headers(
                     } else if segments.is_none() && idx >= REFUSE_FROM.load(std::sync::atomic::Ordering::Relaxed) {
                         Err(anyhow::Error::new(SimulatedRefusal))
                     } else {
-                        fetch_with_headers(&client, &url, &ua, range, &custom_headers).await.and_then(|data| {
+                        fetch_with_headers(&client, &url, &ua, range, &custom_headers, expected_total).await.and_then(|data| {
                             let empty_tail = short_tail && Some(idx + 1) == segments && data.is_empty();
                             if transport_stream && !empty_tail {
                                 crate::hls::unpack_audio(&data)
@@ -948,6 +951,20 @@ enum Range {
     Whole,
 }
 
+/// A known-size range must identify exactly the requested bytes and file.
+fn matches_content_range(value: &str, a: u64, b: u64, total: u64) -> bool {
+    let mut fields = value.split_ascii_whitespace();
+    let Some(unit) = fields.next() else { return false };
+    let Some(spec) = fields.next() else { return false };
+    if !unit.eq_ignore_ascii_case("bytes") || fields.next().is_some() { return false; }
+    let Some((span, size)) = spec.split_once('/') else { return false };
+    let Some((first, last)) = span.split_once('-') else { return false };
+    first.parse::<u64>().ok() == Some(a)
+        && last.parse::<u64>().ok() == Some(b)
+        && size.parse::<u64>().ok() == Some(total)
+        && a <= b && b < total
+}
+
 /// A range comes back with exactly its length; a segment's isn't known.
 async fn fetch_with_headers(
     http: &reqwest::Client,
@@ -955,6 +972,7 @@ async fn fetch_with_headers(
     ua: &str,
     range: Range,
     headers: &[(String, String)],
+    expected_total: Option<u64>,
 ) -> anyhow::Result<Bytes> {
     let stalled = || anyhow::Error::new(Stalled);
     let mut req = http.get(url);
@@ -982,8 +1000,16 @@ async fn fetch_with_headers(
         .map_err(|_| stalled())?
         .and_then(reqwest::Response::error_for_status)
         .map_err(reqwest::Error::without_url)?;
-    if matches!(range, Range::Header(..)) {
+    if let Range::Header(a, b) = range {
         anyhow::ensure!(resp.status() == reqwest::StatusCode::PARTIAL_CONTENT, "the server sent the whole file, not a range");
+        if let Some(total) = expected_total {
+            anyhow::ensure!(
+                resp.headers().get(reqwest::header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .is_some_and(|v| matches_content_range(v, a, b, total)),
+                "Hi-Res response Content-Range does not match requested bytes"
+            );
+        }
     }
     let expect = match range {
         Range::Param(a, b) | Range::Header(a, b) => Some(b - a + 1),
@@ -1877,6 +1903,88 @@ mod tests {
         assert_eq!(claimed, super::block_count(total));
         assert!(shared.is_complete());
         assert_eq!(shared.buffer_progress(), (claimed, claimed, total));
+    }
+
+    #[test]
+    fn hires_range_validation_rejects_wrong_coordinates_or_total() {
+        assert!(super::matches_content_range("bytes 65536-327679/500000", 65536, 327679, 500000));
+        for wrong in ["bytes 0-262143/500000", "bytes 65536-327679/500001",
+            "bytes 65536-327679/*", "bytes 65536-327678/500000", "items 65536-327679/500000", ""] {
+            assert!(!super::matches_content_range(wrong, 65536, 327679, 500000), "{wrong}");
+        }
+    }
+
+    #[tokio::test]
+    async fn paused_hires_range_download_uses_six_workers_and_preserves_bytes() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let total = super::WINDOWED_FROM + super::BLOCK + 17;
+        let shared = super::Shared::ext_feed(total, 240_000, false, true);
+        shared.set_info(hires_info(96_000, 24));
+        let _reader = super::StreamReader::new(shared.clone()); // never advances
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/flac", listener.local_addr().unwrap());
+        let requests = std::sync::Arc::new(AtomicUsize::new(0));
+        let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(super::HIRES_RANGE_WORKERS));
+        let server = tokio::spawn({
+            let requests = requests.clone();
+            async move {
+                let mut connections = tokio::task::JoinSet::new();
+                loop {
+                    tokio::select! {
+                        accepted = listener.accept() => {
+                            let (mut socket, _) = accepted.unwrap();
+                            let requests = requests.clone();
+                            let barrier = barrier.clone();
+                            connections.spawn(async move {
+                                let mut request = Vec::new();
+                                while !request.ends_with(b"\r\n\r\n") {
+                                    let mut chunk = [0; 1024];
+                                    let n = socket.read(&mut chunk).await.unwrap();
+                                    assert!(n > 0 && request.len() < 16384);
+                                    request.extend_from_slice(&chunk[..n]);
+                                }
+                                let request = String::from_utf8(request).unwrap();
+                                let span = request.lines().filter_map(|line| line.split_once(':'))
+                                    .find(|(name, _)| name.eq_ignore_ascii_case("range"))
+                                    .unwrap().1.trim().strip_prefix("bytes=").unwrap();
+                                let (a, b) = span.split_once('-').unwrap();
+                                let (a, b): (u64, u64) = (a.parse().unwrap(), b.parse().unwrap());
+                                let idx = super::block_of(a);
+                                assert_eq!(a, super::block_start(idx));
+                                assert_eq!(b + 1, super::block_start(idx + 1).min(total));
+                                let len = (b - a + 1) as usize;
+                                let sequence = requests.fetch_add(1, Ordering::SeqCst);
+                                // The first six requests must be active before any can
+                                // complete: a four-worker implementation cannot pass.
+                                if sequence < super::HIRES_RANGE_WORKERS { barrier.wait().await; }
+                                let header = format!("HTTP/1.1 206 Partial Content\r\nContent-Length: {len}\r\nContent-Range: bytes {a}-{b}/{total}\r\nConnection: close\r\n\r\n");
+                                socket.write_all(header.as_bytes()).await.unwrap();
+                                socket.write_all(&vec![(idx % 251) as u8; len]).await.unwrap();
+                            });
+                        }
+                        completed = connections.join_next(), if !connections.is_empty() => {
+                            completed.unwrap().unwrap();
+                        }
+                    }
+                }
+            }
+        });
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let result = tokio::time::timeout(Duration::from_secs(30), super::download(
+            http, super::Media::Feed(url), String::new(), shared.clone(), None,
+        )).await;
+        server.abort();
+        result.expect("Hi-Res HTTP download stalled with an idle reader");
+        assert!(shared.error().is_none());
+        assert!(shared.is_complete());
+        assert_eq!(requests.load(Ordering::SeqCst), super::block_count(total));
+        let inner = shared.inner.lock().unwrap();
+        for (idx, block) in inner.blocks.iter().enumerate() {
+            let block = block.as_ref().unwrap();
+            assert_eq!(block.len() as u64, super::block_start(idx + 1).min(total) - super::block_start(idx));
+            assert!(block.iter().all(|&byte| byte == (idx % 251) as u8), "wrong bytes in block {idx}");
+        }
     }
 
     #[test]
