@@ -18,10 +18,14 @@
 - Keep audio prefetch limited to one upcoming track with existing 256 MiB speculative retention budget.
 - Preserve verified Hi-Res behavior in src/stream.rs: eligible known-size direct 24-bit/48–96 kHz FLAC up to 256 MiB fills while paused; six range workers, small startup/seek blocks, up to 1 MiB coalesced ranges, exact Content-Range and length checks, single-block fallback. Preserve cancellation, memory bounds and seek behavior. Sequential HTTP 200 and oversized/unknown streams do not have identical acceleration guarantees.
 
-## Next task: dependency security maintenance
-- Main CI #54 passed; Hi-Res work merged and owner benchmark accepted. Read docs/STATUS.md; no further audio optimization or release update is requested by this handoff.
-- Inspect failed Dependabot run https://github.com/Akai-Sin/MusicKioku/actions/runs/49137522878 and the repository's actual advisory. Logs report glib 0.18.5, minimum non-vulnerable version 0.20.0, no compatible update found. GTK3-related Linux dependency graph constrains glib (gtk, tao, wry/webkit2gtk, tray-icon and transitives).
-- Start a separate security branch. Use Cargo (including cargo tree --locked --target x86_64-unknown-linux-gnu -i glib@0.18.5) to verify reverse dependencies, advisory ID, affected API and applicable platform. Check current upstream compatible fixes before selecting an approach.
-- If no compatible upstream version exists, evaluate an authoritative upstream or distribution backport for the exact affected release. Verify provenance, license, patch applicability and regression tests; consider a narrowly scoped vendored patch only if justified. Do not assume a backport is safe or that it clears Dependabot simply because it compiles. Do not force incompatible lockfile changes, disable alerts or conceal unresolved risk. If no sound fix exists, document the blocker and stop rather than breaking Linux support.
-- Follow SECURITY.md: do not publish exploit details or private security information. Keep credentials/runtime data out of Git. Report any remaining advisory status accurately.
-- Do not modify stable main, merge the security PR, or publish release assets without owner approval.
+## Dependency security maintenance
+- PR #9 is merged; post-merge CI #60 passed. The GLib backport and Cargo dependency updates are the current baseline. See docs/STATUS.md and NOTICE.md for evidence and remaining limitations.
+- Automated dependency-update service is disabled by owner decision. Do not re-enable it, add its configuration or schedule automatic dependency updates without explicit authorization.
+- Use manual Cargo Audit during authorized maintenance, record audit database revision, results and unmaintained-package warnings. Verify vendored source against upstream independently; registry-only audit results are not sufficient to validate a path dependency.
+- Preserve the GLib 0.18.5 backport and GTK3 compatibility until a compatible fixed upstream release is verified. Use cargo tree --locked to examine target-specific dependencies. Do not force incompatible lockfile updates or dismiss unresolved security risks.
+- Follow SECURITY.md and NOTICE.md; keep private credentials/runtime data out of Git and preserve licenses and attribution.
+
+## Development priorities
+- Hi-Res optimization and current security maintenance are complete. Preserve the existing 6-worker, 1 MiB HTTP range configuration; no adaptive range or increased concurrency changes are authorized.
+- Extension Resolution is the owner-selected future development area, but is explicitly deferred. Do not implement, profile, create a branch for, or otherwise begin that work until requested.
+- Do not publish official release assets without a separate owner request. Keep stable main unchanged except for authorized maintenance and documentation synchronization.
