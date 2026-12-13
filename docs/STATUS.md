@@ -1,5 +1,10 @@
 # MusicKioku development status
 
+## Desktop maintenance
+
+- Baseline [CI #55](https://github.com/Akai-Sin/MusicKioku/actions/runs/49146138375) passed on `main` at `4ca7c805bd1369c497bf7a1e677f03ec3b251856`. Windows passed 936 tests, Linux 934 and macOS 929. Each skipped 48 ignored tests. The Hi-Res preview job was skipped by design.
+- Next, validate the GTK3 dependency update on a dedicated branch. Keep the completed audio work unchanged and wait for owner approval before merging.
+
 ## Hi-Res buffering and download optimization — complete
 
 - Merged PR: [#8](https://github.com/Akai-Sin/MusicKioku/pull/8), merge commit `3f0c0550ff9301d24f9e77db8be31f58cd03eff7`.
