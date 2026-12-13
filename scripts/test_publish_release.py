@@ -100,6 +100,14 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 p.validate_context(dict(env, **{key: value}))
 
+    def test_sha256_multiple_chunks_and_empty_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "payload.bin"
+            for data in (b"", b"abc", bytes(range(256)) * 8193 + b"tail"):
+                with self.subTest(size=len(data)):
+                    path.write_bytes(data)
+                    self.assertEqual(p.sha256(path), hashlib.sha256(data).hexdigest())
+
     def test_local_checksums_and_source_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)

@@ -27,8 +27,12 @@ def require(ok, message):
 
 
 def sha256(path):
+    # Ubuntu 22.04's Python 3.10 does not provide hashlib.file_digest.
+    digest = hashlib.sha256()
     with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def validate_context(env):
