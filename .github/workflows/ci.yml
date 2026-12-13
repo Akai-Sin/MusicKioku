@@ -41,6 +41,10 @@ jobs:
       - name: Run unit tests
         run: cargo test --locked
 
+      - name: Test release publication logic (offline)
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s scripts -p test_publish_release.py
+
   hires-preview-windows:
     name: Windows preview installer
     needs: test

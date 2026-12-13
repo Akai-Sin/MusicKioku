@@ -55,6 +55,12 @@
 | [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `bac1a85eba6a5a678d968a3f46b8cea9aaa6b0454707151db9a50893dfa52b92` |
 | [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `ae1a8663bcfab976df189f37e9424be93e426be8488bfee2ece8d4646995ae70` |
 
+## HTTP 200 streaming and release workflow — PR #10
+
+- [CI #63](https://github.com/Akai-Sin/MusicKioku/actions/runs/49168924674) passed at `d3af386dddde5e46e55e9a7c680421f9d7e5a133`: Windows 941, Linux 940, macOS 934 tests passed, zero failures and 48 ignored on each. All five HTTP 200 regression tests passed on every platform. [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/49168924674/artifacts/16700997501) packaging passed; independent artifact verification and interactive owner test remain pending.
+- Owner authorized fixing release tag synchronization in the same PR, separately from the streaming patch. The release workflow is now manual-only to avoid overlapping a release build with post-merge CI; default publish=false. Build is read-only, publication is a separate main-only job with explicit publish=true and contents write. Offline regression coverage checks preflight, source archive revision, checksum, tag lease ordering, unexpected assets, retry and first publication. Existing release ID and four version-free assets retained. Replacement is not atomic; a failed upload may leave a partially updated release and must be investigated before retry. No live publication or tag change is authorized in this PR.
+- Next: verify subsequent CI and Windows preview, owner real-world test, explicit merge approval. No official release until separately authorized.
+
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
