@@ -65,11 +65,11 @@
 - Sequential HTTP 200 now drains a buffered short final block correctly and retains bounded known-length streams up to the existing 160 MiB limit so backward seeks do not depend on refetching evicted data. No changes to the HTTP 206 Hi-Res parameters or audio output behavior.
 - Development and post-merge validation for PR #10 are complete.
 
-## Windows x64 release build — verified, awaiting publication
+## Windows x64 release build — verified before publication
 
 - [Release #11](https://github.com/Akai-Sin/MusicKioku/actions/runs/49193383051) passed on 2026-12-14 at `cc618b4f0e547e29535aa9b5e87e14d90a58be1f` on main with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Only this status file changed since CI #66. Windows passed 941 application tests including five HTTP 200 regressions, plus three additional tests. No tests failed and 48 were ignored. All seven offline publication tests also passed locally.
 - Verified the downloaded [MusicKioku-Windows artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49193383051/artifacts/16709792140) (52,567,901 bytes, SHA-256 `7545b8ab9a29e614ed7ca698da61b3b9d3fd79d32b83b76fe42abf8b43e8a93c`). ZIP integrity, build revisions, all manifest entries and both x64 PE headers passed. All 1,146 source files matched the checkout after line-ending normalization.
-- Publication was skipped as requested for a build only. The public tag remains at `8f9725825b97afdaa015f203299d30ae69b7c85e`. Await separate owner authorization for publication. The current publish workflow rebuilds from main, so verify the resulting hashes independently before treating them as public.
+- Build #11 skipped publication. The following hashes apply only to that build. See #12 below for the official downloads.
 
 | Build file | SHA-256 |
 | --- | --- |
@@ -77,6 +77,19 @@
 | `MusicKioku-Setup.exe` | `63517857147710b321738a856e989ba4a152f8b5a7163baeb04a3c2e56f4f219` |
 | `MusicKioku-Source.zip` | `b11575a820e2030ce181fedb8c71960092f435992896291f816ebba95e9b5f84` |
 | `SHA256SUMS.txt` | `c9280e6f4030cc99dcbb03eccad5ce1b160f289795e66dbd69a12ebfd3993511` |
+
+## Official Windows x64 publication — Release #12
+
+- On 2026-12-14 the owner authorized publication. [Release #12](https://github.com/Akai-Sin/MusicKioku/actions/runs/49195389577) rebuilt and published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) at `cc618b4f0e547e29535aa9b5e87e14d90a58be1f` with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 941 application tests including all five HTTP 200 regressions and three additional tests. Zero failed and 48 were ignored.
+- Verified the public tag, stable release status, [artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49195389577/artifacts/16710129376) SHA-256 `8b0670e08d20066676117c714f56de00a9a819956d6a14e46781e8e98bed50f1`, ZIP integrity, source revision, both x64 PE headers and all four GitHub asset digests. The source archive matches #11. Use the hashes below for the rebuilt downloads.
+- Publication is complete. Updates remain manual and automatic migration from earlier installations is unverified. Back up user data before upgrading. Follow the maintenance items below.
+
+| Public file | SHA-256 |
+| --- | --- |
+| [MusicKioku-Portable.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) | `a3c43ee4f233ba388702273a31e4d981ae92c84e0043fb38fbcee4d9391906d5` |
+| [MusicKioku-Setup.exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | `6d755e078373b500c606f4c4d303ae8ddabe0faaf180aade350c395359432da8` |
+| [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `b11575a820e2030ce181fedb8c71960092f435992896291f816ebba95e9b5f84` |
+| [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `62635535190674cf08bdcb7e8fd0fd68b245234b44ba2912ed3efeb42b05559f` |
 
 ## Remaining work
 
