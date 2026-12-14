@@ -91,6 +91,13 @@
 | [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `b11575a820e2030ce181fedb8c71960092f435992896291f816ebba95e9b5f84` |
 | [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `62635535190674cf08bdcb7e8fd0fd68b245234b44ba2912ed3efeb42b05559f` |
 
+## Windows MSYS2 configuration — PR #12
+
+- [PR #12](https://github.com/Akai-Sin/MusicKioku/pull/12) corrects the MSYS2 setup input to `msystem: UCRT64` in CI preview and release packaging. Release #12 had warned that the previous input was ignored. Both YAML configurations were parsed and compared locally. Only the input names changed.
+- [CI #67](https://github.com/Akai-Sin/MusicKioku/actions/runs/49200241344) passed at `e7c170fb15193c1ce561d8feab0a39c62e6ae149`. Windows passed 941 tests, Ubuntu 940 and macOS 934, with zero failures and 48 ignored per platform. Seven offline release tests passed locally and on Ubuntu.
+- [CI #68](https://github.com/Akai-Sin/MusicKioku/actions/runs/49200834720) passed at `624339df4f0767fa6ce6f1b374baee6b8f7c3afe` after the status update. All three platforms repeated the same pass and ignore counts with zero failures. Ubuntu passed all seven offline release tests again.
+- The preview job skipped this branch by design. After owner approval and merge, confirm UCRT64 selection and absence of the invalid input warning in the next authorized Windows packaging run.
+
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.

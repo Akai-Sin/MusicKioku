@@ -63,7 +63,7 @@ jobs:
           persist-credentials: false
       - uses: msys2/setup-msys2@v2
         with:
-          mssystem: UCRT64
+          msystem: UCRT64
           install: >-
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-pkg-config
