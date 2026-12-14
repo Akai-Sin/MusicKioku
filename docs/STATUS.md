@@ -63,7 +63,20 @@
 - [CI #65](https://github.com/Akai-Sin/MusicKioku/actions/runs/49180663432) passed at `66426bea8bfd48b35472b5ef0982226d7c0d6a6a`: Windows 941, Ubuntu 940, macOS 934 passed, zero failures and 48 ignored each. All five HTTP 200 regressions passed on each platform; all seven offline publication tests passed on Ubuntu. Windows preview packaging passed. Independently downloaded [preview artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49180663432/artifacts/16704941585) (41502196 bytes) and verified archive SHA-256 `034ddad4c475ef43c4a7b254f554f982300a6349568db0e72d365de80b7dfb80`, CRC of both ZIP archives, all manifest entries, Windows x64 PE installer and portable executable, app revision and extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`. Installer SHA-256 `2cf962604824ea3f75c5e805042e8a078c5a55581e006a7a08a7c73148252aea`. Preview delivered for owner testing; owner confirmed real-world testing and authorized continuation on 2026-12-14.
 - [PR #10](https://github.com/Akai-Sin/MusicKioku/pull/10) merged into main at `236c8fa3015fc6ba20c02b759bda65952ec97d68` after owner confirmation of interactive testing. [Post-merge CI #66](https://github.com/Akai-Sin/MusicKioku/actions/runs/49183779938) passed: Windows 941, Ubuntu 940, macOS 934 tests passed, zero failures and 48 ignored each. Five HTTP 200 regression tests passed on every platform and seven offline release tests passed on Ubuntu. Branch-only preview packaging skipped by design.
 - Sequential HTTP 200 now drains a buffered short final block correctly and retains bounded known-length streams up to the existing 160 MiB limit so backward seeks do not depend on refetching evicted data. No changes to the HTTP 206 Hi-Res parameters or audio output behavior.
-- Development and post-merge validation for PR #10 are complete. The new release workflow has not performed a live publication. The existing public tag remains `8f9725825b97afdaa015f203299d30ae69b7c85e`; the public assets have not been replaced. Next: await separate owner authorization before building/publishing a new official release, and before starting deferred development.
+- Development and post-merge validation for PR #10 are complete.
+
+## Windows x64 release build — verified, awaiting publication
+
+- [Release #11](https://github.com/Akai-Sin/MusicKioku/actions/runs/49193383051) passed on 2026-12-14 at `cc618b4f0e547e29535aa9b5e87e14d90a58be1f` on main with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Only this status file changed since CI #66. Windows passed 941 application tests including five HTTP 200 regressions, plus three additional tests. No tests failed and 48 were ignored. All seven offline publication tests also passed locally.
+- Verified the downloaded [MusicKioku-Windows artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49193383051/artifacts/16709792140) (52,567,901 bytes, SHA-256 `7545b8ab9a29e614ed7ca698da61b3b9d3fd79d32b83b76fe42abf8b43e8a93c`). ZIP integrity, build revisions, all manifest entries and both x64 PE headers passed. All 1,146 source files matched the checkout after line-ending normalization.
+- Publication was skipped as requested for a build only. The public tag remains at `8f9725825b97afdaa015f203299d30ae69b7c85e`. Await separate owner authorization for publication. The current publish workflow rebuilds from main, so verify the resulting hashes independently before treating them as public.
+
+| Build file | SHA-256 |
+| --- | --- |
+| `MusicKioku-Portable.zip` | `4088532fbcded08e50e47c55bec63803f56fef35cb48e5f6b45cc182549d3712` |
+| `MusicKioku-Setup.exe` | `63517857147710b321738a856e989ba4a152f8b5a7163baeb04a3c2e56f4f219` |
+| `MusicKioku-Source.zip` | `b11575a820e2030ce181fedb8c71960092f435992896291f816ebba95e9b5f84` |
+| `SHA256SUMS.txt` | `c9280e6f4030cc99dcbb03eccad5ce1b160f289795e66dbd69a12ebfd3993511` |
 
 ## Remaining work
 
