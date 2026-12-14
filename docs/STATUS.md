@@ -91,12 +91,24 @@
 | [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `b11575a820e2030ce181fedb8c71960092f435992896291f816ebba95e9b5f84` |
 | [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `62635535190674cf08bdcb7e8fd0fd68b245234b44ba2912ed3efeb42b05559f` |
 
-## Windows MSYS2 configuration — PR #12
+## Windows MSYS2 configuration — merged and verified
 
 - [PR #12](https://github.com/Akai-Sin/MusicKioku/pull/12) corrects the MSYS2 setup input to `msystem: UCRT64` in CI preview and release packaging. Release #12 had warned that the previous input was ignored. Both YAML configurations were parsed and compared locally. Only the input names changed.
 - [CI #67](https://github.com/Akai-Sin/MusicKioku/actions/runs/49200241344) passed at `e7c170fb15193c1ce561d8feab0a39c62e6ae149`. Windows passed 941 tests, Ubuntu 940 and macOS 934, with zero failures and 48 ignored per platform. Seven offline release tests passed locally and on Ubuntu.
 - [CI #68](https://github.com/Akai-Sin/MusicKioku/actions/runs/49200834720) passed at `624339df4f0767fa6ce6f1b374baee6b8f7c3afe` after the status update. All three platforms repeated the same pass and ignore counts with zero failures. Ubuntu passed all seven offline release tests again.
-- The preview job skipped this branch by design. After owner approval and merge, confirm UCRT64 selection and absence of the invalid input warning in the next authorized Windows packaging run.
+- The preview job skipped the PR branch by design. [PR #12](https://github.com/Akai-Sin/MusicKioku/pull/12) merged at `45fb05c8e37d53b8ced747bf3394981ca9997798`. [CI #69](https://github.com/Akai-Sin/MusicKioku/actions/runs/49201672581) passed on that commit with 941 Windows, 940 Ubuntu and 934 macOS tests, no failures and 48 ignored on each. All seven offline publication tests passed on Ubuntu. The branch-only preview was skipped.
+
+## Windows x64 publication — Release #13
+
+- [Release #13](https://github.com/Akai-Sin/MusicKioku/actions/runs/49202433182) built and published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) on 2026-12-14 at `45fb05c8e37d53b8ced747bf3394981ca9997798` with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Only the workflows and status document changed since #12. Windows passed 941 application tests and three additional tests, with zero failures and 48 ignored. The release log confirmed `MSYSTEM: UCRT64` without the previous invalid input warning.
+- Verified the stable tag, release notes, [artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49202433182/artifacts/16713694547) SHA-256 `16d6371bad006be45179268e863bf92b02e043753823d837abee436dfa75dee7`, ZIP integrity, source contents, both x64 PE headers and all four public digests. The Node.js 20 deprecation warning remains. Review compatible action upgrades during future maintenance.
+
+| Public file | SHA-256 |
+| --- | --- |
+| [MusicKioku-Portable.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) | `ff50c1bc2af4139e13c1a4755c9bfce2eeb454612b695196d5a2a3b91a7cff04` |
+| [MusicKioku-Setup.exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | `f19daf53f97eda35ed0fa50e18902b2c26769e6f6605d9d1391bae2f8efd52bb` |
+| [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `0f7b7ef02270cb229b1d91d2c7ddefb4552f4b15801ef962fb9ae20a43155604` |
+| [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `ea6b626402e98f6ad5a28113d9f5de60ad85924701a8d723c9299e481ceb0119` |
 
 ## Remaining work
 
