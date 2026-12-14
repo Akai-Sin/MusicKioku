@@ -61,6 +61,9 @@ const FULL_PRELOAD_MAX: u64 = 256 * 1024 * 1024;
 /// Retain a complete known-size Hi-Res FLAC track, even with an idle reader.
 /// Larger files keep the normal sliding window rather than unbounded RAM use.
 const HIRES_FULL_BUFFER_MAX: u64 = FULL_PRELOAD_MAX;
+/// Known-length non-Range extension streams cannot refill evicted blocks.
+/// Keep the existing progressive HTTP 200 size limit as the retention bound.
+const EXT_STREAM_200_MAX: u64 = 160 * 1024 * 1024;
 const AHEAD: usize = 40;
 const BEHIND: usize = 8;
 
@@ -1176,7 +1179,7 @@ pub async fn probe_ext_stream(
     }
 
     // CDN sent 200 OK full body: stream progressively if Content-Length is known.
-    if let Some(total) = resp.content_length().filter(|&t| t > 12 && t <= 160 * 1024 * 1024) {
+    if let Some(total) = resp.content_length().filter(|&t| t > 12 && t <= EXT_STREAM_200_MAX) {
         let mut initial = bytes::BytesMut::with_capacity(FIRST as usize);
         while initial.len() < 12 {
             let Some(chunk) = tokio::time::timeout(STALL, resp.chunk())
@@ -1223,7 +1226,17 @@ pub async fn stream_200_into_shared(
     mut resp: reqwest::Response,
     ahead: Option<Ahead>,
 ) {
-    let n_blocks = shared.total.checked_sub(1).map_or(0, |last| block_of(last) + 1);
+    // Unlike the Range workers, this response is a one-way byte stream.
+    // Evicting a block would make a backward seek (or a slow reader) wait
+    // forever for bytes that cannot be fetched again. Retain the bounded
+    // response without lifting the speculative head limit.
+    if shared.total == 0 || shared.total > EXT_STREAM_200_MAX {
+        shared.fail("invalid sequential extension stream size".to_owned(), false);
+        shared.mark_finished();
+        return;
+    }
+    shared.inner.lock().unwrap().windowed = false;
+    let n_blocks = block_count(shared.total);
     let mut buf = bytes::BytesMut::with_capacity(BLOCK as usize + 64 * 1024);
     buf.extend_from_slice(&initial);
     let mut next_idx: usize = 0;
@@ -1247,13 +1260,14 @@ pub async fn stream_200_into_shared(
                 tokio::time::sleep(Duration::from_millis(250)).await;
             }
         }
-        let need = expected_len(next_idx);
-        while buf.len() >= need && next_idx < n_blocks {
-            let need_now = expected_len(next_idx);
-            if buf.len() < need_now {
+        // Recompute the required size for every block. The final block can
+        // be shorter than the previous one and already buffered at EOF.
+        while next_idx < n_blocks {
+            let need = expected_len(next_idx);
+            if buf.len() < need {
                 break;
             }
-            let block = buf.split_to(need_now).freeze();
+            let block = buf.split_to(need).freeze();
             shared.put_block(next_idx, block);
             next_idx += 1;
             if next_idx < n_blocks && !shared.wait_sequential_block(next_idx).await {
@@ -2138,6 +2152,146 @@ mod tests {
         assert!(large.is_windowed());
         let inner = large.inner.lock().unwrap();
         assert!(inner.limit < inner.blocks.len());
+    }
+
+    // Local one-shot CDN that ignores Range and returns a full HTTP 200 body.
+    async fn serve_extension_200(body: Vec<u8>, declared: usize) -> (String, tokio::task::JoinHandle<()>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/audio", listener.local_addr().unwrap());
+        let task = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = Vec::new();
+            while !request.ends_with(b"\r\n\r\n") {
+                let mut chunk = [0; 1024];
+                let n = socket.read(&mut chunk).await.unwrap();
+                assert!(n > 0);
+                request.extend_from_slice(&chunk[..n]);
+            }
+            assert!(String::from_utf8_lossy(&request).to_ascii_lowercase().contains("range: bytes=0-65535"));
+            let headers = format!("HTTP/1.1 200 OK\r\nContent-Type: audio/flac\r\nContent-Length: {declared}\r\nConnection: close\r\n\r\n");
+            socket.write_all(headers.as_bytes()).await.unwrap();
+            socket.write_all(&body).await.unwrap();
+            socket.shutdown().await.unwrap();
+        });
+        (url, task)
+    }
+
+    async fn probe_extension_200(url: &str) -> (u64, bytes::Bytes, reqwest::Response) {
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        match tokio::time::timeout(Duration::from_secs(10), super::probe_ext_stream(&http, url, &[], false))
+            .await.expect("HTTP 200 probe hung").expect("HTTP 200 probe failed")
+        {
+            super::ExtProbeResult::Streaming200 { total, initial, resp } => (total, initial, resp),
+            _ => panic!("expected a progressive HTTP 200 response"),
+        }
+    }
+
+    fn sequential_flac_bytes(len: usize) -> Vec<u8> {
+        let mut data = vec![0x5a; len];
+        data[..4].copy_from_slice(b"fLaC");
+        data[len - 1] = 0x7b;
+        data
+    }
+
+    #[tokio::test]
+    async fn http_200_drains_buffered_short_final_block_before_eof() {
+        let body = sequential_flac_bytes(super::FIRST as usize + 17);
+        let (url, server) = serve_extension_200(body.clone(), body.len()).await;
+        let (total, initial, mut resp) = probe_extension_200(&url).await;
+        // Deterministic chunk boundary: all remaining bytes have already been
+        // consumed from the response when the feeder starts.
+        let mut initial = bytes::BytesMut::from(initial.as_ref());
+        tokio::time::timeout(Duration::from_secs(10), async {
+            while let Some(chunk) = resp.chunk().await.unwrap() {
+                initial.extend_from_slice(&chunk);
+            }
+        }).await.unwrap();
+        let shared = super::Shared::ext_feed(total, 0, false, true);
+        tokio::time::timeout(Duration::from_secs(10),
+            super::stream_200_into_shared(shared.clone(), initial.freeze(), resp, None))
+            .await.unwrap();
+        server.await.unwrap();
+        assert_eq!(shared.error(), None);
+        assert!(shared.is_complete());
+        assert_eq!(shared.bytes().as_deref(), Some(body.as_slice()));
+    }
+
+    #[tokio::test]
+    async fn http_200_retains_large_stream_for_paused_reader_and_backward_seek() {
+        let len = super::WINDOWED_FROM as usize + 17;
+        let (url, server) = serve_extension_200(sequential_flac_bytes(len), len).await;
+        let (total, initial, resp) = probe_extension_200(&url).await;
+        let shared = super::Shared::ext_feed(total, 0, false, true);
+        assert!(shared.is_windowed());
+        let mut reader = super::StreamReader::new(shared.clone());
+        tokio::time::timeout(Duration::from_secs(30),
+            super::stream_200_into_shared(shared.clone(), initial, resp, None))
+            .await.expect("sequential download hung");
+        server.await.unwrap();
+        assert_eq!(shared.error(), None);
+        assert!(!shared.is_windowed());
+        assert!(shared.is_complete(), "sequential blocks were evicted");
+        assert_eq!(shared.buffer_progress(), (super::block_count(total), super::block_count(total), total));
+        let last = reader.block_at(super::block_count(total) - 1).unwrap();
+        assert_eq!(last.last(), Some(&0x7b));
+        let first = reader.block_at(0).unwrap();
+        assert_eq!(&first[..4], b"fLaC");
+        assert_eq!(first.len(), super::FIRST as usize);
+    }
+
+    #[tokio::test]
+    async fn http_200_preserves_speculative_limit_until_promoted() {
+        let len = 4 * 1024 * 1024;
+        let (url, server) = serve_extension_200(sequential_flac_bytes(len), len).await;
+        let (total, initial, resp) = probe_extension_200(&url).await;
+        let shared = super::Shared::ext_feed(total, 0, true, true);
+        let limit = shared.inner.lock().unwrap().limit;
+        assert!(limit < super::block_count(total));
+        let mut feeder = tokio::spawn(super::stream_200_into_shared(shared.clone(), initial, resp, None));
+        tokio::time::timeout(Duration::from_secs(10), async {
+            while shared.buffer_progress().0 < limit {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        }).await.expect("speculative head did not arrive");
+        assert_eq!(shared.buffer_progress().0, limit);
+        assert!(tokio::time::timeout(Duration::from_millis(25), &mut feeder).await.is_err());
+        assert!(shared.enable_full_preload());
+        tokio::time::timeout(Duration::from_secs(10), &mut feeder).await.unwrap().unwrap();
+        server.await.unwrap();
+        assert!(shared.is_complete());
+        assert_eq!(shared.error(), None);
+    }
+
+    #[tokio::test]
+    async fn http_200_truncated_body_fails_instead_of_reporting_complete() {
+        let len = 1024 * 1024;
+        let (url, server) = serve_extension_200(sequential_flac_bytes(len), len + super::BLOCK as usize).await;
+        let (total, initial, resp) = probe_extension_200(&url).await;
+        let shared = super::Shared::ext_feed(total, 0, false, true);
+        tokio::time::timeout(Duration::from_secs(10),
+            super::stream_200_into_shared(shared.clone(), initial, resp, None))
+            .await.unwrap();
+        server.await.unwrap();
+        assert!(!shared.is_complete());
+        assert!(shared.error().is_some());
+        assert!(shared.failed_flag().load(std::sync::atomic::Ordering::Acquire));
+        tokio::time::timeout(Duration::from_secs(1), shared.finished()).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn http_200_cancellation_interrupts_a_stalled_body() {
+        let (url, _, server) = serve(b"HTTP/1.1 200 OK\r\nContent-Type: audio/flac\r\nContent-Length: 327680\r\n\r\nfLaC12345678").await;
+        let (total, initial, resp) = probe_extension_200(&url).await;
+        let shared = super::Shared::ext_feed(total, 0, false, true);
+        let mut feeder = tokio::spawn(super::stream_200_into_shared(shared.clone(), initial, resp, None));
+        assert!(tokio::time::timeout(Duration::from_millis(25), &mut feeder).await.is_err());
+        shared.cancel();
+        tokio::time::timeout(Duration::from_secs(2), &mut feeder).await.unwrap().unwrap();
+        server.abort();
+        assert_eq!(shared.error(), None);
+        assert!(!shared.is_complete());
+        tokio::time::timeout(Duration::from_secs(1), shared.finished()).await.unwrap();
     }
 
     #[tokio::test]
