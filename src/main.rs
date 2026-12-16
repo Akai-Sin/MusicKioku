@@ -65,6 +65,8 @@ mod ui;
 mod update;
 mod video;
 mod webmusic;
+#[cfg(windows)]
+mod windows_paths;
 mod ytdlp;
 mod ytm;
 mod vault;
@@ -247,16 +249,12 @@ fn main() -> eframe::Result {
                 deeplink::register_protocol();
             }
 
-            let volume = cc
-                .storage
-                .and_then(|s| s.get_string("volume"))
-                .and_then(|v| v.parse().ok())
-                .unwrap_or(0.8f32);
+            let saved_volume = cc.storage.and_then(|s| s.get_string("volume"));
             // The slider is logarithmic unless turned off. A volume saved before that
             // existed was linear: move it to where it sounds the same.
             let log_setting = cc.storage.and_then(|s| s.get_string("log_volume"));
             let log_volume = log_setting.as_deref().is_none_or(|v| v == "1");
-            let volume = if log_setting.is_none() { volume.cbrt() } else { volume };
+            let volume = initial_volume(saved_volume.as_deref(), log_setting.as_deref());
             // Dev hook: YTM_MUTE starts silent and never persists the volume.
             let volume = if std::env::var_os("YTM_MUTE").is_some() { 0.0 } else { volume };
 
@@ -545,6 +543,18 @@ fn settle_window_system() {
     let _ = WAYLAND.set((wayland, wayland && !x11));
 }
 
+fn initial_volume(saved: Option<&str>, log_setting: Option<&str>) -> f32 {
+    let volume = saved.and_then(|v| v.parse().ok()).unwrap_or(1.0f32);
+    if log_setting.is_none() { volume.cbrt() } else { volume }
+}
+
+fn default_data_dir() -> Option<std::path::PathBuf> {
+    #[cfg(windows)]
+    return windows_paths::data_dir();
+    #[cfg(not(windows))]
+    directories::ProjectDirs::from("", "", "musickioku").map(|p| p.data_dir().to_path_buf())
+}
+
 pub fn data_dir() -> std::path::PathBuf {
     if let Some(d) = std::env::var_os("YTM_DATA_DIR") {
         return d.into();
@@ -552,12 +562,20 @@ pub fn data_dir() -> std::path::PathBuf {
     if let Some(dir) = update::portable_dir() {
         return dir.join("data");
     }
-    directories::ProjectDirs::from("", "", "musickioku").expect("no home directory").data_dir().to_path_buf()
+    default_data_dir().expect("no home directory")
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{saved_on, use_x11};
+    use super::{initial_volume, saved_on, use_x11};
+
+    #[test]
+    fn new_profiles_start_at_full_volume_and_saved_levels_survive() {
+        assert_eq!(initial_volume(None, None), 1.0);
+        assert_eq!(initial_volume(Some("0.93"), Some("1")), 0.93);
+        assert_eq!(initial_volume(Some("0"), Some("0")), 0.0);
+        assert_eq!(initial_volume(Some("0.125"), None), 0.5);
+    }
 
     #[test]
     fn an_x11_window_on_wayland_only_when_wanted() {

@@ -48,7 +48,7 @@ jobs:
   hires-preview-windows:
     name: Windows preview installer
     needs: test
-    if: github.event_name == 'pull_request' && (github.head_ref == 'perf/hires-buffer' || github.head_ref == 'security/cargo-patch-updates' || github.head_ref == 'fix/http-200-streaming') && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && (github.head_ref == 'fix/windows-defaults-extension-notices' || github.head_ref == 'perf/hires-buffer' || github.head_ref == 'security/cargo-patch-updates' || github.head_ref == 'fix/http-200-streaming') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: vtungo7/ytm-rs-extensions
-          ref: ${{ github.head_ref == 'fix/http-200-streaming' && 'c349ad06f6fbdfb402e5714dcc324d4505924387' || '' }}
+          ref: ${{ (github.head_ref == 'fix/windows-defaults-extension-notices' || github.head_ref == 'fix/http-200-streaming') && 'c349ad06f6fbdfb402e5714dcc324d4505924387' || '' }}
           path: _exts
           persist-credentials: false
       - uses: msys2/setup-msys2@v2
@@ -102,7 +102,7 @@ jobs:
           $sums | Set-Content -Encoding ascii release-assets/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.head_ref == 'fix/http-200-streaming' && 'MusicKioku-HTTP200-Preview' || github.head_ref == 'security/cargo-patch-updates' && 'MusicKioku-Security-Preview' || 'MusicKioku-HiRes-Preview' }}
+          name: ${{ github.head_ref == 'fix/windows-defaults-extension-notices' && 'MusicKioku-Windows-Preview' || github.head_ref == 'fix/http-200-streaming' && 'MusicKioku-HTTP200-Preview' || github.head_ref == 'security/cargo-patch-updates' && 'MusicKioku-Security-Preview' || 'MusicKioku-HiRes-Preview' }}
           path: release-assets/*
           if-no-files-found: error
           retention-days: 14
