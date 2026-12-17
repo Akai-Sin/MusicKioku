@@ -118,6 +118,7 @@
 - Fresh profiles start at 100% and saved volume survives upgrades. The host logs verification, pairing, auth result and status notices without showing toasts. Default Windows folders use `MusicKioku` under Local and Roaming.
 - The owner confirmed all four requested changes passed manual testing on the CI #71 Windows preview. [PR #14](https://github.com/Akai-Sin/MusicKioku/pull/14) merged into main at `c4269829024f30855961d0cef7afe93c050a3144` on 17 December 2026.
 - [CI #72](https://github.com/Akai-Sin/MusicKioku/actions/runs/49941700660) passed on that merge with 943 Windows, 942 Ubuntu and 936 macOS tests, zero failures and 48 ignored per platform. All seven offline publication tests passed. The PR-only preview job skipped main as expected. The Node.js 20 action warning remains. The owner authorized a Windows x64 build and publication after CI.
+- [CI #73](https://github.com/Akai-Sin/MusicKioku/actions/runs/49942599820) passed at `3e6c854ffab885bb14cef1788f2c85a9c3426ddb` after the documentation update. Windows passed 943 tests, Ubuntu 942 and macOS 936, with zero failures and 48 ignored per platform. Seven offline publication checks passed. The preview was skipped on main. The Node.js warning persists. Next at this checkpoint was the authorized release workflow.
 
 ## Remaining work
 
