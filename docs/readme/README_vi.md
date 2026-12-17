@@ -143,6 +143,16 @@ Hiện tại bản phát hành dựng sẵn dành cho Windows x64. Linux và mac
 
 ---
 
+## Bản thử nghiệm Windows trong [PR #14](https://github.com/Akai-Sin/MusicKioku/pull/14)
+
+Bộ cài mặc định dùng thư mục `%LOCALAPPDATA%\MusicKioku` và lưu dữ liệu tại `%APPDATA%\MusicKioku\data`. Khi nâng cấp, bộ cài thử đổi tên các thư mục mặc định cũ từ `musickioku` thành `MusicKioku` tại chỗ. Bản Portable vẫn lưu dữ liệu trong thư mục `data` bên cạnh ứng dụng.
+
+Hồ sơ mới bắt đầu ở mức âm lượng 100%. Khi nâng cấp, ứng dụng giữ mức âm lượng đã lưu. Với mọi extension, ứng dụng ghi vào nhật ký các thông báo từ nút xác minh, ghép nối, kết quả xác thực và kiểm tra trạng thái. Các thông báo này không bật lên trên màn hình. Cửa sổ đăng nhập vẫn có thể mở khi bạn yêu cầu.
+
+Xem [tiến độ kiểm thử](../STATUS.md) để biết bản đã kiểm tra và các bước còn lại. Liên kết tải bản thử nghiệm nằm trong tài liệu tiến độ. Các liên kết ở trên vẫn trỏ đến bản phát hành chính thức.
+
+---
+
 ## Tự biên dịch từ mã nguồn
 
 Yêu cầu **[Rust](https://rustup.rs)** (`x86_64-pc-windows-gnu`) và **[MSYS2](https://www.msys2.org/)** (UCRT64 tại `C:\msys64\ucrt64\bin`).

@@ -110,6 +110,14 @@
 | [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `0f7b7ef02270cb229b1d91d2c7ddefb4552f4b15801ef962fb9ae20a43155604` |
 | [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `ea6b626402e98f6ad5a28113d9f5de60ad85924701a8d723c9299e481ceb0119` |
 
+## Windows defaults and extension notices
+
+- [CI #70](https://github.com/Akai-Sin/MusicKioku/actions/runs/49929850406) passed for [PR #14](https://github.com/Akai-Sin/MusicKioku/pull/14) at `47b6e2ce08ab5ab06d95644629234f0ac54a68eb`. Windows passed 943 tests, Ubuntu 942 and macOS 936, with 48 ignored on each platform. Seven offline publication tests and four Windows installer tests passed, including the directory case upgrade check.
+- Verified the [Windows x64 preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/49929850406/artifacts/17060394266) with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The archive digest and all SHA-256 entries matched. Both executables are x64 PE files. All 13 installer payload files matched the portable build. Setup SHA-256 `c495364cc7662c8eb24edc0a33c48733bf2dc055850d7aa1829646d165a7e9e3`.
+- [CI #71](https://github.com/Akai-Sin/MusicKioku/actions/runs/49935402044) passed at `bb95f8eee0bbc5fda1a64f5730c882e596359424` after the status update. Counts were unchanged on all three platforms. All four installer tests and seven offline publication tests passed. The [latest Windows x64 preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/49935402044/artifacts/17064311440) pins the same extension revision as #70. Verified the archive digest, SHA-256 manifest, both x64 executables and all 13 payload files against the portable ZIP. Setup SHA-256 `61e06ace45d7c4b8a91c83f6886882e09627f11f86669357897bdf9664398649`.
+- Fresh profiles start at 100% and saved volume survives upgrades. The host logs verification, pairing, auth result and status notices without showing toasts. Default Windows folders use `MusicKioku` under Local and Roaming. The official release remains at `45fb05c8e37d53b8ced747bf3394981ca9997798`.
+- Pending manual Windows checks for a clean profile at 100%, retained volume and logins on upgrade, Local and Roaming folder spelling, and verification notices with live providers. No Defender verdict for this build. Keep the PR unmerged pending owner approval.
+
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
@@ -117,4 +125,4 @@
 
 ## CI synchronization
 
-Keep this file current after completed CI runs, recording pass/fail, limitations and next steps. Documentation-only status updates are excluded from the existing push CI trigger.
+Keep this file current after completed CI runs, recording pass/fail, limitations and next steps. The push workflow ignores changes limited to README.md and docs/**. Pull requests evaluate the full diff against the base, so a status-only commit on a code PR can still start CI, as happened in #71.

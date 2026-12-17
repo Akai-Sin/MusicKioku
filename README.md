@@ -160,6 +160,16 @@ Prebuilt releases currently target Windows x64. Linux and macOS remain in the so
 
 ---
 
+## Windows preview in [PR #14](https://github.com/Akai-Sin/MusicKioku/pull/14)
+
+The preview uses `%LOCALAPPDATA%\MusicKioku` for the default installation and `%APPDATA%\MusicKioku\data` for the installed profile. Setup attempts to correct the spelling of existing lowercase default folders in place. Portable profiles keep their local `data` folder.
+
+New profiles start at 100% volume. Upgrades keep the saved level. The shared extension runtime logs notices from verification and pairing controls, authentication callbacks and status checks without showing a toast. Interactive sign-in windows can still open when requested.
+
+See [build status](docs/STATUS.md) for the tested revision and outstanding checks. The preview is separate from the release downloads above.
+
+---
+
 ## Building from Source
 
 Requires **[Rust](https://rustup.rs)** (`x86_64-pc-windows-gnu`) and **[MSYS2](https://www.msys2.org/)** (UCRT64 at `C:\msys64\ucrt64\bin`).

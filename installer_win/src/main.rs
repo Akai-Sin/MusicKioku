@@ -1,5 +1,9 @@
 #![windows_subsystem = "windows"]
 
+#[path = "../../src/windows_paths.rs"]
+mod windows_paths;
+use windows_paths::NAME;
+
 use std::ffi::OsStr;
 use std::io::Cursor;
 use std::os::windows::ffi::OsStrExt;
@@ -217,13 +221,13 @@ impl Strings {
 
 fn default_install_dir() -> PathBuf {
     if let Some(base) = directories::BaseDirs::new() {
-        return base.data_local_dir().join("musickioku");
+        return base.data_local_dir().join(NAME);
     }
-    PathBuf::from(r"C:\musickioku")
+    PathBuf::from(r"C:\MusicKioku")
 }
 
 fn app_extensions_dir() -> Option<PathBuf> {
-    directories::ProjectDirs::from("", "", "musickioku").map(|p| p.data_dir().join("extensions"))
+    windows_paths::data_dir().map(|p| p.join("extensions"))
 }
 
 fn safe_rel_path(name: &str) -> Option<PathBuf> {
@@ -239,6 +243,21 @@ fn safe_rel_path(name: &str) -> Option<PathBuf> {
     if out.as_os_str().is_empty() { None } else { Some(out) }
 }
 
+// Only adjust the spelling of an existing default directory. Never merge two
+// distinct directories or follow a junction to rename its target.
+fn normalize_case(path: &Path) {
+    let Some(parent) = path.parent() else { return };
+    let legacy = parent.join("musickioku");
+    if !matches!(legacy.symlink_metadata(), Ok(m) if m.is_dir() && !m.is_symlink()) {
+        return;
+    }
+    let Ok(entries) = parent.read_dir() else { return };
+    if entries.flatten().any(|e| e.file_name() == NAME) {
+        return;
+    }
+    let _ = std::fs::rename(legacy, path);
+}
+
 fn install_all(
     install_dir: &Path,
     desktop: bool,
@@ -246,6 +265,9 @@ fn install_all(
     mut on_progress: impl FnMut(u32, String),
 ) -> Result<()> {
     on_progress(5, "Preparing target directory...".into());
+    if install_dir == default_install_dir() {
+        normalize_case(install_dir);
+    }
     std::fs::create_dir_all(install_dir).with_context(|| format!("create {}", install_dir.display()))?;
 
     // If an older MusicKioku.exe inside install_dir is running, try to stop it before overwriting binaries.
@@ -261,6 +283,9 @@ fn install_all(
     let cursor = Cursor::new(PAYLOAD_ZIP);
     let mut archive = zip::ZipArchive::new(cursor).context("open embedded payload")?;
     let total = archive.len().max(1);
+    if let Some(base) = directories::BaseDirs::new() {
+        normalize_case(&base.data_dir().join(NAME));
+    }
     let ext_dest_root = if install_exts { app_extensions_dir() } else { None };
     if let Some(dir) = &ext_dest_root {
         let _ = std::fs::create_dir_all(dir);
@@ -754,10 +779,10 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                         dlg = dlg.set_directory(&cur);
                     }
                     if let Some(chosen) = dlg.pick_folder() {
-                        let target = if chosen.file_name().is_some_and(|n| n.eq_ignore_ascii_case("musickioku")) {
-                            chosen
+                        let target = if chosen.file_name().is_some_and(|n| n.eq_ignore_ascii_case(NAME)) {
+                            chosen.with_file_name(NAME)
                         } else {
-                            chosen.join("musickioku")
+                            chosen.join(NAME)
                         };
                         set_ctrl_text(st.h_edit, &target.to_string_lossy());
                     }
@@ -1012,6 +1037,19 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn upgrade_preserves_profile_files_and_directory_case() {
+        let root = std::env::temp_dir().join(format!("musickioku-case-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        let old = root.join("musickioku");
+        std::fs::create_dir(&old).unwrap();
+        std::fs::write(old.join("app.ron"), "saved").unwrap();
+        normalize_case(&root.join(NAME));
+        assert_eq!(root.read_dir().unwrap().next().unwrap().unwrap().file_name(), NAME);
+        assert_eq!(std::fs::read_to_string(root.join(NAME).join("app.ron")).unwrap(), "saved");
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn parses_cli_flags_and_custom_dir() {

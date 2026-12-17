@@ -837,7 +837,7 @@ mod library_live {
     #[tokio::test]
     #[ignore]
     async fn library_live() {
-        let dir = directories::ProjectDirs::from("", "", "musickioku").unwrap().data_dir().to_path_buf();
+        let dir = crate::default_data_dir().unwrap();
         let cookie = String::from_utf8(crate::vault::get("spotify sp_dc", &dir).expect("signed in")).unwrap();
         let c = super::Client::connect(Some(&cookie), &dir).await.unwrap();
         let body = c

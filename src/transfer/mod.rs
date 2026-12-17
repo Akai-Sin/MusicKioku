@@ -1723,7 +1723,7 @@ mod live {
     #[tokio::test]
     #[ignore]
     async fn matching_live() {
-        let dir = directories::ProjectDirs::from("", "", "musickioku").unwrap().data_dir().to_path_buf();
+        let dir = crate::default_data_dir().unwrap();
         let api = crate::ytmapi::Api::new(&dir);
         assert!(api.account().is_some(), "not signed in");
         let songs: &[(&str, &[&str])] = &[

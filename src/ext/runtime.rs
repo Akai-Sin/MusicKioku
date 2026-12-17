@@ -1370,6 +1370,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn verification_notices_stay_in_logs_without_muting_other_events() {
+        let rt = Runtime::new().unwrap();
+        let ctx = Context::full(&rt).unwrap();
+        ctx.with(|ctx| {
+            ctx.eval::<(), _>(r#"
+                var __extId = () => 'test', __extName = __extId, __extVersion = __extId;
+                function __hostHasRace() { return false; }
+                var notices = [], logs = [];
+                function __hostNotify(s) { notices.push(s); }
+                function __hostLog(s) { logs.push(s); }
+            "#).unwrap();
+            ctx.eval::<(), _>(PRELUDE).unwrap();
+            let result = ctx.eval::<String, _>(r#"
+                myspoti.on('setting', e => myspoti.notify(e.key));
+                myspoti.on('auth', () => myspoti.notify('done'));
+                myspoti.provide('status', () => { myspoti.notify('status'); return 42; });
+                for (const key of ['verify_all', 'forceVerify', 'pair_tidal', 'reset_cache'])
+                    __myspotiEmit('setting', JSON.stringify({key, pressed:true}));
+                __myspotiEmit('auth', '{}');
+                var statusResult = __myspotiDispatch('status', '{}');
+                myspoti.notify('normal');
+                [logs.length, statusResult, notices.join(',')].join(':')
+            "#).unwrap();
+            assert_eq!(result, "5:42:reset_cache,normal");
+        });
+    }
+
+    #[test]
     fn only_user_actions_allow_visible_authentication() {
         assert_eq!(auth_request_mode(false, false), AuthRequestMode::Deferred);
         assert_eq!(auth_request_mode(true, false), AuthRequestMode::Background);
