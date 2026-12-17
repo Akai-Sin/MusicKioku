@@ -120,6 +120,19 @@
 - [CI #72](https://github.com/Akai-Sin/MusicKioku/actions/runs/49941700660) passed on that merge with 943 Windows, 942 Ubuntu and 936 macOS tests, zero failures and 48 ignored per platform. All seven offline publication tests passed. The PR-only preview job skipped main as expected. The Node.js 20 action warning remains. The owner authorized a Windows x64 build and publication after CI.
 - [CI #73](https://github.com/Akai-Sin/MusicKioku/actions/runs/49942599820) passed at `3e6c854ffab885bb14cef1788f2c85a9c3426ddb` after the documentation update. Windows passed 943 tests, Ubuntu 942 and macOS 936, with zero failures and 48 ignored per platform. Seven offline publication checks passed. The preview was skipped on main. The Node.js warning persists. Next at this checkpoint was the authorized release workflow.
 
+## Official Windows x64 publication — Release #14
+
+[Release #14](https://github.com/Akai-Sin/MusicKioku/actions/runs/49943490181) published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) on 17 December 2026 at `89a0abad1cdbcca73d1bd0247000408b06dba75d` with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The release runner passed 943 Windows application tests and four installer tests with zero failures and 48 ignored application tests.
+
+Verified the stable tag, release notes, [artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49943490181/artifacts/17067656314) SHA-256 `6a65f8192b9d13edff54845dd7b992062848d1217b19f0391b354e995bcb9dd5`, source revision, ZIP integrity, x64 PE headers and all four public digests. All 13 embedded files matched the portable ZIP. The owner manually tested the preview. There is no independent Defender result for this final installer. Review the Node.js 20 action warning during future maintenance.
+
+| Published file | SHA-256 at publication |
+| --- | --- |
+| [MusicKioku-Portable.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) | `60d9bfec92674a533f3bdd643b654aea41e2bd6101f582675cde1ff15a925c40` |
+| [MusicKioku-Setup.exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | `b9e6425bd5baceb69fadb2fbd95f1d7fa2af2e80bc8c8c745278f974788d6a33` |
+| [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `0e4879d54dca1f2843a498121986ee71a45072ab391edbe792cee8b1538e4b52` |
+| [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `734b0ab79cb3eb813f19cc8fbbf498409be01d999a6419b251aa222c197cbb56` |
+
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
