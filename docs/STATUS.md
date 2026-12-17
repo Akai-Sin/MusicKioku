@@ -48,12 +48,12 @@
 - [Release #10](https://github.com/Akai-Sin/MusicKioku/actions/runs/49167289919) passed on 2026-12-14 (Vietnam time) at workflow revision `5e7415478205f055207b1e38a44883fd497d1287`. After owner approval it promoted the exact Windows build from #8 and replaced the four previous assets on the [MusicKioku release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku).
 - Verified the public tag advanced from `aef81b7` to `8f9725825b97afdaa015f203299d30ae69b7c85e`. Release notes link to the build and extension revisions. All four GitHub asset digests match the archived build. The temporary release branch was retired after publication.
 
-| Public file | SHA-256 |
+| Historical asset | SHA-256 at publication |
 | --- | --- |
-| [MusicKioku-Portable.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) | `dfb908242d87aec95f0574434e492e3aacd4ef7fe4256bb35599535ed3458761` |
-| [MusicKioku-Setup.exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | `8a6f7541230d769f3247de6c4b386e1f423c1ca02e4aab966d1dabe9dad377f9` |
-| [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `bac1a85eba6a5a678d968a3f46b8cea9aaa6b0454707151db9a50893dfa52b92` |
-| [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `ae1a8663bcfab976df189f37e9424be93e426be8488bfee2ece8d4646995ae70` |
+| `MusicKioku-Portable.zip` | `dfb908242d87aec95f0574434e492e3aacd4ef7fe4256bb35599535ed3458761` |
+| `MusicKioku-Setup.exe` | `8a6f7541230d769f3247de6c4b386e1f423c1ca02e4aab966d1dabe9dad377f9` |
+| `MusicKioku-Source.zip` | `bac1a85eba6a5a678d968a3f46b8cea9aaa6b0454707151db9a50893dfa52b92` |
+| `SHA256SUMS.txt` | `ae1a8663bcfab976df189f37e9424be93e426be8488bfee2ece8d4646995ae70` |
 
 ## HTTP 200 streaming and release workflow — merged and verified
 
@@ -84,12 +84,12 @@
 - Verified the public tag, stable release status, [artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49195389577/artifacts/16710129376) SHA-256 `8b0670e08d20066676117c714f56de00a9a819956d6a14e46781e8e98bed50f1`, ZIP integrity, source revision, both x64 PE headers and all four GitHub asset digests. The source archive matches #11. Use the hashes below for the rebuilt downloads.
 - Publication is complete. Updates remain manual and automatic migration from earlier installations is unverified. Back up user data before upgrading. Follow the maintenance items below.
 
-| Public file | SHA-256 |
+| Historical asset | SHA-256 at publication |
 | --- | --- |
-| [MusicKioku-Portable.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) | `a3c43ee4f233ba388702273a31e4d981ae92c84e0043fb38fbcee4d9391906d5` |
-| [MusicKioku-Setup.exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | `6d755e078373b500c606f4c4d303ae8ddabe0faaf180aade350c395359432da8` |
-| [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `b11575a820e2030ce181fedb8c71960092f435992896291f816ebba95e9b5f84` |
-| [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `62635535190674cf08bdcb7e8fd0fd68b245234b44ba2912ed3efeb42b05559f` |
+| `MusicKioku-Portable.zip` | `a3c43ee4f233ba388702273a31e4d981ae92c84e0043fb38fbcee4d9391906d5` |
+| `MusicKioku-Setup.exe` | `6d755e078373b500c606f4c4d303ae8ddabe0faaf180aade350c395359432da8` |
+| `MusicKioku-Source.zip` | `b11575a820e2030ce181fedb8c71960092f435992896291f816ebba95e9b5f84` |
+| `SHA256SUMS.txt` | `62635535190674cf08bdcb7e8fd0fd68b245234b44ba2912ed3efeb42b05559f` |
 
 ## Windows MSYS2 configuration — merged and verified
 
@@ -103,20 +103,21 @@
 - [Release #13](https://github.com/Akai-Sin/MusicKioku/actions/runs/49202433182) built and published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) on 2026-12-14 at `45fb05c8e37d53b8ced747bf3394981ca9997798` with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Only the workflows and status document changed since #12. Windows passed 941 application tests and three additional tests, with zero failures and 48 ignored. The release log confirmed `MSYSTEM: UCRT64` without the previous invalid input warning.
 - Verified the stable tag, release notes, [artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/49202433182/artifacts/16713694547) SHA-256 `16d6371bad006be45179268e863bf92b02e043753823d837abee436dfa75dee7`, ZIP integrity, source contents, both x64 PE headers and all four public digests. The Node.js 20 deprecation warning remains. Review compatible action upgrades during future maintenance.
 
-| Public file | SHA-256 |
+| Historical asset | SHA-256 at publication |
 | --- | --- |
-| [MusicKioku-Portable.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) | `ff50c1bc2af4139e13c1a4755c9bfce2eeb454612b695196d5a2a3b91a7cff04` |
-| [MusicKioku-Setup.exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | `f19daf53f97eda35ed0fa50e18902b2c26769e6f6605d9d1391bae2f8efd52bb` |
-| [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `0f7b7ef02270cb229b1d91d2c7ddefb4552f4b15801ef962fb9ae20a43155604` |
-| [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `ea6b626402e98f6ad5a28113d9f5de60ad85924701a8d723c9299e481ceb0119` |
+| `MusicKioku-Portable.zip` | `ff50c1bc2af4139e13c1a4755c9bfce2eeb454612b695196d5a2a3b91a7cff04` |
+| `MusicKioku-Setup.exe` | `f19daf53f97eda35ed0fa50e18902b2c26769e6f6605d9d1391bae2f8efd52bb` |
+| `MusicKioku-Source.zip` | `0f7b7ef02270cb229b1d91d2c7ddefb4552f4b15801ef962fb9ae20a43155604` |
+| `SHA256SUMS.txt` | `ea6b626402e98f6ad5a28113d9f5de60ad85924701a8d723c9299e481ceb0119` |
 
-## Windows defaults and extension notices
+## Windows defaults and extension notices — merged
 
 - [CI #70](https://github.com/Akai-Sin/MusicKioku/actions/runs/49929850406) passed for [PR #14](https://github.com/Akai-Sin/MusicKioku/pull/14) at `47b6e2ce08ab5ab06d95644629234f0ac54a68eb`. Windows passed 943 tests, Ubuntu 942 and macOS 936, with 48 ignored on each platform. Seven offline publication tests and four Windows installer tests passed, including the directory case upgrade check.
 - Verified the [Windows x64 preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/49929850406/artifacts/17060394266) with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The archive digest and all SHA-256 entries matched. Both executables are x64 PE files. All 13 installer payload files matched the portable build. Setup SHA-256 `c495364cc7662c8eb24edc0a33c48733bf2dc055850d7aa1829646d165a7e9e3`.
 - [CI #71](https://github.com/Akai-Sin/MusicKioku/actions/runs/49935402044) passed at `bb95f8eee0bbc5fda1a64f5730c882e596359424` after the status update. Counts were unchanged on all three platforms. All four installer tests and seven offline publication tests passed. The [latest Windows x64 preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/49935402044/artifacts/17064311440) pins the same extension revision as #70. Verified the archive digest, SHA-256 manifest, both x64 executables and all 13 payload files against the portable ZIP. Setup SHA-256 `61e06ace45d7c4b8a91c83f6886882e09627f11f86669357897bdf9664398649`.
-- Fresh profiles start at 100% and saved volume survives upgrades. The host logs verification, pairing, auth result and status notices without showing toasts. Default Windows folders use `MusicKioku` under Local and Roaming. The official release remains at `45fb05c8e37d53b8ced747bf3394981ca9997798`.
-- Pending manual Windows checks for a clean profile at 100%, retained volume and logins on upgrade, Local and Roaming folder spelling, and verification notices with live providers. No Defender verdict for this build. Keep the PR unmerged pending owner approval.
+- Fresh profiles start at 100% and saved volume survives upgrades. The host logs verification, pairing, auth result and status notices without showing toasts. Default Windows folders use `MusicKioku` under Local and Roaming.
+- The owner confirmed all four requested changes passed manual testing on the CI #71 Windows preview. [PR #14](https://github.com/Akai-Sin/MusicKioku/pull/14) merged into main at `c4269829024f30855961d0cef7afe93c050a3144` on 17 December 2026.
+- [CI #72](https://github.com/Akai-Sin/MusicKioku/actions/runs/49941700660) passed on that merge with 943 Windows, 942 Ubuntu and 936 macOS tests, zero failures and 48 ignored per platform. All seven offline publication tests passed. The PR-only preview job skipped main as expected. The Node.js 20 action warning remains. The owner authorized a Windows x64 build and publication after CI.
 
 ## Remaining work
 

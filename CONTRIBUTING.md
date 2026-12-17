@@ -12,7 +12,7 @@ Contributions, bug reports, translations, and audio/UX improvements are welcome!
 
 ## Local Development & Checks (Windows x64)
 
-1. Install [Rust](https://rustup.rs) (`x86_64-pc-windows-gnu` or configured GNU/MSVC toolchain) and [MSYS2 UCRT64](https://www.msys2.org/) (`gcc`, MinGW runtime DLLs).
+1. Install [Rust](https://rustup.rs) (`x86_64-pc-windows-gnu` for release packaging) and [MSYS2 UCRT64](https://www.msys2.org/) (`gcc`, MinGW runtime DLLs).
 2. Run the full test suite and linter before opening a pull request:
 
 ```powershell
@@ -21,11 +21,22 @@ cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
-3. Build Windows Portable `.zip` and Setup `.exe` packages cleanly using:
+3. Fetch installer dependencies before the offline packaging step. Run from the repository root.
 
 ```powershell
+cargo fetch --locked --manifest-path installer_win/Cargo.toml
 .\scripts\package-win.ps1
 ```
+
+The script builds the application, runs installer tests and writes packages to `dist/`. The source ZIP uses Git HEAD. Commit intended source changes before packaging so that the archive matches the binaries.
+
+To bundle extensions, pass `-ExtensionsDir` pointing to the extensions directory from the revision pinned in [release.yml](.github/workflows/release.yml). Without that argument local packages omit starter extensions.
+
+## Release checks
+
+Wait for the previous CI run to finish. Verify Windows, Ubuntu and macOS results and record them in [STATUS.md](docs/STATUS.md). For Windows changes, check a fresh profile, an upgrade with a saved level and existing data, and portable mode. Check that verification notices go to the extension log while unrelated notifications remain visible.
+
+Run **Release MusicKioku** on `main`. Leave publication off unless the owner has approved it separately. Check `BUILD.txt` and the release checksums. For a publication, verify the stable `MusicKioku` tag, all four public assets and their digests.
 
 ## License
 

@@ -9,7 +9,7 @@ UI strings live in Fluent (`.ftl`) catalogs under [`locales/`](locales/), one fo
 3. Validate Fluent key parity and syntax:
 
 ```powershell
-cargo test i18n
+cargo test --locked i18n
 ```
 
-For general upstream translation guidelines, see [`grapedjuice/MusicKioku`](https://github.com/Akai-Sin/MusicKioku/blob/main/TRANSLATING.md).
+The Windows installer uses its own strings in [installer_win/src/main.rs](installer_win/src/main.rs). Keep the product name `MusicKioku` unchanged across languages and paths. Extension notices are routed by event, so translated messages need no text filters.

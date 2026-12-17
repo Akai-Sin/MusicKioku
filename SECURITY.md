@@ -3,9 +3,20 @@
 ## Scope & Credential Hygiene
 
 - **Never commit runtime files or credentials**: The `data/` directory, `storage.json`, `webview*`, `ytmapi.json`, `lyrics_jwt`, `app.ron`, and `*.log` files stay strictly on the user's machine and are excluded via `.gitignore`.
-- **Credential storage**: YouTube Music session cookies and Spotify `sp_dc` credentials are stored in the operating system's credential vault (Windows Credential Manager / macOS Keychain / Linux Secret Service) rather than plaintext configuration files in source control.
+- **Credential storage**: YouTube Music session cookies and Spotify `sp_dc` credentials are stored in the operating system's credential vault (Windows Credential Manager / macOS Keychain / Linux Secret Service) when available. On Unix-like systems the fallback is an unencrypted file accessible to its owner (mode 0600).
 - **Third-party extensions**: Community audio/lossless extensions are installed dynamically via the Extension Repo Store or release packages. Never hardcode personal account tokens, API secrets, or private cookies inside `src/` or extension manifests.
 - **Build & release artifacts**: Compiled installers (`*.exe`) and portable bundles (`*.zip`) are distributed via GitHub Releases rather than tracked in Git history. Verify `SHA-256` checksums on downloaded binaries before running.
+
+## Checking Windows downloads
+
+Download the package and `SHA256SUMS.txt` from the same [release](https://github.com/Akai-Sin/MusicKioku/releases/latest). From that folder, compare the PowerShell output with the matching filename in the manifest.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\MusicKioku-Setup.exe
+Get-Content .\SHA256SUMS.txt
+```
+
+The stable download URLs are reused. Historical hashes in [STATUS.md](docs/STATUS.md) apply only to their recorded builds. Matching a digest confirms file integrity. If antivirus blocks a download, leave protection enabled and report the detection name, file hash if available and build reference. Redact signed download URLs and personal paths.
 
 ## Supported Releases
 
