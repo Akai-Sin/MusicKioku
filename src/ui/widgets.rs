@@ -929,7 +929,34 @@ pub fn card(ui: &mut Ui, c: &Card, width: f32, liked: bool, pin: Option<bool>, a
     if mark_w > 0.0 {
         download_mark(ui, rect.left(), sub_y + 8.0, 1.0);
     }
-    linked_text(ui, pos2(rect.left() + mark_w, sub_y), &c.subtitle, &c.links, theme::regular(13.0), theme::with_alpha(theme::text_dim(), cl.subtitle_alpha), width - 36.0 - mark_w, acts);
+    let pos = pos2(rect.left() + mark_w, sub_y);
+    let available = width - 36.0 - mark_w;
+    let font = theme::regular(13.0);
+    let color = theme::with_alpha(theme::text_dim(), cl.subtitle_alpha);
+    if let Target::Song(track) = &c.target && !track.has_video() {
+        let names = track.artist_line();
+        let artists = if names.trim().is_empty() {
+            // Some cards have plain text instead of artist links.
+            c.subtitle.split_once('•').map_or("", |(_, rest)| rest.trim())
+        } else {
+            names.as_str()
+        };
+        if artists.is_empty() {
+            text_at(ui, pos, &c.title, font, color, available);
+        } else {
+            // Keep artist hit targets separate even when the title contains their name.
+            let dot = galley(ui, " • ", font.clone(), color, available);
+            let room = (available - dot.size().x).max(0.0);
+            let artist_w = galley(ui, artists, font.clone(), color, room).size().x;
+            let title_w = room - artist_w.min(room * 0.5);
+            let title = text_at(ui, pos, &c.title, font.clone(), color, title_w);
+            let artist_pos = pos2(title.right() + dot.size().x, sub_y);
+            ui.painter().galley(pos2(title.right(), sub_y), dot, color);
+            linked_text(ui, artist_pos, artists, &c.links, font, color, room - title.width(), acts);
+        }
+    } else {
+        linked_text(ui, pos, &c.subtitle, &c.links, font, color, available, acts);
+    }
     // On the subtitle line, whose width leaves room for it, so a two-line title never sits under it.
     let more_rect = Rect::from_center_size(pos2(rect.right() - 16.0, sub_y + 8.0), Vec2::splat(30.0));
     let more = more_button(ui, more_rect, resp.id.with("more"), crate::tr!("ui-options"));
