@@ -810,9 +810,6 @@ impl App {
                 self.ext_ui.testing = false;
                 self.ext_ui.test_report = Some(report);
             }
-            Resp::ExtNotice { ext, msg } => {
-                self.toast(format!("{ext}: {msg}"));
-            }
             Resp::SpotifyHome(res) => {
                 self.spotify_ui.home_loading = false;
                 if matches!(self.page, super::Page::SpotifyHome) {

@@ -62,7 +62,6 @@ pub struct ExtShared {
     pub http: reqwest::Client,
     pub catalog: Arc<crate::catalog::Client>,
     pub wake: Arc<dyn Fn() + Send + Sync>,
-    pub notify_cb: Arc<dyn Fn(String, String) + Send + Sync>,
     pub save_settings_cb: Arc<dyn Fn() + Send + Sync>,
     pub on_auth_verified: Arc<dyn Fn(&str) + Send + Sync>,
 }
@@ -554,14 +553,14 @@ fn install_host_bindings(
         })?,
     )?;
 
+    // All extension notices stay in the logs, including background source and timer events.
     let s_notify = shared.clone();
     g.set(
         "__hostNotify",
         Function::new(ctx.clone(), move |msg: String| {
-            let trimmed = msg.trim().to_owned();
+            let trimmed = msg.trim();
             if !trimmed.is_empty() {
                 s_notify.push_log(&format!("Notice: {trimmed}"));
-                (s_notify.notify_cb)(s_notify.name.clone(), trimmed);
             }
         })?,
     )?;
@@ -1369,32 +1368,68 @@ fn now_hms() -> String {
 mod tests {
     use super::*;
 
+    fn test_extension(rt: &tokio::runtime::Runtime, dir: &std::path::Path, id: &str, script: &str) -> Arc<ExtShared> {
+        let catalog = Arc::new(crate::catalog::Client::new(reqwest::Client::new(), dir));
+        Arc::new(ExtShared {
+            id: id.into(),
+            name: id.into(),
+            version: "1.0.0".into(),
+            script: Arc::new(script.to_owned()),
+            storage_path: dir.join("storage.json"),
+            webview_profile: dir.join("webview"),
+            storage: Arc::new(Mutex::new(serde_json::Map::new())),
+            settings: Arc::new(RwLock::new(HashMap::new())),
+            status_text: Arc::new(RwLock::new(String::new())),
+            auth_state: Arc::new(Mutex::new(AuthUiState::default())),
+            auth_seq: AtomicU64::new(0),
+            logs: Mutex::new(VecDeque::new()),
+            global_logs: Arc::new(Mutex::new(VecDeque::new())),
+            rt_handle: rt.handle().clone(),
+            http: reqwest::Client::new(),
+            catalog,
+            wake: Arc::new(|| {}),
+            save_settings_cb: Arc::new(|| {}),
+            on_auth_verified: Arc::new(|_| {}),
+        })
+    }
+
     #[test]
-    fn verification_notices_stay_in_logs_without_muting_other_events() {
-        let rt = Runtime::new().unwrap();
-        let ctx = Context::full(&rt).unwrap();
-        ctx.with(|ctx| {
-            ctx.eval::<(), _>(r#"
-                var __extId = () => 'test', __extName = __extId, __extVersion = __extId;
-                function __hostHasRace() { return false; }
-                var notices = [], logs = [];
-                function __hostNotify(s) { notices.push(s); }
-                function __hostLog(s) { logs.push(s); }
-            "#).unwrap();
-            ctx.eval::<(), _>(PRELUDE).unwrap();
-            let result = ctx.eval::<String, _>(r#"
-                myspoti.on('setting', e => myspoti.notify(e.key));
-                myspoti.on('auth', () => myspoti.notify('done'));
-                myspoti.provide('status', () => { myspoti.notify('status'); return 42; });
-                for (const key of ['verify_all', 'forceVerify', 'pair_tidal', 'reset_cache'])
-                    __myspotiEmit('setting', JSON.stringify({key, pressed:true}));
-                __myspotiEmit('auth', '{}');
-                var statusResult = __myspotiDispatch('status', '{}');
-                myspoti.notify('normal');
-                [logs.length, statusResult, notices.join(',')].join(':')
-            "#).unwrap();
-            assert_eq!(result, "5:42:reset_cache,normal");
-        });
+    fn all_extension_notices_are_log_only() {
+        let dir = std::env::temp_dir().join(format!("musickioku-notices-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let script = r#"
+            myspoti.on('setting', e => myspoti.notify(e.key));
+            myspoti.on('auth', () => myspoti.notify('done'));
+            myspoti.provide('status', () => { myspoti.notify('status'); return 42; });
+            myspoti.provide('audio.source', () => {
+                myspoti.notify('Una sorgente richiede una nuova verifica');
+                return null;
+            });
+            for (const key of ['verify_all', 'reset_cache'])
+                __myspotiEmit('setting', JSON.stringify({key, pressed:true}));
+            __myspotiEmit('auth', '{}');
+            __myspotiDispatch('audio-source', '{}');
+            if (__myspotiDispatch('status', '{}') !== '42') throw Error('status changed');
+            myspoti.notify('  normal  ');
+            myspoti.notify('  ');
+            myspoti.notify(null);
+        "#;
+        for id in ["test.bridge", "test.other"] {
+            let shared = test_extension(&rt, &dir, id, script);
+            let (_vm, _ctx) = boot_context(
+                &shared, &Weak::new(), &Arc::new(Mutex::new(None)),
+                false, false, &Arc::new(AtomicBool::new(false)),
+            ).unwrap();
+            let entries = shared.recent_logs();
+            let messages: Vec<_> = entries.iter().map(|e| e.message.as_str()).collect();
+            assert_eq!(messages, [
+                "Notice: verify_all", "Notice: reset_cache", "Notice: done",
+                "Notice: Una sorgente richiede una nuova verifica", "Notice: status", "Notice: normal",
+            ]);
+            assert_eq!(shared.global_logs.lock().unwrap().len(), messages.len());
+        }
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
@@ -1455,45 +1490,20 @@ mod tests {
         ));
         let _ = std::fs::create_dir_all(&dir);
         let rt = tokio::runtime::Runtime::new().unwrap();
-        let catalog = Arc::new(crate::catalog::Client::new(reqwest::Client::new(), &dir));
-        let shared = Arc::new(ExtShared {
-            id: "test.cancel".into(),
-            name: "Cancel Test".into(),
-            version: "1.0.0".into(),
-            script: Arc::new(
-                r#"
-                myspoti.provide("audio.source", function (track) {
-                    if (track && track.ahead) {
-                        __hostSleep(8000);
-                        return null;
-                    }
-                    return {
-                        provider: "CancelMirror",
-                        codec: "flac",
-                        lossless: true,
-                        url: "https://example.com/" + track.id + ".flac"
-                    };
-                });
-                "#
-                .into(),
-            ),
-            storage_path: dir.join("storage.json"),
-            webview_profile: dir.join("webview"),
-            storage: Arc::new(Mutex::new(serde_json::Map::new())),
-            settings: Arc::new(RwLock::new(HashMap::new())),
-            status_text: Arc::new(RwLock::new(String::new())),
-            auth_state: Arc::new(Mutex::new(AuthUiState::default())),
-            auth_seq: AtomicU64::new(0),
-            logs: Mutex::new(VecDeque::new()),
-            global_logs: Arc::new(Mutex::new(VecDeque::new())),
-            rt_handle: rt.handle().clone(),
-            http: reqwest::Client::new(),
-            catalog,
-            wake: Arc::new(|| {}),
-            notify_cb: Arc::new(|_, _| {}),
-            save_settings_cb: Arc::new(|| {}),
-            on_auth_verified: Arc::new(|_| {}),
-        });
+        let shared = test_extension(&rt, &dir, "test.cancel", r#"
+            myspoti.provide("audio.source", function (track) {
+                if (track && track.ahead) {
+                    __hostSleep(8000);
+                    return null;
+                }
+                return {
+                    provider: "CancelMirror",
+                    codec: "flac",
+                    lossless: true,
+                    url: "https://example.com/" + track.id + ".flac"
+                };
+            });
+        "#);
         let worker = ExtWorker::new(shared);
         worker.start();
 

@@ -236,7 +236,6 @@ pub struct ExtManager {
     http: reqwest::Client,
     catalog: Arc<crate::catalog::Client>,
     wake: Arc<dyn Fn() + Send + Sync>,
-    notify_cb: Arc<dyn Fn(String, String) + Send + Sync>,
     source_prefs: RwLock<SourcePrefs>,
     source_epoch: AtomicU64,
     health: Arc<health::SourceHealthTracker>,
@@ -254,7 +253,6 @@ impl ExtManager {
         http: reqwest::Client,
         catalog: Arc<crate::catalog::Client>,
         wake: Arc<dyn Fn() + Send + Sync>,
-        notify_cb: Arc<dyn Fn(String, String) + Send + Sync>,
     ) -> Arc<Self> {
         let exts_dir = data_dir.join("extensions");
         let exts_file = data_dir.join("extensions.json");
@@ -276,7 +274,6 @@ impl ExtManager {
             http,
             catalog,
             wake,
-            notify_cb,
             source_prefs: RwLock::new(source_prefs),
             source_epoch: AtomicU64::new(0),
             health,
@@ -536,7 +533,6 @@ impl ExtManager {
             http: self.http.clone(),
             catalog: self.catalog.clone(),
             wake: self.wake.clone(),
-            notify_cb: self.notify_cb.clone(),
             save_settings_cb,
             on_auth_verified,
         });
@@ -1810,8 +1806,7 @@ myspoti.provide('audio.source', function(track) {
         let http = reqwest::Client::new();
         let catalog = Arc::new(crate::catalog::Client::new(http.clone(), &tmp));
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-        let notify: Arc<dyn Fn(String, String) + Send + Sync> = Arc::new(|_, _| {});
-        let mgr = ExtManager::new(tmp.clone(), rt.handle().clone(), http, catalog, wake, notify);
+        let mgr = ExtManager::new(tmp.clone(), rt.handle().clone(), http, catalog, wake);
 
         let track = ExtTrackInput {
             id: "dQw4w9WgXcQ".into(),
@@ -1961,8 +1956,7 @@ myspoti.provide("audio.source", function(track) {
         let http = reqwest::Client::new();
         let catalog = Arc::new(crate::catalog::Client::new(http.clone(), &tmp));
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-        let notify: Arc<dyn Fn(String, String) + Send + Sync> = Arc::new(|_, _| {});
-        let mgr = ExtManager::new(tmp.clone(), rt.handle().clone(), http, catalog, wake, notify);
+        let mgr = ExtManager::new(tmp.clone(), rt.handle().clone(), http, catalog, wake);
 
         let track = ExtTrackInput {
             id: "conmuacuoi".into(),
@@ -2021,8 +2015,7 @@ myspoti.provide("audio.source", function(track) {
         let http = reqwest::Client::new();
         let catalog = Arc::new(crate::catalog::Client::new(http.clone(), &root));
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-        let notify: Arc<dyn Fn(String, String) + Send + Sync> = Arc::new(|_, _| {});
-        let mgr = ExtManager::new(root, rt.handle().clone(), http, catalog, wake, notify);
+        let mgr = ExtManager::new(root, rt.handle().clone(), http, catalog, wake);
 
         let track = ExtTrackInput {
             id: "sp:6E3P4uOfKHYXJLK6Q3s0Tj".into(),
@@ -2118,8 +2111,7 @@ myspoti.provide("audio.source", function(track) {
         let http = reqwest::Client::new();
         let catalog = Arc::new(crate::catalog::Client::new(http.clone(), &tmp));
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-        let notify: Arc<dyn Fn(String, String) + Send + Sync> = Arc::new(|_, _| {});
-        let mgr = ExtManager::new(tmp.clone(), rt.handle().clone(), http, catalog, wake, notify);
+        let mgr = ExtManager::new(tmp.clone(), rt.handle().clone(), http, catalog, wake);
 
         let track = ExtTrackInput {
             id: "whatdoyoumean".into(),

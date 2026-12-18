@@ -4,14 +4,6 @@
   var _providers = Object.create(null);
   var _listeners = Object.create(null);
   var _onlineRequested = false;
-  var _verifying = false;
-
-  // Scope notices to the current invocation, independent of provider and language.
-  function duringVerification(quiet, fn, arg) {
-    var previous = _verifying;
-    _verifying = previous || quiet;
-    try { return fn(arg); } finally { _verifying = previous; }
-  }
 
   function _asArray(v) {
     return Array.isArray(v) ? v : (v ? [v] : []);
@@ -152,8 +144,7 @@
     },
     notify: function (msg) {
       var text = String(msg === undefined || msg === null ? '' : msg);
-      if (_verifying) __hostLog('Notice: ' + text);
-      else __hostNotify(text);
+      __hostNotify(text);
     },
     query: encodeQuery,
     http: httpFn,
@@ -296,7 +287,7 @@
       || _providers[String(hook).replace(/\./g, '-')];
     if (typeof fn !== 'function') return '';
     var arg = argJson ? _safeJsonParse(argJson) : undefined;
-    var res = duringVerification(hook === 'status', fn, arg);
+    var res = fn(arg);
     if (res === undefined || res === null) return '';
     return JSON.stringify(res);
   };
@@ -306,10 +297,8 @@
     var list = _listeners[eventName];
     if (!list || !list.length) return;
     var arg = argJson ? _safeJsonParse(argJson) : undefined;
-    var quiet = eventName === 'auth' || (eventName === 'setting' && arg &&
-      /verif|^(pair|login|auth)(_|$)/i.test(arg.key));
     for (var i = 0; i < list.length; i++) {
-      try { duringVerification(quiet, list[i].bind(list), arg); } catch (e) { myspoti.log('listener[' + eventName + '] error: ' + (e && e.message ? e.message : String(e))); }
+      try { list[i](arg); } catch (e) { myspoti.log('listener[' + eventName + '] error: ' + (e && e.message ? e.message : String(e))); }
     }
   };
 })(globalThis);
