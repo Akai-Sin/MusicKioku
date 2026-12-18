@@ -8,7 +8,7 @@ MusicKioku collects no telemetry, analytics, or crash reports of its own and run
 - **User-Installed Extensions & Repo Store** (GitHub, GitLab, Codeberg, and third-party lossless bridge endpoints you enable): extension manifests, verification popups (via WebView2), and FLAC stream/download resolution occur only for extensions you explicitly install/enable. Extension settings and secrets stay in local `data/extensions/<id>/storage.json` on your computer.
 - **SponsorBlock, Last.fm, ListenBrainz, Discord Rich Presence, Shazam Recognition, AirPlay/mDNS**: network activity depends on the features you enable.
 
-Verification and pairing notices go to the extension log. WebView2 can still open for interactive sign-in. Review logs for private details before sharing them.
+All extension notices go to the extension log without appearing as on-screen notifications. WebView2 can still open for interactive sign-in. Review logs for private details before sharing them.
 
 **Local data**
 

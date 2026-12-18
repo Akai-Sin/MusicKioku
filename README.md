@@ -164,7 +164,7 @@ Prebuilt releases currently target Windows x64. Linux and macOS remain in the so
 
 The installer uses `%LOCALAPPDATA%\MusicKioku` for the default installation and `%APPDATA%\MusicKioku\data` for the installed profile. Setup attempts to correct the spelling of existing lowercase default folders in place. Portable profiles keep their local `data` folder.
 
-New profiles start at 100% volume. Upgrades keep the saved level. The shared extension runtime logs notices from verification and pairing controls, authentication callbacks and status checks without showing a toast. Interactive sign-in windows can still open when requested.
+New profiles start at 100% volume. Upgrades keep the saved level. All extensions send notices to the extension log without showing pop-ups, including messages during playback and background checks. Interactive sign-in windows can still open when requested.
 
 To update, back up your profile, close the app and download the installer from [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). Compare its SHA-256 with `SHA256SUMS.txt` from the same release. See the [verification record](docs/STATUS.md).
 

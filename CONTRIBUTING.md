@@ -34,7 +34,7 @@ To bundle extensions, pass `-ExtensionsDir` pointing to the extensions directory
 
 ## Release checks
 
-Wait for the previous CI run to finish. Verify Windows, Ubuntu and macOS results and record them in [STATUS.md](docs/STATUS.md). For Windows changes, check a fresh profile, an upgrade with a saved level and existing data, and portable mode. Check that verification notices go to the extension log while unrelated notifications remain visible.
+Wait for the previous CI run to finish. Verify Windows, Ubuntu and macOS results and record them in [STATUS.md](docs/STATUS.md). For Windows changes, check a fresh profile, an upgrade with a saved level and existing data, and portable mode. Check that extension notices only appear in logs during playback, authentication and settings actions. Native application notifications should remain visible.
 
 Run **Release MusicKioku** on `main`. Leave publication off unless the owner has approved it separately. Check `BUILD.txt` and the release checksums. For a publication, verify the stable `MusicKioku` tag, all four public assets and their digests.
 

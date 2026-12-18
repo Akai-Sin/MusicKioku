@@ -147,7 +147,7 @@ Hiện tại bản phát hành dựng sẵn dành cho Windows x64. Linux và mac
 
 Bộ cài mặc định dùng thư mục `%LOCALAPPDATA%\MusicKioku` và lưu dữ liệu tại `%APPDATA%\MusicKioku\data`. Khi nâng cấp, bộ cài thử đổi tên các thư mục mặc định cũ từ `musickioku` thành `MusicKioku` tại chỗ. Bản Portable vẫn lưu dữ liệu trong thư mục `data` bên cạnh ứng dụng.
 
-Hồ sơ mới bắt đầu ở mức âm lượng 100%. Khi nâng cấp, ứng dụng giữ mức âm lượng đã lưu. Với mọi extension, ứng dụng ghi vào nhật ký các thông báo từ nút xác minh, ghép nối, kết quả xác thực và kiểm tra trạng thái. Các thông báo này không bật lên trên màn hình. Cửa sổ đăng nhập vẫn có thể mở khi bạn yêu cầu.
+Hồ sơ mới bắt đầu ở mức âm lượng 100%. Khi nâng cấp, ứng dụng giữ mức âm lượng đã lưu. Ứng dụng chỉ ghi thông báo của mọi extension vào nhật ký, kể cả khi đang phát nhạc hoặc kiểm tra ngầm. Cửa sổ đăng nhập vẫn có thể mở khi bạn yêu cầu.
 
 Để cập nhật, hãy sao lưu dữ liệu, đóng ứng dụng và tải bộ cài từ [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). So sánh SHA-256 với tệp `SHA256SUMS.txt` của cùng đợt phát hành. Xem [kết quả kiểm thử](../STATUS.md).
 

@@ -637,8 +637,6 @@ pub enum Resp {
     Reachable(bool),
     /// Diagnostic result from `Req::TestExt`.
     ExtTest(crate::ext::TestTrackReport),
-    /// Notification raised by a JS extension (`myspoti.notify`).
-    ExtNotice { ext: String, msg: String },
     SpotifyHome(Box<Result<crate::spotify::SpotifyHome, String>>),
     SpotifyLibrary(Result<crate::spotify::SpotifyLibrary, String>),
     SpotifySearch(Result<crate::spotify::SpotifySearchResults, String>),
@@ -1229,19 +1227,12 @@ impl Backend {
         {
             log::warn!("proxy relay: {e:#}");
         }
-        let notify_tx = tx.clone();
-        let notify_wake = wake.clone();
-        let notify_cb: Arc<dyn Fn(String, String) + Send + Sync> = Arc::new(move |ext, msg| {
-            let _ = notify_tx.send(Resp::ExtNotice { ext, msg });
-            (notify_wake)();
-        });
         let ext = crate::ext::ExtManager::new(
             data_dir.clone(),
             rt.handle().clone(),
             http,
             catalog.clone(),
             wake.clone(),
-            notify_cb,
         );
         let spotify = crate::spotify::SpotifyService::new(data_dir.clone());
         let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, lyrics, translate, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), backup_stream: Default::default(), clean: Default::default(), visionos_hls: Default::default(), songs: Default::default(), batch: Default::default(), ext, spotify, tracks: Default::default(), preload_plan: Default::default(), warm_source: Default::default() };
