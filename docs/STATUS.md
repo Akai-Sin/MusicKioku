@@ -133,7 +133,7 @@ Verified the stable tag, release notes, [artifact](https://github.com/Akai-Sin/M
 | [MusicKioku-Source.zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) | `0e4879d54dca1f2843a498121986ee71a45072ab391edbe792cee8b1538e4b52` |
 | [SHA256SUMS.txt](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt) | `734b0ab79cb3eb813f19cc8fbbf498409be01d999a6419b251aa222c197cbb56` |
 
-## Extension notifications — Windows preview
+## Extension notifications — merged
 
 [PR #15](https://github.com/Akai-Sin/MusicKioku/pull/15) keeps every extension notice in the extension logs, including FLAC Bridge Multi notices during audio source lookup. Interactive sign-in and native application messages remain available.
 
@@ -141,7 +141,7 @@ Verified the stable tag, release notes, [artifact](https://github.com/Akai-Sin/M
 
 Verified the [Windows x64 preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/50386254765/artifacts/17270045942) with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Archive digest, checksums, PE headers and all 13 embedded files matched expectations. Installer SHA-256 `1fac20e4851338a591c9d3c03277dd756182fe31330513741073e48025f421c9`.
 
-Pending manual playback with live providers and confirmation that the original toast is absent. This preview has no independent Defender verdict. Merge and release require separate owner approval.
+The owner confirmed manual Windows testing passed and authorized merge and publication. PR #15 merged at `1e72ee0d01c8a1c7c6fa36212e62e29c9995c890`. [Post-merge CI #75](https://github.com/Akai-Sin/MusicKioku/actions/runs/50396567119) passed on that commit with 943 Windows, 942 Ubuntu and 936 macOS tests, including the extension notification regression. Each platform ignored 48 tests. All seven offline publication tests passed. The preview job was skipped on main. The next step at this checkpoint was the approved Windows x64 release.
 
 ## Remaining work
 
