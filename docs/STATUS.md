@@ -143,6 +143,10 @@ Verified the [Windows x64 preview](https://github.com/Akai-Sin/MusicKioku/action
 
 The owner confirmed manual Windows testing passed and authorized merge and publication. PR #15 merged at `1e72ee0d01c8a1c7c6fa36212e62e29c9995c890`. [Post-merge CI #75](https://github.com/Akai-Sin/MusicKioku/actions/runs/50396567119) passed on that commit with 943 Windows, 942 Ubuntu and 936 macOS tests, including the extension notification regression. Each platform ignored 48 tests. All seven offline publication tests passed. The preview job was skipped on main. The next step at this checkpoint was the approved Windows x64 release.
 
+## Official Windows x64 publication — Release #15
+
+[Release #15](https://github.com/Akai-Sin/MusicKioku/actions/runs/50397922526) published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) on 19 December 2026 (Vietnam time) from `8d70438341593e5fdfdd95178ee1b30e985cf5a7` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 943 application tests and four installer tests with zero failures and 48 ignored application tests. The publisher verified all four public assets against the build and the stable tag resolves to the release commit. [Build artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/50397922526/artifacts/17271684146) SHA-256 `4824046ee07c1f9548d617cbd0138ca661c9a45f9c7df8201360a85cf8eb86d1`. Manual testing covered the preview. Publication is complete.
+
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
