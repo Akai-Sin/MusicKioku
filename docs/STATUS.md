@@ -147,6 +147,10 @@ The owner confirmed manual Windows testing passed and authorized merge and publi
 
 [Release #15](https://github.com/Akai-Sin/MusicKioku/actions/runs/50397922526) published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) on 19 December 2026 (Vietnam time) from `8d70438341593e5fdfdd95178ee1b30e985cf5a7` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 943 application tests and four installer tests with zero failures and 48 ignored application tests. The publisher verified all four public assets against the build and the stable tag resolves to the release commit. [Build artifact](https://github.com/Akai-Sin/MusicKioku/actions/runs/50397922526/artifacts/17271684146) SHA-256 `4824046ee07c1f9548d617cbd0138ca661c9a45f9c7df8201360a85cf8eb86d1`. Manual testing covered the preview. Publication is complete.
 
+## Song card preview — PR #16
+
+[CI #76](https://github.com/Akai-Sin/MusicKioku/actions/runs/50412341786) passed at `8da35416ec1bc48311107a697d4c26fe0c4b8913`. Windows passed 943 tests, Ubuntu 942 and macOS 936. Each ignored 48. The [Windows x64 preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/50412341786/artifacts/17278339331) bundles extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Verified the archive digest, package checksums and x64 PE header. Installer SHA-256 `d6986acf68572b6e17cec94bbb66f205a47475ca36b75e85074aab9ddb5c1aab`. Manual validation of Japanese titles, truncation and artist links is pending. No merge or publication.
+
 ## Remaining work
 
 - Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
