@@ -4,7 +4,13 @@
 
 The [agent guide](../../AGENTS.md) now routes work by topic. This file tracks new results. [STATUS.md](../STATUS.md) preserves earlier CI logs, preview checks, publication records and historical hashes through Release #15. The documentation transition changes no application behavior.
 
-## Last verified application baseline
+### [CI #77](https://github.com/Akai-Sin/MusicKioku/actions/runs/50970968680) · Passed
+
+Tested `8806c5103e8317594cef220a14d47aaabbe25daa` on main. Windows passed 943 tests, Ubuntu 942 and macOS 936. Each platform had zero failures and 48 ignored tests. Ubuntu also passed all seven offline publication tests. The Windows preview job was skipped as expected on main. No installer or manual playback test was produced by this run.
+
+All 25 Markdown documents in the guide were accounted for. Local checks resolved 226 internal Markdown links across 28 changed files. No CI failure requires follow-up. Use this record for subsequent work and keep Extension Resolution deferred.
+
+## Previous application and publication baseline
 
 | Check | Revision | Result |
 | --- | --- | --- |
