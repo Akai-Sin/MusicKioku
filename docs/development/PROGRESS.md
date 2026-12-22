@@ -1,5 +1,13 @@
 # Desktop progress
 
+## 2026-12-22 · Documentation relocation
+
+Moved the public [security policy](../SECURITY.md) and [contributor guide](../CONTRIBUTING.md) to docs, [attribution](../legal/NOTICE.md) and [privacy](../legal/PRIVACY.md) to docs/legal, and [release history](CHANGELOG.md) and [translation instructions](TRANSLATING.md) to docs/development. The [agent guide](../../AGENTS.md), [README](../../README.md) and [license](../../LICENSE) remain at the repository root.
+
+[CI #78](https://github.com/Akai-Sin/MusicKioku/actions/runs/50973110227) passed on main at `3418baeda18fb48c18df616b43428860cddf1b8a`. Windows passed 943 tests, Ubuntu 942 and macOS 936. Each platform ignored 48 tests with zero failures. Ubuntu passed all eight offline publication tests, including the attribution link for new and reused notes. The branch-only Windows preview was skipped as expected. Local checks covered 270 internal links before this entry and verified the relocated files in a documentation archive.
+
+The owner approved correcting the attribution link in the [published release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku). The release body changed only at that URL. The tag, target and four uploaded asset IDs and digests were unchanged. No new build was published. No corrective work remains for this move.
+
 ## 2026-12-22 · Documentation transition
 
 The [agent guide](../../AGENTS.md) now routes work by topic. This file tracks new results. [STATUS.md](../STATUS.md) preserves earlier CI logs, preview checks, publication records and historical hashes through Release #15. The documentation transition changes no application behavior.
