@@ -8,6 +8,6 @@ The player supports bounded Hi-Res buffering, sequential HTTP 200 playback, Wind
 
 Keep playback, extensions and saved data compatible. During authorized dependency maintenance, revisit GTK3 compatibility and the vendored GLib fix under the [security procedure](../architecture/SECURITY.md).
 
-## Deferred by the owner
+## In active development
 
-Extension Resolution is the selected future area. It has no approved start. Do not create a branch, profile providers or implement changes for it. See [tasks](../development/TASKS.md) for the activation condition and [research](../development/RESEARCH.md) for the evidence already available.
+MusicKioku Desktop is officially released and in active development. The owner authorized an Extension Resolution preview on a separate branch. See [tasks](../development/TASKS.md) for the testing and approval stage and [research](../development/RESEARCH.md) for the scope.

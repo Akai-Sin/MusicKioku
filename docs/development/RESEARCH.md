@@ -10,4 +10,8 @@
 
 ## Interpreting future evidence
 
-Keep observations, test conditions and limitations together. Use [measurement boundaries](../architecture/PERFORMANCE.md) for approved comparisons. Only accepted changes belong in [decisions](../architecture/DECISIONS.md). The deferred resolver work has no active experiment.
+Keep observations, test conditions and limitations together. Use [measurement boundaries](../architecture/PERFORMANCE.md) for approved comparisons. Only accepted changes belong in [decisions](../architecture/DECISIONS.md).
+
+## Extension Resolution preview
+
+Code inspection found catalog requests before checking whether any audio source was eligible, duplicate concurrent metadata lookups and full-body reads during ambiguous audio probes when a server ignored Range. The preview targets these cases. Offline checks cover request sharing, cancellation, exclusions and a stalled HTTP 200 body. Actual provider latency and success rates require manual comparison.

@@ -25,5 +25,5 @@
 
 ## Development priorities
 - Hi-Res optimization and current security maintenance are complete. Preserve the existing 6-worker, 1 MiB HTTP range configuration. No adaptive range or increased concurrency changes are authorized.
-- Extension Resolution is the owner-selected future development area, but is explicitly deferred. Do not implement, profile, create a branch for, or otherwise begin that work until requested.
+- The owner authorized experimental Extension Resolution development on a dedicated branch. Deliver a verified Windows preview and wait for manual testing and explicit approval before merging.
 - Do not publish official release assets without a separate owner request. Keep stable main unchanged except for authorized maintenance and documentation synchronization.

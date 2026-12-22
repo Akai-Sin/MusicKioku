@@ -102,6 +102,14 @@ fn default_main() -> String {
 }
 
 impl ExtManifest {
+    fn eligible_for_audio(&self, mode: &SourceMode, excluded: &[String]) -> bool {
+        !excluded.contains(&self.id) && match mode {
+            SourceMode::NativeOnly => false,
+            SourceMode::Pinned { id } => id == &self.id,
+            SourceMode::Auto => self.supports_hook("audio.source"),
+        }
+    }
+
     pub fn supports_hook(&self, hook: &str) -> bool {
         if self.provides.is_empty() && self.actions.is_empty() {
             return true;
@@ -773,15 +781,16 @@ impl ExtManager {
     }
 
     #[allow(dead_code)]
-    pub async fn resolve_audio(&self, mut track: ExtTrackInput, timeout: Duration) -> Option<ResolvedExtStream> {
+    pub async fn resolve_audio(&self, track: ExtTrackInput, timeout: Duration) -> Option<ResolvedExtStream> {
+        self.resolve_audio_excluding(track, timeout, &[]).await.0
+    }
+
+    // Avoid serial catalog requests for a disabled, absent or exhausted source.
+    // Recheck at dispatch because the selection may change during enrichment.
+    fn has_audio_candidate(&self, excluded: &[String]) -> bool {
         let mode = self.source_mode();
-        if matches!(mode, SourceMode::NativeOnly) {
-            return None;
-        }
-        let _ = self.enrich_isrc(&mut track).await;
-        let allow_lossy = self.health.prefs().allow_lossy_fallback;
-        let (resolved, _) = self.resolve_audio_with_trace_excluding(&track, timeout, &[], allow_lossy).await;
-        resolved
+        self.extensions.read().unwrap().iter()
+            .any(|ext| ext.enabled && ext.manifest.eligible_for_audio(&mode, excluded))
     }
 
     /// Resolves audio via active extensions while skipping any IDs in `exclude_ids`,
@@ -792,8 +801,7 @@ impl ExtManager {
         timeout: Duration,
         exclude_ids: &[String],
     ) -> (Option<ResolvedExtStream>, Vec<ResolveTraceStep>) {
-        let mode = self.source_mode();
-        if matches!(mode, SourceMode::NativeOnly) {
+        if !self.has_audio_candidate(exclude_ids) {
             return (None, Vec::new());
         }
         let _ = self.enrich_isrc(&mut track).await;
@@ -808,8 +816,7 @@ impl ExtManager {
         timeout: Duration,
         exclude_ids: &[String],
     ) -> (Option<ResolvedExtStream>, Vec<ResolveTraceStep>) {
-        let mode = self.source_mode();
-        if matches!(mode, SourceMode::NativeOnly) {
+        if !self.has_audio_candidate(exclude_ids) {
             return (None, Vec::new());
         }
         let _ = self.enrich_isrc(&mut track).await;
@@ -866,27 +873,12 @@ impl ExtManager {
         };
 
         let mode = self.source_mode();
-        let is_excluded = |id: &str| exclude_ids.iter().any(|ex| ex == id);
-        let raw_candidates: Vec<(String, usize, (String, Arc<ExtWorker>))> = {
-            let guard = self.extensions.read().unwrap();
-            match &mode {
-                SourceMode::NativeOnly => Vec::new(),
-                SourceMode::Pinned { id } => guard
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, e)| e.enabled && e.manifest.id == *id && !is_excluded(&e.manifest.id))
-                    .map(|(idx, e)| (e.manifest.id.clone(), idx, (e.manifest.name.clone(), e.worker.clone())))
-                    .collect(),
-                SourceMode::Auto => guard
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, e)| {
-                        e.enabled && e.manifest.supports_hook("audio.source") && !is_excluded(&e.manifest.id)
-                    })
-                    .map(|(idx, e)| (e.manifest.id.clone(), idx, (e.manifest.name.clone(), e.worker.clone())))
-                    .collect(),
-            }
-        };
+        let raw_candidates: Vec<_> = self.extensions.read().unwrap()
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| e.enabled && e.manifest.eligible_for_audio(&mode, exclude_ids))
+            .map(|(idx, e)| (e.manifest.id.clone(), idx, (e.manifest.name.clone(), e.worker.clone())))
+            .collect();
 
         if raw_candidates.is_empty() {
             return (None, Vec::new());
@@ -1333,8 +1325,7 @@ impl ExtManager {
             .unwrap_or_default()
             .to_ascii_lowercase();
         anyhow::ensure!(!ct.contains("text/html"), "server returned HTML instead of audio");
-        let bytes = resp.bytes().await?;
-        let head = bytes.get(..32).unwrap_or(&bytes);
+        let head = read_audio_prefix(resp).await?;
         let is_flac = head.starts_with(b"fLaC");
         let is_fmp4 = head.get(4..8) == Some(b"ftyp");
         if is_flac || (is_fmp4 && ct.contains("flac")) {
@@ -1354,6 +1345,19 @@ impl ExtManager {
         }
         anyhow::bail!("stream header is not lossless FLAC (content-type: {ct})")
     }
+}
+
+// Some servers ignore Range and reply with the entire track. All signatures
+// in verify_direct_audio_header need at most eight bytes, including the ftyp box at offset four.
+async fn read_audio_prefix(mut response: reqwest::Response) -> anyhow::Result<Vec<u8>> {
+    const LIMIT: usize = 8;
+    let mut prefix = Vec::with_capacity(LIMIT);
+    while prefix.len() < LIMIT {
+        let Some(chunk) = response.chunk().await? else { break };
+        let take = chunk.len().min(LIMIT - prefix.len());
+        prefix.extend_from_slice(&chunk[..take]);
+    }
+    Ok(prefix)
 }
 
 fn seed_starter_extensions(exts_dir: &Path, exts_file: &Path) {
@@ -1705,6 +1709,46 @@ mod tests {
     use super::*;
 
     #[test]
+    fn audio_candidate_filter_respects_mode_hooks_and_exclusions() {
+        let mut manifest: ExtManifest = serde_json::from_str(
+            r#"{"id":"test.audio","name":"Audio","provides":["audio-source"]}"#
+        ).unwrap();
+        let pinned = SourceMode::Pinned { id: manifest.id.clone() };
+        let excluded = vec![manifest.id.clone()];
+        assert!(manifest.eligible_for_audio(&SourceMode::Auto, &[]));
+        assert!(manifest.eligible_for_audio(&pinned, &[]));
+        assert!(!manifest.eligible_for_audio(&SourceMode::NativeOnly, &[]));
+        assert!(!manifest.eligible_for_audio(&SourceMode::Auto, &excluded));
+        assert!(!manifest.eligible_for_audio(&pinned, &excluded));
+        assert!(!manifest.eligible_for_audio(&SourceMode::Pinned { id: "other".into() }, &[]));
+        manifest.provides = vec!["lyrics".into()];
+        assert!(!manifest.eligible_for_audio(&SourceMode::Auto, &[]));
+        manifest.provides.clear();
+        assert!(manifest.eligible_for_audio(&SourceMode::Auto, &[]));
+    }
+
+    #[tokio::test]
+    async fn audio_probe_stops_before_eof_when_server_ignores_range() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/audio", listener.local_addr().unwrap());
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = [0; 1024];
+            socket.read_exact(&mut request[..4]).await.unwrap();
+            socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 10485760\r\n\r\nfLaC1234extra").await.unwrap();
+            // A full-body read would wait here until timeout.
+            std::future::pending::<()>().await;
+        });
+        let response = reqwest::Client::builder().no_proxy().build().unwrap()
+            .get(url).header(reqwest::header::RANGE, "bytes=0-31")
+            .timeout(Duration::from_secs(3)).send().await.unwrap();
+        let prefix = read_audio_prefix(response).await.unwrap();
+        server.abort();
+        assert_eq!(prefix, b"fLaC1234");
+    }
+
+    #[test]
     fn loads_legacy_source_string_safely() {
         let tmp = std::env::temp_dir().join(format!("ytm-ext-src-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&tmp);
@@ -1972,6 +2016,20 @@ myspoti.provide("audio.source", function(track) {
             test: false,
             quality: Some("hi-res".into()),
         };
+
+        assert!(mgr.has_audio_candidate(&[]));
+        let excluded = vec!["test.stateful".to_owned(), "test.backup".to_owned()];
+        assert!(!mgr.has_audio_candidate(&excluded));
+        let mut missing = track.clone();
+        missing.isrc = None;
+        // No catalog request is necessary. Both paths finish on their first poll.
+        let cx = &mut std::task::Context::from_waker(std::task::Waker::noop());
+        for result in [
+            Box::pin(mgr.resolve_audio_excluding(missing.clone(), PLAY_EXT_WAIT, &excluded)).as_mut().poll(cx),
+            Box::pin(mgr.resolve_lossless_excluding(missing, PLAY_EXT_WAIT, &excluded)).as_mut().poll(cx),
+        ] {
+            assert!(matches!(result, std::task::Poll::Ready((None, trace)) if trace.is_empty()));
+        }
 
         // 1. Run test on song (must isolate test flag)
         let rep = rt.block_on(mgr.test_track(track.clone()));
