@@ -1,0 +1,13 @@
+# MusicKioku desktop release history
+
+Numbers below identify GitHub Actions runs. Public downloads reuse the MusicKioku tag. Use [progress](docs/development/PROGRESS.md) for the current checkpoint and [the archive](docs/STATUS.md) for build-specific hashes.
+
+| Publication | Verified scope |
+| --- | --- |
+| [Release #15](https://github.com/Akai-Sin/MusicKioku/actions/runs/50397922526) | All extension notices go to logs. Interactive sign-in and native messages remain available. |
+| [Release #14](https://github.com/Akai-Sin/MusicKioku/actions/runs/49943490181) | Windows folder casing, saved volume compatibility, initial volume and extension notices. |
+| [Release #13](https://github.com/Akai-Sin/MusicKioku/actions/runs/49202433182) | Corrected MSYS2 UCRT64 configuration for Windows packaging. |
+| [Release #12](https://github.com/Akai-Sin/MusicKioku/actions/runs/49195389577) | Sequential HTTP 200 handling and release verification. |
+| [Release #10](https://github.com/Akai-Sin/MusicKioku/actions/runs/49167289919) | Windows publication following Hi-Res and dependency maintenance. |
+
+Build-only checks and previews are recorded separately from publications. See [release procedure](docs/operations/RELEASE.md).

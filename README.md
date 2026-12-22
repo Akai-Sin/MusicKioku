@@ -166,7 +166,7 @@ The installer uses `%LOCALAPPDATA%\MusicKioku` for the default installation and 
 
 New profiles start at 100% volume. Upgrades keep the saved level. All extensions send notices to the extension log without showing pop-ups, including messages during playback and background checks. Interactive sign-in windows can still open when requested.
 
-To update, back up your profile, close the app and download the installer from [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). Compare its SHA-256 with `SHA256SUMS.txt` from the same release. See the [verification record](docs/STATUS.md).
+To update, back up your profile, close the app and download the installer from [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). Compare its SHA-256 with `SHA256SUMS.txt` from the same release. See the [current verification record](docs/development/PROGRESS.md) and [historical builds](docs/STATUS.md).
 
 ---
 
@@ -198,6 +198,8 @@ Optional Last.fm build support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SE
 ---
 
 ## Contributing & Translating
+
+Start with the [desktop documentation map](AGENTS.md), [development workflow](docs/agent/WORKFLOW.md) or [release history](CHANGELOG.md).
 
 - See [`CONTRIBUTING.md`](CONTRIBUTING.md) for PR rules, local checks (`cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`), and coding style.
 - See [`TRANSLATING.md`](TRANSLATING.md) for adding or updating Fluent translations in [`locales/`](locales/).

@@ -149,7 +149,7 @@ Bộ cài mặc định dùng thư mục `%LOCALAPPDATA%\MusicKioku` và lưu d�
 
 Hồ sơ mới bắt đầu ở mức âm lượng 100%. Khi nâng cấp, ứng dụng giữ mức âm lượng đã lưu. Ứng dụng chỉ ghi thông báo của mọi extension vào nhật ký, kể cả khi đang phát nhạc hoặc kiểm tra ngầm. Cửa sổ đăng nhập vẫn có thể mở khi bạn yêu cầu.
 
-Để cập nhật, hãy sao lưu dữ liệu, đóng ứng dụng và tải bộ cài từ [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). So sánh SHA-256 với tệp `SHA256SUMS.txt` của cùng đợt phát hành. Xem [kết quả kiểm thử](../STATUS.md).
+Để cập nhật, hãy sao lưu dữ liệu, đóng ứng dụng và tải bộ cài từ [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). So sánh SHA-256 với tệp `SHA256SUMS.txt` của cùng đợt phát hành. Xem [kết quả kiểm thử hiện tại](../development/PROGRESS.md) và [lịch sử kiểm thử](../STATUS.md). Xem thêm [hướng dẫn cho AI Agent](../../AGENTS.md) và [lịch sử phát hành](../../CHANGELOG.md).
 
 ---
 

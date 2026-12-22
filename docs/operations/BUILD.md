@@ -1,0 +1,17 @@
+# Windows x64 build
+
+Prepare the [environment](ENVIRONMENT.md). The [packager](../../scripts/package-win.ps1) archives Git HEAD for the source ZIP. Ensure the checkout matches the intended source before packaging.
+
+```powershell
+$env:MSYS_BIN = "C:\msys64\ucrt64\bin"
+$env:PATH = "$env:MSYS_BIN;$env:PATH"
+cargo test --locked
+if ($LASTEXITCODE) { throw "Tests failed" }
+cargo fetch --locked --manifest-path installer_win/Cargo.toml
+if ($LASTEXITCODE) { throw "Installer dependencies unavailable" }
+.\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN
+```
+
+The local command omits starter extensions. For a bundled build, use the `vtungo7/ytm-rs-extensions` checkout at the exact revision in [release.yml](../../.github/workflows/release.yml) under `_exts`. Compare `git -C _exts rev-parse HEAD` with the pin and add `-ExtensionsDir "_exts\extensions"` to the packaging command.
+
+Check the installer tests, the x64 PE header and all three packages in `dist/`. Record the two revisions and SHA-256 values. See [release checks](RELEASE.md) before distribution.

@@ -1,0 +1,15 @@
+# Extension lifecycle
+
+[The manager](../../src/ext/mod.rs) discovers extension directories, reads manifests and scripts, reconciles IDs with saved order, settings and enabled state, then builds workers. Preserve manifest fields, settings keys and hook compatibility when reading an existing profile. See the [store](../../src/ext/store.rs) for installation and the [JavaScript prelude](../../src/ext/prelude.js) for the script interface.
+
+## Source selection
+
+- `ExtTrackInput` carries track metadata. The resolver can enrich the ISRC and skip excluded extension IDs. `ResolveTraceStep` records attempts and `ResolvedExtStream` describes a result.
+- For playback, check the configured lossy fallback preference. For FLAC downloads, `resolve_lossless_excluding` explicitly disables that fallback.
+- For a nonresponsive provider, inspect the hook timeout and [health state](../../src/ext/health.rs). Distinguish an excluded provider from an empty result and a timed-out call. A failed provider alone does not establish that the track is unavailable everywhere.
+
+## Worker and verification
+
+[Runtime](../../src/ext/runtime.rs) defines a 6 s boot timeout and HTTP defaults of 8 s with a 30 s cap. Hook deadlines depend on the caller. Background verification failures can defer retries through `defer_background_retry`. These timers serve different operations.
+
+Extension notices go to logs, including background verification. Preserve requested sign-in windows. Treat scripts, HTTP access, saved settings and webview profiles as [security boundaries](SECURITY.md). Test with the [pinned bundle](../operations/BUILD.md) before attributing a change to the desktop host.

@@ -1,0 +1,13 @@
+# Desktop requirements
+
+MusicKioku brings YouTube Music and Spotify into a native desktop player. The [feature guide](../../README.md#features) describes the controls. Use these acceptance criteria when assessing a change.
+
+| Area | Acceptance criterion | Where to check |
+| --- | --- | --- |
+| Library and queue | Selecting music from either service preserves track identity and queue order through a transition. Respect the selected mix mode. | [UI](../architecture/UI_UX.md) |
+| Playback | Preserve Bit-Perfect, AutoMix, crossfade and output settings. Seeking or replacing a track must not resume the previous stream. | [Audio](../architecture/AUDIO_ENGINE.md) |
+| Lossless | Keep strict FLAC downloads lossless even when playback permits a lossy fallback. | [Extensions](../architecture/EXTENSIONS.md) |
+| Installation | Preserve existing profiles and user settings through Windows upgrades. Portable data stays local. | [Behavior](BEHAVIOR.md) |
+| Privacy | Keep credentials, personal data and extension state out of source archives and reports. | [Security](../architecture/SECURITY.md) |
+
+Run the relevant [checks](../operations/TESTING.md) on the affected platforms. The [roadmap](ROADMAP.md) separates delivered behavior from future work.

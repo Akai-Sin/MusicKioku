@@ -1,5 +1,7 @@
 # MusicKioku development status
 
+> Historical archive through Release #15. Continue in [current progress](development/PROGRESS.md) and [tasks](development/TASKS.md). Instructions and next steps below describe their original checkpoints.
+
 ## Desktop maintenance
 
 - Baseline [CI #55](https://github.com/Akai-Sin/MusicKioku/actions/runs/49146138375) passed on `main` at `4ca7c805bd1369c497bf7a1e677f03ec3b251856`. Windows passed 936 tests, Linux 934 and macOS 929. Each skipped 48 ignored tests. The Hi-Res preview job was skipped by design.
@@ -154,4 +156,4 @@ The owner confirmed manual Windows testing passed and authorized merge and publi
 
 ## CI synchronization
 
-Keep this file current after completed CI runs, recording pass/fail, limitations and next steps. The push workflow ignores changes limited to README.md and docs/**. Pull requests evaluate the full diff against the base, so a status-only commit on a code PR can still start CI, as happened in #71.
+This archive previously tracked completed CI runs. Record new outcomes, limitations and next steps in [PROGRESS.md](development/PROGRESS.md). The push workflow ignores changes limited to README.md and docs/**. Pull requests evaluate the full diff against the base, so a status-only commit on a code PR can still start CI, as happened in #71.
