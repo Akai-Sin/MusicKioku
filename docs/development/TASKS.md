@@ -2,7 +2,7 @@
 
 | State | Work | Next action or completion evidence |
 | --- | --- | --- |
-| Merged | Sidebar branding | The owner accepted the preview. [CI #87](https://github.com/Akai-Sin/MusicKioku/actions/runs/51197413502) passed at `d318098e3a57b96764bc92d20b87ad4e1f929b1f` on all three platforms. Publish and verify the approved Windows release. See [progress](PROGRESS.md). |
+| Complete | Sidebar branding | Owner accepted the preview. [CI #87](https://github.com/Akai-Sin/MusicKioku/actions/runs/51197413502) passed after merge. [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) published and verified at `f2f18732629b3ee24186e43803294d10c9c41373`. See [progress](PROGRESS.md). |
 | Complete | Extension documentation and release descriptions | [CI #83](https://github.com/Akai-Sin/MusicKioku/actions/runs/51137176483) passed at `8dc14bd2ebe25149f2ff74eac18e55a331f14620`. [CI #84](https://github.com/Akai-Sin/MusicKioku/actions/runs/51140624331) passed on main at `fa0033bc66ec3924a6558b747f0e0436933bfcdf`. All three platforms and 10 publisher tests passed. Release #16 is unchanged. No further action required. See [progress](PROGRESS.md). |
 | Complete | Documentation relocation and [CI #78](https://github.com/Akai-Sin/MusicKioku/actions/runs/50973110227) at `3418baeda18fb48c18df616b43428860cddf1b8a` | Three platforms and eight publisher tests passed. Preview skipped on main. Release attribution link verified. No follow-up required. See [progress](PROGRESS.md). |
 | Complete | Desktop documentation and [CI #77](https://github.com/Akai-Sin/MusicKioku/actions/runs/50970968680) at `8806c5103e8317594cef220a14d47aaabbe25daa` | All three platforms passed. Preview skipped on main. No corrective work pending. See [progress](PROGRESS.md). |

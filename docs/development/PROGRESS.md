@@ -1,5 +1,20 @@
 # Desktop progress
 
+## 2026-12-23 · Windows x64 publication
+
+[Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) updated the [stable MusicKioku release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) from `f2f18732629b3ee24186e43803294d10c9c41373` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The owner accepted the preview before publication. Windows passed 947 application tests and four installer tests. There were zero failures and 48 ignored application tests.
+
+The downloaded [build archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482/artifacts/17605369738) matched SHA-256 `d9eda7b383c76cd528276ff57dbc3b4cc0e6b73bd18fa49ee8a647010064b0cb`. The stable tag and source ZIP identify the same commit. Both executables are x64 and retain all seven original icon frames. The sidebar image matches the preview, all 13 installer payload files match the portable build and the eight extension files match Release #16.
+
+The public download links and asset digests matched the build. The description retained the feature, download, installation and license sections. Publication is complete.
+
+| Public file | SHA-256 |
+| --- | --- |
+| MusicKioku-Setup.exe | `bcdf2d2128da6462aaefa147c7a5aaa1939fd8a482539bc9994073ddeaccce99` |
+| MusicKioku-Portable.zip | `611a0f385a372c9e1ae0c23570822317f5beac7e8113e3557c1550bd74f0e8f5` |
+| MusicKioku-Source.zip | `8e2a713949742e53c945ec774abd10e3ac8a122cf268cf674e82d6218762f73c` |
+| SHA256SUMS.txt | `897f30b182fcc1c67b7581092b4bad599738e4b47c274a6700498f351df99b10` |
+
 ## 2026-12-23 · Sidebar branding merged
 
 The owner accepted the Windows preview from [CI #86](https://github.com/Akai-Sin/MusicKioku/actions/runs/51184687880) and approved both merging [PR #19](https://github.com/Akai-Sin/MusicKioku/pull/19) and updating the stable release. The only changes after the preview build were progress and task records.
