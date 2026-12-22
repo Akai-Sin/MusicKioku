@@ -1,5 +1,13 @@
 # Desktop progress
 
+## 2026-12-23 · Sidebar branding
+
+The `ui/musickioku-sidebar-brand` branch uses a transparent sleeping cat and the MusicKioku name in the expanded sidebar for both services. The existing service switcher, home destinations and desktop icon are unchanged.
+
+[CI #85](https://github.com/Akai-Sin/MusicKioku/actions/runs/51182603196) passed on `c116056bf8a76c3502f55fc69407b6e61be26689` by manual dispatch. Windows passed 947 tests, Ubuntu 946 and macOS 940. Each platform had zero failures and 48 ignored tests. All 10 offline publisher tests passed. The Windows preview installer job was skipped.
+
+A local font metrics check covered 2,727 combinations of width, margins and font. The layout preview is a simulation. Visual review in the running app and owner approval to merge remain pending. No release was made.
+
 ## 2026-12-23 · Extension documentation and release descriptions
 
 [PR #18](https://github.com/Akai-Sin/MusicKioku/pull/18) clarified Songlink and Deezer requests, the local catalog cache and user-initiated WebView2 sign-in. The publisher now omits change notes on first publication, updates and retries. Rendering the current public description offline preserved its text after line-ending normalization.
