@@ -2,6 +2,8 @@
 
 ## 2026-12-23 · Extension Resolution merged
 
+[CI #82](https://github.com/Akai-Sin/MusicKioku/actions/runs/51130364716) passed on the documentation update at `d7ae6da64ae50c3e8b588945d1a1c5acbedd8b9f`. Windows passed 947 tests, Ubuntu 946 and macOS 940. All platforms had zero failures and 48 ignored tests each. Ubuntu passed eight offline publication tests. Preview packaging was skipped on main. The approved release was ready to build.
+
 The owner approved [PR #17](https://github.com/Akai-Sin/MusicKioku/pull/17) and requested publication. [Post-merge CI #81](https://github.com/Akai-Sin/MusicKioku/actions/runs/51129194057) passed at `91e0f2a444f3eca8ff384a84e9de29b3f7e065be`. Windows passed 947 tests, Ubuntu 946 and macOS 940. Each platform ignored 48 with zero failures. All eight offline publication tests passed. The preview installer was skipped on main as expected. Next step at this checkpoint was the approved Windows x64 release. No real-provider measurements were supplied.
 
 [CI #80](https://github.com/Akai-Sin/MusicKioku/actions/runs/50983375555) tested `b5464b25713dd5615026b8fa11a6045c8ee4bed6` with the same application test counts, eight offline publication tests and four installer tests. All 13 embedded files matched the portable build. The [preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/50983375555/artifacts/17517315005) installer delivered for owner testing had SHA-256 `bfbae6e56b4e993ce2c0eb3c47f33886390629790906a368e39987c236aa2710`. This digest applies only to that preview.
