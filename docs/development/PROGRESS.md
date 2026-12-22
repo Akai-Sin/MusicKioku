@@ -1,5 +1,11 @@
 # Desktop progress
 
+## 2026-12-23 · Sidebar branding merged
+
+The owner accepted the Windows preview from [CI #86](https://github.com/Akai-Sin/MusicKioku/actions/runs/51184687880) and approved both merging [PR #19](https://github.com/Akai-Sin/MusicKioku/pull/19) and updating the stable release. The only changes after the preview build were progress and task records.
+
+[CI #87](https://github.com/Akai-Sin/MusicKioku/actions/runs/51197413502) passed on main at `d318098e3a57b96764bc92d20b87ad4e1f929b1f`. Windows passed 947 tests, Ubuntu 946 and macOS 940. Each platform had zero failures and 48 ignored tests. All 10 offline publisher tests passed. Preview packaging was skipped on main. The next step at this checkpoint was the approved Windows x64 publication.
+
 ## 2026-12-23 · Sidebar Windows x64 preview
 
 [Draft PR #19](https://github.com/Akai-Sin/MusicKioku/pull/19) enabled the existing preview job for the sidebar branch. [CI #86](https://github.com/Akai-Sin/MusicKioku/actions/runs/51184687880) passed on `944b111ef5bdfae4c52e82479ba09f5ed3141437` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 947 tests, Ubuntu 946 and macOS 940. Each platform had zero failures and 48 ignored tests. The 10 offline publication tests and four installer tests passed.
