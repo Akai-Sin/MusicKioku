@@ -1,5 +1,13 @@
 # Desktop progress
 
+## 2026-12-23 · Extension documentation and release descriptions
+
+[PR #18](https://github.com/Akai-Sin/MusicKioku/pull/18) clarified Songlink and Deezer requests, the local catalog cache and user-initiated WebView2 sign-in. The publisher now omits change notes on first publication, updates and retries. Rendering the current public description offline preserved its text after line-ending normalization.
+
+[CI #83](https://github.com/Akai-Sin/MusicKioku/actions/runs/51137176483) passed at `8dc14bd2ebe25149f2ff74eac18e55a331f14620`. Windows passed 947 tests, Ubuntu 946 and macOS 940. Each platform had zero failures and 48 ignored tests. All 10 offline publisher tests passed. Preview packaging was skipped. The owner approved merging after CI passed and keeping Release #16 unchanged.
+
+[Post-merge CI #84](https://github.com/Akai-Sin/MusicKioku/actions/runs/51140624331) passed on main at `fa0033bc66ec3924a6558b747f0e0436933bfcdf` with the same platform and publisher test counts, zero failures and no preview build. The stable tag, public description and all four asset digests matched Release #16. No publication or further action is needed.
+
 ## 2026-12-23 · Windows x64 publication
 
 [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) from `b5e281728b722b6c7f6b124c90644bdcb8dfaa38` with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 947 application tests and four installer tests with no failures and 48 ignored application tests. The stable tag and all four asset digests matched the build. The published description retains the established feature, download, installation and license sections. No real-world latency measurements were reported.
