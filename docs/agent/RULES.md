@@ -25,5 +25,5 @@
 
 ## Development priorities
 - Hi-Res optimization and current security maintenance are complete. Preserve the existing 6-worker, 1 MiB HTTP range configuration. No adaptive range or increased concurrency changes are authorized.
-- The owner authorized experimental Extension Resolution development on a dedicated branch. Deliver a verified Windows preview and wait for manual testing and explicit approval before merging.
+- Preserve the [extension resolution behavior](../architecture/EXTENSIONS.md) approved in PR #17, including pinned source selection, strict FLAC downloads and cancellation.
 - Do not publish official release assets without a separate owner request. Keep stable main unchanged except for authorized maintenance and documentation synchronization.

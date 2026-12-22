@@ -1,6 +1,6 @@
 # Playback performance
 
-Use these boundaries to interpret measurements from authorized work. [Extension Resolution](../product/ROADMAP.md) is being tested on a preview branch. Compare identical tracks, providers, network conditions and cache state. Include elapsed time from selection to audio, since the winning provider trace alone excludes catalog preparation.
+Use these boundaries to interpret measurements from authorized work. For [Extension Resolution](EXTENSIONS.md), distinguish catalog lookup time from the time spent in provider hooks. Compare identical tracks, providers, network conditions and cache state. Include elapsed time from selection to audio, since the winning provider trace alone excludes catalog preparation.
 
 | Interval | Start and end | Variables that affect comparison |
 | --- | --- | --- |

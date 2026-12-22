@@ -10,4 +10,4 @@ Keep playback, extensions and saved data compatible. During authorized dependenc
 
 ## In active development
 
-MusicKioku Desktop is officially released and in active development. The owner authorized an Extension Resolution preview on a separate branch. See [tasks](../development/TASKS.md) for the testing and approval stage and [research](../development/RESEARCH.md) for the scope.
+MusicKioku Desktop is officially released and in active development. Extension Resolution merged in [PR #17](https://github.com/Akai-Sin/MusicKioku/pull/17). See [progress](../development/PROGRESS.md) for release verification and [research](../development/RESEARCH.md) for the scope and limits of the tests.
