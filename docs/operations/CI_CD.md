@@ -1,6 +1,6 @@
 # GitHub Actions
 
-[CI](../../.github/workflows/ci.yml) runs on pull requests, pushes to main and manual dispatch. Push and PR filters ignore changes confined to `README.md` and `docs/**`. Root `AGENTS.md`, `CONTRIBUTING.md` and `CHANGELOG.md` fall outside that filter. A PR evaluates its full diff, so another progress commit can repeat the run.
+[CI](../../.github/workflows/ci.yml) runs on pull requests, pushes to main and manual dispatch. Push and PR filters ignore changes confined to `README.md` and `docs/**`. Changes to `docs/CONTRIBUTING.md` and `docs/development/CHANGELOG.md` fall under that filter. Changes to `AGENTS.md` at the repository root still trigger CI. A PR evaluates its full diff, so another progress commit can repeat the run.
 
 | Job | Interpretation |
 | --- | --- |

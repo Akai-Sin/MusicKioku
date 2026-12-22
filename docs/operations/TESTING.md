@@ -1,6 +1,6 @@
 # Desktop verification
 
-Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [contributor checks](../../CONTRIBUTING.md) for Clippy. Verify that each filter selects tests and report ignored cases separately.
+Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [contributor checks](../CONTRIBUTING.md) for Clippy. Verify that each filter selects tests and report ignored cases separately.
 
 | Command | Expected coverage |
 | --- | --- |

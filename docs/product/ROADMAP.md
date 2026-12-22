@@ -2,7 +2,7 @@
 
 ## Delivered
 
-The player supports bounded Hi-Res buffering, sequential HTTP 200 playback, Windows profile upgrades and log-only extension notices. [Release history](../../CHANGELOG.md) links these changes to their verification records.
+The player supports bounded Hi-Res buffering, sequential HTTP 200 playback, Windows profile upgrades and log-only extension notices. [Release history](../development/CHANGELOG.md) links these changes to their verification records.
 
 ## Maintenance
 

@@ -143,6 +143,8 @@ def release_notes(repo, sha, old, run_id, previous):
             changes = "\n".join(lines).strip()
     if "\n## Features" in previous:
         tail = "## Features" + previous.split("\n## Features", 1)[1]
+        # Older releases link to the former root-level attribution file.
+        tail = tail.replace(f"({root}/blob/main/NOTICE.md)", f"({root}/blob/main/docs/legal/NOTICE.md)")
     else:
         tail = f"""## Features
 - Native YouTube Music and Spotify integration.
@@ -161,7 +163,7 @@ def release_notes(repo, sha, old, run_id, previous):
 Run the installer or extract the portable ZIP and launch MusicKioku.exe. Back up existing application data before updating.
 
 ## License
-[GPL-3.0-only]({root}/blob/main/LICENSE). See [NOTICE.md]({root}/blob/main/NOTICE.md) for upstream acknowledgements.
+[GPL-3.0-only]({root}/blob/main/LICENSE). See [NOTICE.md]({root}/blob/main/docs/legal/NOTICE.md) for upstream acknowledgements.
 
 MusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify."""
     return f"{intro}\n\n## What's new\n\n{changes}\n\n{provenance}\n\n{tail}"

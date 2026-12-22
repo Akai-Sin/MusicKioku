@@ -149,7 +149,7 @@ Bộ cài mặc định dùng thư mục `%LOCALAPPDATA%\MusicKioku` và lưu d�
 
 Hồ sơ mới bắt đầu ở mức âm lượng 100%. Khi nâng cấp, ứng dụng giữ mức âm lượng đã lưu. Ứng dụng chỉ ghi thông báo của mọi extension vào nhật ký, kể cả khi đang phát nhạc hoặc kiểm tra ngầm. Cửa sổ đăng nhập vẫn có thể mở khi bạn yêu cầu.
 
-Để cập nhật, hãy sao lưu dữ liệu, đóng ứng dụng và tải bộ cài từ [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). So sánh SHA-256 với tệp `SHA256SUMS.txt` của cùng đợt phát hành. Xem [kết quả kiểm thử hiện tại](../development/PROGRESS.md) và [lịch sử kiểm thử](../STATUS.md). Xem thêm [hướng dẫn cho AI Agent](../../AGENTS.md) và [lịch sử phát hành](../../CHANGELOG.md).
+Để cập nhật, hãy sao lưu dữ liệu, đóng ứng dụng và tải bộ cài từ [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). So sánh SHA-256 với tệp `SHA256SUMS.txt` của cùng đợt phát hành. Xem [kết quả kiểm thử hiện tại](../development/PROGRESS.md) và [lịch sử kiểm thử](../STATUS.md). Xem thêm [hướng dẫn cho AI Agent](../../AGENTS.md) và [lịch sử phát hành](../development/CHANGELOG.md).
 
 ---
 
@@ -165,20 +165,20 @@ cargo fetch --locked --manifest-path installer_win/Cargo.toml
 .\scripts\package-win.ps1
 ```
 
-Chạy từ thư mục gốc của kho Git. Bộ cài và bản Portable nằm trong `dist/`. Để đóng gói kèm extension, xem [hướng dẫn build](../../CONTRIBUTING.md).
+Chạy từ thư mục gốc của kho Git. Bộ cài và bản Portable nằm trong `dist/`. Để đóng gói kèm extension, xem [hướng dẫn build](../CONTRIBUTING.md).
 
 ---
 
 ## Bảo mật & Quyền riêng tư
 
 - Không thu thập telemetry hay analytics; không chứa sẵn mật khẩu, cookie hay token người dùng trong mã nguồn.
-- Xem chi tiết tại [`SECURITY.md`](../../SECURITY.md) và [`PRIVACY.md`](../../PRIVACY.md).
+- Xem chi tiết tại [`SECURITY.md`](../SECURITY.md) và [`PRIVACY.md`](../legal/PRIVACY.md).
 
 ---
 
 ## Giấy phép & Ghi nhận
 
 - Phát hành theo giấy phép **[GNU General Public License v3.0 (`GPL-3.0-only`)](../../LICENSE)**.
-- Thông tin bản quyền và ghi nhận đóng góp: xem [`NOTICE.md`](../../NOTICE.md).
+- Thông tin bản quyền và ghi nhận đóng góp: xem [`NOTICE.md`](../legal/NOTICE.md).
 - Công nghệ sử dụng: `egui`, `rodio`, `Symphonia`, `rquickjs`, `wry`, `Better Lyrics`.
 - Đây là client không chính thức, không liên kết với YouTube, Google hay Spotify.

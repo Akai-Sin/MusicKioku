@@ -13,9 +13,11 @@ Work in Akai-Sin/MusicKioku, the Rust desktop client. Preserve existing user dat
 | Task | Documents |
 | --- | --- |
 | Understand a change | [Requirements](docs/product/REQUIREMENTS.md), [behavior](docs/product/BEHAVIOR.md), [architecture](docs/architecture/ARCHITECTURE.md) |
-| Trace a subsystem | [Audio](docs/architecture/AUDIO_ENGINE.md), [extensions](docs/architecture/EXTENSIONS.md), [UI](docs/architecture/UI_UX.md), [performance](docs/architecture/PERFORMANCE.md), [security](docs/architecture/SECURITY.md) |
+| Trace a subsystem | [Audio](docs/architecture/AUDIO_ENGINE.md), [extensions](docs/architecture/EXTENSIONS.md), [UI](docs/architecture/UI_UX.md), [performance](docs/architecture/PERFORMANCE.md), [security architecture](docs/architecture/SECURITY.md) |
 | Reproduce and verify | [Known issues](docs/development/KNOWN_ISSUES.md), [environment](docs/operations/ENVIRONMENT.md), [testing](docs/operations/TESTING.md), [build](docs/operations/BUILD.md), [CI](docs/operations/CI_CD.md) |
-| Prepare an approved release | [Release procedure](docs/operations/RELEASE.md), [changelog](CHANGELOG.md) |
+| Prepare an approved release | [Release procedure](docs/operations/RELEASE.md), [changelog](docs/development/CHANGELOG.md) |
 | Assess prior work | [Research](docs/development/RESEARCH.md), [decisions](docs/architecture/DECISIONS.md), [roadmap](docs/product/ROADMAP.md) |
+
+For public policies and contributor guidance, see [security reporting](docs/SECURITY.md), [privacy](docs/legal/PRIVACY.md), [attribution](docs/legal/NOTICE.md), [contributing](docs/CONTRIBUTING.md) and [translation](docs/development/TRANSLATING.md).
 
 Use the [README](README.md) for user-facing features and [historical records](docs/STATUS.md) for previous builds. Record new CI results in progress and tasks.

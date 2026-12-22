@@ -7,7 +7,7 @@
 - Baseline [CI #55](https://github.com/Akai-Sin/MusicKioku/actions/runs/49146138375) passed on `main` at `4ca7c805bd1369c497bf7a1e677f03ec3b251856`. Windows passed 936 tests, Linux 934 and macOS 929. Each skipped 48 ignored tests. The Hi-Res preview job was skipped by design.
 - [CI #56](https://github.com/Akai-Sin/MusicKioku/actions/runs/49147018770) passed on `security/glib-gtk3` at `174712b5e3725366295fe47bb67a5b11d0642ad7`. Windows passed 936 tests, Linux 935 and macOS 929. Each ignored 48 tests. The branch-specific preview installer was skipped as expected.
 - Linux compiled `vendor/glib` and passed `tray::tests::gtk_variant_string_iteration` through GTK3. All three platforms passed the paused Hi-Res range tests. Windows GNU also passed locally with 936 tests and 48 ignored, including a separate stream run with 24 passed and one ignored.
-- GTK3 requires glib 0.18. The [backport](../NOTICE.md#gtk-rs-glib-bindings) changes only the upstream iterator implementation. The crate retains version 0.18.5. Cargo audit omits the registry finding for this path dependency, so use the source comparison and regression test to verify the fix. Registry-only audit results do not verify the vendored source or establish that every advisory is resolved.
+- GTK3 requires glib 0.18. The [backport](legal/NOTICE.md#gtk-rs-glib-bindings) changes only the upstream iterator implementation. The crate retains version 0.18.5. Cargo audit omits the registry finding for this path dependency, so use the source comparison and regression test to verify the fix. Registry-only audit results do not verify the vendored source or establish that every advisory is resolved.
 
 ## Cargo patch updates
 
@@ -151,7 +151,7 @@ The owner confirmed manual Windows testing passed and authorized merge and publi
 
 ## Remaining work
 
-- Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow SECURITY.md; do not dismiss unresolved advisories just to obtain a green status.
+- Dependency maintenance: run Cargo Audit manually during authorized maintenance, record the audit database revision and warnings, and verify vendored code separately. Follow [SECURITY.md](SECURITY.md) and do not dismiss unresolved advisories just to obtain a green status.
 - Extension Resolution is the owner-selected next development area, but implementation is deferred until explicit authorization. Do not start profiling, branch creation or code changes for that work yet. Preserve the current 6-worker, 1 MiB HTTP range configuration and one-track preload.
 
 ## CI synchronization

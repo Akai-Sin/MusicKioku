@@ -1,6 +1,6 @@
 # Desktop trust boundaries
 
-The root [security policy](../../SECURITY.md) governs private reporting and download verification. See [privacy](../../PRIVACY.md) for data handling.
+The public [security policy](../SECURITY.md) governs private reporting and download verification. See [privacy](../legal/PRIVACY.md) for data handling.
 
 | Boundary | Handling |
 | --- | --- |
@@ -12,4 +12,4 @@ The root [security policy](../../SECURITY.md) governs private reporting and down
 
 During authorized maintenance run `cargo tree --locked` for the relevant target and `cargo audit`. Record database revision, findings and unmaintained packages. Inspect the root lockfile and local patches independently.
 
-GTK3 currently uses the vendored GLib 0.18.5 backport. Follow [NOTICE](../../NOTICE.md#gtk-rs-glib-bindings) to compare the original archive and upstream patch with the vendored source. Run `cargo test --locked gtk_variant_string_iteration` on Linux. A registry-only scan can omit the path dependency. Keep the override until a compatible fixed release is verified. Preserve attribution and [license](../../LICENSE).
+GTK3 currently uses the vendored GLib 0.18.5 backport. Follow [NOTICE](../legal/NOTICE.md#gtk-rs-glib-bindings) to compare the original archive and upstream patch with the vendored source. Run `cargo test --locked gtk_variant_string_iteration` on Linux. A registry-only scan can omit the path dependency. Keep the override until a compatible fixed release is verified. Preserve attribution and [license](../../LICENSE).

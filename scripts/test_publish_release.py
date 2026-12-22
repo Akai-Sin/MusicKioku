@@ -54,6 +54,18 @@ class ReleaseTests(unittest.TestCase):
     def publish(self, gh):
         p.publish(gh, Path("."), NEW, EXPECTED, REPO, "42")
 
+    def test_notice_link_in_new_and_preserved_release_notes(self):
+        root = f"https://github.com/{REPO}/blob/main"
+        old = f"[NOTICE.md]({root}/NOTICE.md)"
+        current = f"[NOTICE.md]({root}/docs/legal/NOTICE.md)"
+        fresh = p.release_notes(REPO, NEW, OLD, "42", "")
+        self.assertIn(current, fresh)
+        previous = f"Intro\n## Features\nExisting text\n## License\n{old}"
+        for tag in (OLD, NEW):
+            notes = p.release_notes(REPO, NEW, tag, "42", previous)
+            self.assertTrue(notes.endswith(f"## Features\nExisting text\n## License\n{current}"))
+            self.assertNotIn(old, notes)
+
     def test_existing_release_moves_tag_after_asset_verification(self):
         gh = FakeGithub()
         self.publish(gh)

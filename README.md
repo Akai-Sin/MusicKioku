@@ -156,7 +156,7 @@ Precompiled packages are available on **[Releases](https://github.com/Akai-Sin/M
 Prebuilt releases currently target Windows x64. Linux and macOS remain in the source tree and cross-platform CI, but are not packaged in this release.
 
 > [!NOTE]
-> Always check the `SHA-256` checksum on Releases if verifying downloaded binaries, and see [`SECURITY.md`](SECURITY.md) & [`PRIVACY.md`](PRIVACY.md) for credential handling details.
+> Always check the `SHA-256` checksum on Releases if verifying downloaded binaries, and see [`SECURITY.md`](docs/SECURITY.md) & [`PRIVACY.md`](docs/legal/PRIVACY.md) for credential handling details.
 
 ---
 
@@ -182,7 +182,7 @@ cargo fetch --locked --manifest-path installer_win/Cargo.toml
 .\scripts\package-win.ps1
 ```
 
-Run these commands from a Git checkout. The installer and portable ZIP are written to `dist/`. For bundled extensions see [the packaging instructions](CONTRIBUTING.md).
+Run these commands from a Git checkout. The installer and portable ZIP are written to `dist/`. For bundled extensions see [the packaging instructions](docs/CONTRIBUTING.md).
 
 Optional Last.fm build support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` from your environment at compile time.
 
@@ -193,16 +193,16 @@ Optional Last.fm build support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SE
 - **No telemetry, analytics, or bundled personal accounts.**
 - Sign-in cookies (Google / Spotify `sp_dc`) use the OS credential store (Windows Credential Manager / Keychain / Keyring); Unix-like systems can fall back to an unencrypted owner-only file (permissions `0600`).
 - Personal runtime folders (`data/`, `webview*`, `storage.json`, `*.log`) and release binaries are excluded by [`.gitignore`](.gitignore).
-- Read more in [`PRIVACY.md`](PRIVACY.md) and [`SECURITY.md`](SECURITY.md).
+- Read more in [`PRIVACY.md`](docs/legal/PRIVACY.md) and [`SECURITY.md`](docs/SECURITY.md).
 
 ---
 
 ## Contributing & Translating
 
-Start with the [desktop documentation map](AGENTS.md), [development workflow](docs/agent/WORKFLOW.md) or [release history](CHANGELOG.md).
+Start with the [desktop documentation map](AGENTS.md), [development workflow](docs/agent/WORKFLOW.md) or [release history](docs/development/CHANGELOG.md).
 
-- See [`CONTRIBUTING.md`](CONTRIBUTING.md) for PR rules, local checks (`cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`), and coding style.
-- See [`TRANSLATING.md`](TRANSLATING.md) for adding or updating Fluent translations in [`locales/`](locales/).
+- See [`CONTRIBUTING.md`](docs/CONTRIBUTING.md) for PR rules, local checks (`cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`), and coding style.
+- See [`TRANSLATING.md`](docs/development/TRANSLATING.md) for adding or updating Fluent translations in [`locales/`](locales/).
 
 ---
 
@@ -210,6 +210,6 @@ Start with the [desktop documentation map](AGENTS.md), [development workflow](do
 
 Licensed under **[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE)**.
 
-- **Copyright and attribution:** See [`NOTICE.md`](NOTICE.md).
+- **Copyright and attribution:** See [`NOTICE.md`](docs/legal/NOTICE.md).
 - **Core Stack:** [egui / eframe](https://github.com/emilk/egui), [rodio](https://github.com/RustAudio/rodio), [Symphonia](https://github.com/pdeljanov/Symphonia), [rquickjs](https://github.com/DelSkayn/rquickjs), [wry](https://github.com/tauri-apps/wry), [yt-dlp/ejs](https://github.com/yt-dlp/ejs), [SongRec](https://github.com/marin-m/SongRec), and Better Lyrics themes & providers.
 - **License Disclaimer:** This software is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify.

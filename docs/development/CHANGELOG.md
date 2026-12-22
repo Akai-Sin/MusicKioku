@@ -1,6 +1,6 @@
 # MusicKioku desktop release history
 
-Numbers below identify GitHub Actions runs. Public downloads reuse the MusicKioku tag. Use [progress](docs/development/PROGRESS.md) for the current checkpoint and [the archive](docs/STATUS.md) for build-specific hashes.
+Numbers below identify GitHub Actions runs. Public downloads reuse the MusicKioku tag. Use [progress](PROGRESS.md) for the current checkpoint and [the archive](../STATUS.md) for build-specific hashes.
 
 | Publication | Verified scope |
 | --- | --- |
@@ -10,4 +10,4 @@ Numbers below identify GitHub Actions runs. Public downloads reuse the MusicKiok
 | [Release #12](https://github.com/Akai-Sin/MusicKioku/actions/runs/49195389577) | Sequential HTTP 200 handling and release verification. |
 | [Release #10](https://github.com/Akai-Sin/MusicKioku/actions/runs/49167289919) | Windows publication following Hi-Res and dependency maintenance. |
 
-Build-only checks and previews are recorded separately from publications. See [release procedure](docs/operations/RELEASE.md).
+Build-only checks and previews are recorded separately from publications. See [release procedure](../operations/RELEASE.md).

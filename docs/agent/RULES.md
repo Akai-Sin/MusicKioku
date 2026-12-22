@@ -1,7 +1,7 @@
 # Desktop working rules
 
 ## Scope and source of truth
-- Work on the Rust desktop application in Akai-Sin/MusicKioku, not the Android app or extension repository. Read the [current progress](../development/PROGRESS.md), [security policy](../../SECURITY.md), [notice](../../NOTICE.md), [manifest](../../Cargo.toml), [lockfile](../../Cargo.lock) and relevant [workflows](../../.github/workflows/) before changes.
+- Work on the Rust desktop application in Akai-Sin/MusicKioku, not the Android app or extension repository. Read the [current progress](../development/PROGRESS.md), [security policy](../SECURITY.md), [notice](../legal/NOTICE.md), [manifest](../../Cargo.toml), [lockfile](../../Cargo.lock) and relevant [workflows](../../.github/workflows/) before changes.
 - Fetch latest main and inspect Git status, open PRs and GitHub Actions. Treat checked-in code and verified CI logs as authoritative. Never invent results.
 - Keep the existing UI, playback, extension behavior and user data compatible unless explicitly instructed otherwise. Do not revive abandoned work.
 
@@ -17,11 +17,11 @@
 - Preserve the [audio policy](../architecture/AUDIO_ENGINE.md), including Bit-Perfect playback, FLAC quality, output settings, one-track prefetch, pause, cancellation, memory and seek guarantees. Keep transfer buffering separate from decoder and device buffering.
 
 ## Dependency security maintenance
-- PR #9 is merged. Post-merge CI #60 passed. The GLib backport and Cargo dependency updates are the current baseline. See the [archive](../STATUS.md) and [notice](../../NOTICE.md) for evidence and remaining limitations.
+- PR #9 is merged. Post-merge CI #60 passed. The GLib backport and Cargo dependency updates are the current baseline. See the [archive](../STATUS.md) and [notice](../legal/NOTICE.md) for evidence and remaining limitations.
 - Automated dependency-update service is disabled by owner decision. Do not re-enable it, add its configuration or schedule automatic dependency updates without explicit authorization.
 - Use manual Cargo Audit during authorized maintenance, record audit database revision, results and unmaintained-package warnings. Verify vendored source against upstream independently. Registry-only audit results are not sufficient to validate a path dependency.
 - Preserve the GLib 0.18.5 backport and GTK3 compatibility until a compatible fixed upstream release is verified. Use cargo tree --locked to examine target-specific dependencies. Do not force incompatible lockfile updates or dismiss unresolved security risks.
-- Follow SECURITY.md and NOTICE.md. Keep private credentials/runtime data out of Git and preserve licenses and attribution.
+- Follow the [public security policy](../SECURITY.md) and [attribution notice](../legal/NOTICE.md). Keep private credentials/runtime data out of Git and preserve licenses and attribution.
 
 ## Development priorities
 - Hi-Res optimization and current security maintenance are complete. Preserve the existing 6-worker, 1 MiB HTTP range configuration. No adaptive range or increased concurrency changes are authorized.

@@ -8,7 +8,7 @@ Contributions, bug reports, translations, and audio/UX improvements are welcome!
 
 - Keep commits focused and well-scoped.
 - Never commit API keys, cookies (`sp_dc`), extension `storage.json`, runtime `data/` files, or compiled `.exe` / `.zip` binaries.
-- All user-visible strings must go through `tr!(...)` keys in [`locales/en-US/`](locales/en-US/) (keep English keys complete so `cargo test i18n` stays green).
+- All user-visible strings must go through `tr!(...)` keys in [`locales/en-US/`](../locales/en-US/) (keep English keys complete so `cargo test i18n` stays green).
 
 ## Local Development & Checks (Windows x64)
 
@@ -30,14 +30,14 @@ cargo fetch --locked --manifest-path installer_win/Cargo.toml
 
 The script builds the application, runs installer tests and writes packages to `dist/`. The source ZIP uses Git HEAD. Commit intended source changes before packaging so that the archive matches the binaries.
 
-To bundle extensions, pass `-ExtensionsDir` pointing to the extensions directory from the revision pinned in [release.yml](.github/workflows/release.yml). Without that argument local packages omit starter extensions.
+To bundle extensions, pass `-ExtensionsDir` pointing to the extensions directory from the revision pinned in [release.yml](../.github/workflows/release.yml). Without that argument local packages omit starter extensions.
 
 ## Release checks
 
-Wait for the previous CI run to finish. Verify Windows, Ubuntu and macOS results and record them in [progress](docs/development/PROGRESS.md) and [tasks](docs/development/TASKS.md). For Windows changes, check a fresh profile, an upgrade with a saved level and existing data, and portable mode. Check that extension notices only appear in logs during playback, authentication and settings actions. Native application notifications should remain visible.
+Wait for the previous CI run to finish. Verify Windows, Ubuntu and macOS results and record them in [progress](development/PROGRESS.md) and [tasks](development/TASKS.md). For Windows changes, check a fresh profile, an upgrade with a saved level and existing data, and portable mode. Check that extension notices only appear in logs during playback, authentication and settings actions. Native application notifications should remain visible.
 
 Run **Release MusicKioku** on `main`. Leave publication off unless the owner has approved it separately. Check `BUILD.txt` and the release checksums. For a publication, verify the stable `MusicKioku` tag, all four public assets and their digests.
 
 ## License
 
-By contributing to this repository, you agree that your contributions are licensed under **[GPL-3.0-only](LICENSE)**. See [NOTICE.md](NOTICE.md) for upstream copyright and attribution.
+By contributing to this repository, you agree that your contributions are licensed under **[GPL-3.0-only](../LICENSE)**. See [NOTICE.md](legal/NOTICE.md) for upstream copyright and attribution.

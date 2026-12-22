@@ -16,7 +16,7 @@ Get-FileHash -Algorithm SHA256 .\MusicKioku-Setup.exe
 Get-Content .\SHA256SUMS.txt
 ```
 
-The stable download URLs are reused. Historical hashes in [STATUS.md](docs/STATUS.md) apply only to their recorded builds. Matching a digest confirms file integrity. If antivirus blocks a download, leave protection enabled and report the detection name, file hash if available and build reference. Redact signed download URLs and personal paths.
+The stable download URLs are reused. Historical hashes in [STATUS.md](STATUS.md) apply only to their recorded builds. Matching a digest confirms file integrity. If antivirus blocks a download, leave protection enabled and report the detection name, file hash if available and build reference. Redact signed download URLs and personal paths.
 
 ## Supported Releases
 
@@ -30,4 +30,4 @@ Please **do not** disclose security vulnerabilities in public GitHub issues, pul
 
 1. Use GitHub **Security › Advisories › Report a vulnerability** (Private Vulnerability Reporting) on this repository if enabled, or contact the maintainer privately before public disclosure.
 2. Include steps to reproduce, affected components (`src/audio.rs`, `src/spotify.rs`, `src/ext/`, etc.), and potential impact.
-3. Report MusicKioku-specific vulnerabilities through the [MusicKioku security page](https://github.com/Akai-Sin/MusicKioku/security). For vulnerabilities originating in upstream projects, consult [NOTICE.md](NOTICE.md) for the correct upstream repositories and follow their security reporting policies.
+3. Report MusicKioku-specific vulnerabilities through the [MusicKioku security page](https://github.com/Akai-Sin/MusicKioku/security). For vulnerabilities originating in upstream projects, consult [NOTICE.md](legal/NOTICE.md) for the correct upstream repositories and follow their security reporting policies.

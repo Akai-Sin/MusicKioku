@@ -17,8 +17,8 @@
 | Playback changes | [Audio](../architecture/AUDIO_ENGINE.md) |
 | Extension changes | [Extensions](../architecture/EXTENSIONS.md) |
 | Performance changes | [Performance](../architecture/PERFORMANCE.md) |
-| Security changes | [Security](../architecture/SECURITY.md) and the [public policy](../../SECURITY.md) when applicable |
+| Security changes | [Security](../architecture/SECURITY.md) and the [public policy](../SECURITY.md) when applicable |
 | Completed CI, including failures | [Progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) |
 | Real-world testing | [Progress](../development/PROGRESS.md) and [testing](../operations/TESTING.md) |
-| Publication | [Changelog](../../CHANGELOG.md) and [progress](../development/PROGRESS.md) |
+| Publication | [Changelog](../development/CHANGELOG.md) and [progress](../development/PROGRESS.md) |
 | Research | [Research](../development/RESEARCH.md) |
