@@ -124,25 +124,16 @@ class Github:
             "--target", sha, "--notes", notes, "--draft=false", "--prerelease=false")
 
 
-def release_notes(repo, sha, old, run_id, previous):
+def release_notes(repo, previous):
     root = f"https://github.com/{repo}"
-    provenance = (f"[Source commit]({root}/commit/{sha}) · "
-                  f"[Bundled extensions](https://github.com/vtungo7/ytm-rs-extensions/commit/{EXT}) · "
-                  f"[Windows packaging]({root}/actions/runs/{run_id})")
-    # Preserve the established feature/download/install/license sections.
-    # Replace stale change/provenance text instead of appending old build links.
     intro = "MusicKioku is a lightweight, native YouTube Music and Spotify desktop client built in Rust, focused on high-quality audio, smooth playback, and extensibility."
-    changes = (f"[Changes since the previous release]({root}/compare/{old}...{sha})"
-               if old and old != sha else f"[Browse source changes]({root}/commits/{sha})")
-    if old == sha and "## What's new" in previous:
-        # Retrying the same revision can preserve the existing change description.
-        section = previous.split("## What's new", 1)[1].split("## Features", 1)[0]
-        lines = [line for line in section.strip().splitlines()
-                 if not line.startswith("[Source commit]")]
-        if any(lines):
-            changes = "\n".join(lines).strip()
-    if "\n## Features" in previous:
-        tail = "## Features" + previous.split("\n## Features", 1)[1]
+    # GitHub may return CRLF. Drop old build details and change sections on retries too.
+    previous = previous.replace("\r\n", "\n")
+    features = re.search(r"^## Features[ \t]*$", previous, re.MULTILINE)
+    if features:
+        sections = re.split(r"(?m)(?=^##[ \t]+)", previous[features.start():])
+        tail = "".join(section for section in sections
+                       if not re.match(r"##[ \t]+what['’]s[ \t]+new[ \t]*(?:\n|$)", section, re.I)).rstrip()
         # Older releases link to the former root-level attribution file.
         tail = tail.replace(f"({root}/blob/main/NOTICE.md)", f"({root}/blob/main/docs/legal/NOTICE.md)")
     else:
@@ -166,7 +157,7 @@ Run the installer or extract the portable ZIP and launch MusicKioku.exe. Back up
 [GPL-3.0-only]({root}/blob/main/LICENSE). See [NOTICE.md]({root}/blob/main/docs/legal/NOTICE.md) for upstream acknowledgements.
 
 MusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify."""
-    return f"{intro}\n\n## What's new\n\n{changes}\n\n{provenance}\n\n{tail}"
+    return f"{intro}\n\n{tail}"
 
 
 def remote_assets(release):
@@ -177,14 +168,14 @@ def remote_assets(release):
     return result
 
 
-def publish(github, directory, sha, expected, repo, run_id):
+def publish(github, directory, sha, expected, repo):
     require(github.ref(MAIN_REF) == sha, "main advanced; rebuild before publishing")
     old = github.ref(TAG_REF)
     release = github.current_release()
     if release:
         require(old or release.get("draft"), "Existing public release has no stable tag")
         remote_assets(release)
-    notes = release_notes(repo, sha, old, run_id, (release or {}).get("body") or "")
+    notes = release_notes(repo, (release or {}).get("body") or "")
     if not release:
         require(not old or old == sha, "Existing tag without release targets a different commit")
         github.move_tag(old, sha)
@@ -222,7 +213,7 @@ def main():
     require(run("git", "rev-parse", "HEAD") == sha, "Publisher checkout mismatch")
     expected = verify_local(directory, sha)
     publish(Github(os.environ["GITHUB_REPOSITORY"]), directory, sha, expected,
-            os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"])
+            os.environ["GITHUB_REPOSITORY"])
 
 
 if __name__ == "__main__":

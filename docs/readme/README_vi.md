@@ -93,7 +93,7 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 - **Bộ đệm bài kế tiếp:** Thông tin bài hát hiển thị tiến độ và dung lượng bộ đệm bài sắp phát khi có dữ liệu.
 
 ### 5. Kho Extension & Bảo mật dữ liệu
-- **Cài Extension từ link Git:** Hỗ trợ thêm extension qua URL **GitHub / GitLab / Codeberg**, sắp xếp thứ tự ưu tiên nguồn và mở popup xác thực WebView2 tự động.
+- **Cài extension từ Git:** Bạn có thể thêm extension từ **GitHub, GitLab hoặc Codeberg** và sắp xếp thứ tự ưu tiên nguồn. Khi được phép, ứng dụng tự xác thực trong nền. Cửa sổ WebView2 chỉ mở khi bạn yêu cầu đăng nhập.
 - **An toàn dữ liệu cá nhân:** Cookie Google & `sp_dc` Spotify được lưu trong **Windows Credential Manager / System Keyring**. Trên hệ Unix, ứng dụng có thể dùng tệp cục bộ chỉ chủ sở hữu có quyền truy cập khi Keyring không khả dụng. Dữ liệu runtime được lưu cục bộ và các thư mục dữ liệu được loại trừ bởi `.gitignore`.
 
 ---

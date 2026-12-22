@@ -52,27 +52,54 @@ class FakeGithub:
 
 class ReleaseTests(unittest.TestCase):
     def publish(self, gh):
-        p.publish(gh, Path("."), NEW, EXPECTED, REPO, "42")
+        p.publish(gh, Path("."), NEW, EXPECTED, REPO)
 
     def test_notice_link_in_new_and_preserved_release_notes(self):
         root = f"https://github.com/{REPO}/blob/main"
         old = f"[NOTICE.md]({root}/NOTICE.md)"
         current = f"[NOTICE.md]({root}/docs/legal/NOTICE.md)"
-        fresh = p.release_notes(REPO, NEW, OLD, "42", "")
+        fresh = p.release_notes(REPO, "")
         self.assertIn(current, fresh)
         previous = f"Intro\n## Features\nExisting text\n## License\n{old}"
-        for tag in (OLD, NEW):
-            notes = p.release_notes(REPO, NEW, tag, "42", previous)
-            self.assertTrue(notes.endswith(f"## Features\nExisting text\n## License\n{current}"))
-            self.assertNotIn(old, notes)
+        notes = p.release_notes(REPO, previous)
+        self.assertTrue(notes.endswith(f"## Features\nExisting text\n## License\n{current}"))
+        self.assertNotIn(old, notes)
+
+    def test_notes_keep_public_sections_and_downloads_on_first_publish_and_retry(self):
+        gh = FakeGithub(old="", existing=False)
+        self.publish(gh)
+        notes = gh.release["body"]
+        self.assertEqual([line for line in notes.splitlines() if line.startswith("## ")],
+                         ["## Features", "## Downloads", "## Installation", "## License"])
+        for asset in p.ASSETS:
+            self.assertIn(f"https://github.com/{REPO}/releases/download/{p.TAG}/{asset}", notes)
+        self.assertNotIn("/commits/", notes)
+        self.publish(gh)
+        self.assertEqual(gh.release["body"], notes)
+
+    def test_update_and_retry_remove_legacy_changes_without_losing_custom_text(self):
+        fresh = p.release_notes(REPO, "")
+        custom = fresh.replace("## Features", "## Features\n- Custom feature")
+        for heading in ("## What's new", "## What’s New"):
+            legacy = f"{heading}\nOld notes\n[Source commit](old)\n\n"
+            for location in ("## Features", "## Installation", None):
+                for tag in (OLD, NEW):
+                    with self.subTest(heading=heading, location=location, tag=tag):
+                        gh = FakeGithub(old=tag)
+                        body = (custom.replace(location, legacy + location) if location
+                                else custom + "\n\n" + legacy)
+                        gh.release["body"] = body.replace("\n", "\r\n")
+                        self.publish(gh)
+                        self.assertEqual(gh.release["body"], custom)
 
     def test_existing_release_moves_tag_after_asset_verification(self):
         gh = FakeGithub()
         self.publish(gh)
         self.assertEqual(gh.calls[:4], [("upload", n) for n in p.ASSETS])
         self.assertEqual(gh.calls[4:], [("tag", OLD, NEW), ("finalize", NEW)])
-        self.assertIn(NEW, gh.release["body"])
-        self.assertIn("compare/" + OLD + "..." + NEW, gh.release["body"])
+        self.assertNotIn("/compare/", gh.release["body"])
+        self.assertNotIn("## What's new", gh.release["body"])
+        self.assertEqual(gh.release["body"], p.release_notes(REPO, ""))
 
     def test_checksum_mismatch_does_not_move_existing_tag(self):
         gh = FakeGithub()
