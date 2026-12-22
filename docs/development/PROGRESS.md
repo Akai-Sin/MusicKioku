@@ -1,5 +1,18 @@
 # Desktop progress
 
+## 2026-12-23 · Windows x64 publication
+
+[Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) from `b5e281728b722b6c7f6b124c90644bdcb8dfaa38` with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 947 application tests and four installer tests with no failures and 48 ignored application tests. The stable tag and all four asset digests matched the build. The published description retains the established feature, download, installation and license sections. No real-world latency measurements were reported.
+
+| Public file | SHA-256 |
+| --- | --- |
+| `MusicKioku-Portable.zip` | `cc7eaa60bd34ce2001ddf51df29018ebca4efd07fccf844361b528d6eda29821` |
+| `MusicKioku-Setup.exe` | `7e8a7bda3d987ebf27f1f872cdd156d8ef8128a861ab8955c595c1f1362ebd65` |
+| `MusicKioku-Source.zip` | `67d4763b7e4d1ecd188058c7a292bfa15cbfd5e9058c36a6ed734da7ef672ea0` |
+| `SHA256SUMS.txt` | `8d0b81906905b7b5852f6570c6a68feffa7b6c850e1c45dca556f57322843d4d` |
+
+The [build archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283/artifacts/17578857533) has SHA-256 `78817b94c1fba79c86bd2b8dfa9bf7cdc575fdc4d26cc6c87cd8804ac937ab5c`. Publication is complete.
+
 ## 2026-12-23 · Extension Resolution merged
 
 [CI #82](https://github.com/Akai-Sin/MusicKioku/actions/runs/51130364716) passed on the documentation update at `d7ae6da64ae50c3e8b588945d1a1c5acbedd8b9f`. Windows passed 947 tests, Ubuntu 946 and macOS 940. All platforms had zero failures and 48 ignored tests each. Ubuntu passed eight offline publication tests. Preview packaging was skipped on main. The approved release was ready to build.

@@ -7,6 +7,6 @@
 | Complete | Hi-Res transfer and HTTP 200 handling | [Regression evidence](RESEARCH.md) |
 | Complete | Windows defaults and log-only extension notices | [Release #15 and CI #75](PROGRESS.md) |
 | Maintenance on request | Dependencies and GTK3 backport | During authorized maintenance record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md). |
-| Merged | Extension Resolution | [CI #81](https://github.com/Akai-Sin/MusicKioku/actions/runs/51129194057) and [CI #82](https://github.com/Akai-Sin/MusicKioku/actions/runs/51130364716) passed after approval. Verify the authorized Windows release and record the result in [progress](PROGRESS.md). |
+| Complete | Extension Resolution | [CI #81](https://github.com/Akai-Sin/MusicKioku/actions/runs/51129194057) and [CI #82](https://github.com/Akai-Sin/MusicKioku/actions/runs/51130364716) passed after approval. [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) published. See [verification](PROGRESS.md). |
 
 After CI, reconcile this list with [progress](PROGRESS.md). A failed run needs its actual failing job and next corrective action. A pending owner decision stays pending until the owner responds.

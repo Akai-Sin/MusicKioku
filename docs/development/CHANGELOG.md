@@ -4,6 +4,7 @@ Numbers below identify GitHub Actions runs. Public downloads reuse the MusicKiok
 
 | Publication | Verified scope |
 | --- | --- |
+| [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) | Extension Resolution skips unnecessary catalog work, shares identical concurrent lookups and stops reading direct audio probes after eight bytes. |
 | [Release #15](https://github.com/Akai-Sin/MusicKioku/actions/runs/50397922526) | All extension notices go to logs. Interactive sign-in and native messages remain available. |
 | [Release #14](https://github.com/Akai-Sin/MusicKioku/actions/runs/49943490181) | Windows folder casing, saved volume compatibility, initial volume and extension notices. |
 | [Release #13](https://github.com/Akai-Sin/MusicKioku/actions/runs/49202433182) | Corrected MSYS2 UCRT64 configuration for Windows packaging. |
