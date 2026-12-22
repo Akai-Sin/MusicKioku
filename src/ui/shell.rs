@@ -508,26 +508,25 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         ui.spacing_mut().item_spacing.x = 0.0;
         ui.add_space(4.0 + shift);
         menu_button(app, ui);
-        ui.add_space(8.0);
+        ui.add_space(4.0);
         ui.multiply_opacity(a);
-        let is_sp = app.platform == super::Platform::Spotify;
-        let (r, _) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::hover());
-        if is_sp {
-            super::transfer::badge(ui, r);
-        } else {
-            ui.painter().circle_filled(r.center(), 16.0, theme::RED);
-            ui.painter().circle_stroke(r.center(), 9.5, egui::Stroke::new(1.6, Color32::WHITE));
-            widgets::play_triangle(ui, r.center() + vec2(0.5, 0.0), 4.6, Color32::WHITE);
+        // Size against the expanded sidebar so the brand only fades during collapse.
+        let mascot_w = (full_w * 0.20).min(46.0);
+        let (r, _) = ui.allocate_exact_size(vec2(mascot_w, 32.0), Sense::hover());
+        let mascot = Rect::from_center_size(r.center(), vec2(mascot_w, mascot_w * 0.625));
+        egui::Image::from_bytes("bytes://sidebar-cat.png", include_bytes!("../../assets/sidebar-cat.png").as_slice())
+            .paint_at(ui, mascot);
+        ui.add_space(6.0);
+        let available = full_w - (ui.cursor().left() - head_rect.left());
+        let wordmark = |size| ui.painter().layout_no_wrap("MusicKioku".to_owned(), theme::bold(size), theme::text());
+        let mut name = wordmark(20.0);
+        if name.size().x > available {
+            name = wordmark((20.0 * (available - 1.0) / name.size().x).floor().max(12.0));
         }
-        ui.add_space(8.0);
-        let logo = app.look().app.top_bar.clone();
-        let text_r = if is_sp {
-            ui.label(egui::RichText::new("Spotify").font(theme::bold(21.0)).color(theme::text())).rect
-        } else if logo.logo_text.is_empty() {
-            ui.label(egui::RichText::new("Music").font(theme::bold(22.0)).color(theme::text())).rect
-        } else {
-            logo_name(ui, &logo, app.accent_color())
-        };
+        let (text_r, _) = ui.allocate_exact_size(name.size(), Sense::hover());
+        ui.painter().galley(text_r.min, name, theme::text());
+
+        let is_sp = app.platform == super::Platform::Spotify;
         let home_target = if is_sp { Page::SpotifyHome } else { Page::Home };
         let home_label = if is_sp { crate::tr!("spotify-home-title") } else { crate::tr!("settings-home") };
         let resp = ui.interact(r.union(text_r), ui.scope_id().with("logo-home"), if collapsed { Sense::hover() } else { Sense::click() });
