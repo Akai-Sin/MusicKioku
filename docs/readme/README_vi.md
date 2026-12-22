@@ -1,6 +1,7 @@
 <div align="center">
   <img src="../../assets/icon/icon.png" alt="MusicKioku logo" width="108">
   <h1>MusicKioku</h1>
+  <p><strong>Trạng thái</strong> · Đã phát hành bản chính thức, đang phát triển</p>
   <hr>
   <p><strong>Trình phát nhạc native cho YouTube Music &amp; Spotify hỗ trợ Bit-Perfect Audio, AutoMix &amp; Lossless FLAC.</strong></p>
   <p>Viết bằng Rust với <code>egui</code> và <code>rodio</code> — không dùng Electron, khớp sample-rate phần cứng trực tiếp, Queue Mix thông minh và kho Extension cài từ Git.</p>

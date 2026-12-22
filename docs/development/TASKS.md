@@ -7,6 +7,6 @@
 | Complete | Hi-Res transfer and HTTP 200 handling | [Regression evidence](RESEARCH.md) |
 | Complete | Windows defaults and log-only extension notices | [Release #15 and CI #75](PROGRESS.md) |
 | Maintenance on request | Dependencies and GTK3 backport | During authorized maintenance record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md). |
-| Deferred | Extension Resolution | Wait for an explicit owner request before branching, profiling or implementation. |
+| In development | Extension Resolution | [CI #79](https://github.com/Akai-Sin/MusicKioku/actions/runs/50975839344) at `5fa6bbe01fb3a2bb21ab6bc2b6218823fceb6db5` passed on all three platforms. [Preview verification](https://github.com/Akai-Sin/MusicKioku/pull/17/checks) covers packaging. Await the owner’s real-world latency, fallback and playback checks before approval. No merge or publication. |
 
 After CI, reconcile this list with [progress](PROGRESS.md). A failed run needs its actual failing job and next corrective action. A pending owner decision stays pending until the owner responds.

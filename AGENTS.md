@@ -1,6 +1,6 @@
 # MusicKioku Desktop · agent guide
 
-Work in Akai-Sin/MusicKioku, the Rust desktop client. Preserve existing user data, UI, playback and extension compatibility. Keep main stable. Wait for prior CI before pushing. Merge requires explicit owner approval. Publication requires a separate request. Extension Resolution is deferred.
+Work in Akai-Sin/MusicKioku, the Rust desktop client. Preserve existing user data, UI, playback and extension compatibility. Keep main stable. Wait for prior CI before pushing. Merge requires explicit owner approval. Publication requires a separate request. Extension Resolution is in experimental development. Keep the preview isolated until the owner tests and approves it.
 
 ## Read first
 

@@ -6,15 +6,16 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use tokio::sync::OnceCell;
 
 const MAX_CACHE_ENTRIES: usize = 2000;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(6);
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "camelCase")]
 pub struct TrackQuery {
     #[serde(default)]
@@ -45,7 +46,36 @@ pub struct CatalogMeta {
     pub explicit: Option<bool>,
 }
 
+// A weak entry joins concurrent lookups only. It cannot turn a transient
+// catalog failure into a cached miss or keep a cancelled request running.
+#[derive(Default)]
+struct PendingLookups {
+    entries: Mutex<HashMap<TrackQuery, Weak<OnceCell<Option<CatalogMeta>>>>>,
+}
+
+impl PendingLookups {
+    async fn run<F>(&self, query: &TrackQuery, fetch: F) -> Option<CatalogMeta>
+    where
+        F: Future<Output = Option<CatalogMeta>>,
+    {
+        let cell = {
+            let mut entries = self.entries.lock().unwrap();
+            if let Some(active) = entries.get(query).and_then(Weak::upgrade) {
+                active
+            } else {
+                entries.retain(|_, entry| entry.strong_count() != 0);
+                let active = Arc::new(OnceCell::new());
+                entries.insert(query.clone(), Arc::downgrade(&active));
+                active
+            }
+        };
+        // If the initializer is cancelled, a waiting caller can take over.
+        cell.get_or_init(|| fetch).await.clone()
+    }
+}
+
 pub struct Client {
+    pending: PendingLookups,
     http: reqwest::Client,
     cache_path: PathBuf,
     cache: Mutex<HashMap<String, Option<CatalogMeta>>>,
@@ -61,6 +91,7 @@ impl Client {
         Self {
             http,
             cache_path,
+            pending: PendingLookups::default(),
             cache: Mutex::new(cache),
         }
     }
@@ -73,6 +104,10 @@ impl Client {
             return Ok(hit);
         }
 
+        Ok(self.pending.run(query, self.fetch_and_cache(query, key)).await)
+    }
+
+    async fn fetch_and_cache(&self, query: &TrackQuery, key: String) -> Option<CatalogMeta> {
         let mut meta = None;
         if let Some(vid) = query.video_id.as_deref().filter(|id| is_youtube_id(id)) {
             meta = self.lookup_via_songlink(vid).await.ok().flatten();
@@ -97,7 +132,7 @@ impl Client {
                 }
             }
         }
-        Ok(meta)
+        meta
     }
 
     async fn lookup_via_songlink(&self, video_id: &str) -> anyhow::Result<Option<CatalogMeta>> {
@@ -307,6 +342,41 @@ fn pick_best_deezer_candidate(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn identical_catalog_lookups_share_one_fetch_but_misses_can_retry() {
+        let pending = PendingLookups::default();
+        let q = TrackQuery { title: "Example".into(), ..Default::default() };
+        let count = std::cell::Cell::new(0);
+        let fetch = || async {
+            count.set(count.get() + 1);
+            tokio::task::yield_now().await;
+            None
+        };
+        let (a, b, c) = tokio::join!(
+            pending.run(&q, fetch()), pending.run(&q, fetch()), pending.run(&q, fetch())
+        );
+        assert!(a.is_none() && b.is_none() && c.is_none());
+        assert_eq!(count.get(), 1);
+        pending.run(&q, fetch()).await;
+        assert_eq!(count.get(), 2);
+    }
+
+    #[tokio::test]
+    async fn catalog_lookups_isolate_different_versions_and_survive_cancellation() {
+        let pending = PendingLookups::default();
+        let q = TrackQuery { title: "Example".into(), duration_ms: Some(100_000), ..Default::default() };
+        let other = TrackQuery { duration_ms: Some(200_000), ..q.clone() };
+        let cx = &mut std::task::Context::from_waker(std::task::Waker::noop());
+        let mut first = Box::pin(pending.run(&q, std::future::pending()));
+        assert!(first.as_mut().poll(cx).is_pending());
+        let mut waiter = Box::pin(pending.run(&q, async { None }));
+        assert!(waiter.as_mut().poll(cx).is_pending());
+        let mut different = Box::pin(pending.run(&other, async { None }));
+        assert!(different.as_mut().poll(cx).is_ready());
+        drop(first);
+        assert!(waiter.as_mut().poll(cx).is_ready());
+    }
 
     #[test]
     fn cleans_youtube_suffixes_and_picks_matching_duration() {

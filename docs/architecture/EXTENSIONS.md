@@ -13,3 +13,9 @@
 [Runtime](../../src/ext/runtime.rs) defines a 6 s boot timeout and HTTP defaults of 8 s with a 30 s cap. Hook deadlines depend on the caller. Background verification failures can defer retries through `defer_background_retry`. These timers serve different operations.
 
 Extension notices go to logs, including background verification. Preserve requested sign-in windows. Treat scripts, HTTP access, saved settings and webview profiles as [security boundaries](SECURITY.md). Test with the [pinned bundle](../operations/BUILD.md) before attributing a change to the desktop host.
+
+## Experimental resolution changes
+
+Playback and strict downloads check for eligible sources before catalog enrichment and check the current selection again at dispatch. Simultaneous identical catalog queries share an in-flight lookup. If its initializer is cancelled, another waiter can take over. This does not cache stream URLs or change the on-disk cache format.
+
+For ambiguous direct URLs, the signature probe retains at most eight bytes and stops reading once they are available, even on HTTP 200. Normal audio transfers, source ranking, pinned selection, timeouts and lossy fallback policy remain unchanged.

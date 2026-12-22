@@ -1,6 +1,7 @@
 <div align="center">
   <img src="assets/icon/icon.png" alt="MusicKioku logo" width="108">
   <h1>MusicKioku</h1>
+  <p><strong>Status</strong> · Officially released, in active development</p>
   <hr>
   <p><strong>Native YouTube Music &amp; Spotify desktop client with Bit-Perfect audio, AutoMix &amp; Lossless FLAC extensions.</strong></p>
   <p>Built in Rust with <code>egui</code> and <code>rodio</code>. No Electron, hardware-matched audio output, smart queue mixes, and native Git-repo extension support.</p>
