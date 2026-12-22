@@ -1,5 +1,19 @@
 # Desktop progress
 
+## 2026-12-23 · Sidebar Windows x64 preview
+
+[Draft PR #19](https://github.com/Akai-Sin/MusicKioku/pull/19) enabled the existing preview job for the sidebar branch. [CI #86](https://github.com/Akai-Sin/MusicKioku/actions/runs/51184687880) passed on `944b111ef5bdfae4c52e82479ba09f5ed3141437` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 947 tests, Ubuntu 946 and macOS 940. Each platform had zero failures and 48 ignored tests. The 10 offline publication tests and four installer tests passed.
+
+The downloaded [preview archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51184687880/artifacts/17604422363) matched the GitHub digest. Both executables are x64 and all 13 embedded installer files matched the portable build. The application contains the sidebar PNG. Both executables retain all seven original icon frames. The eight extension files matched Release #16.
+
+| Preview file | SHA-256 |
+| --- | --- |
+| Archive | `2c9f7c2a00e3ef6c123afd6a41a3299b4af76f34ee94f13a17921597e32f37c9` |
+| MusicKioku-Setup.exe | `111d5fc62654846e2dcee5d97d0f8d9960e05aa9e9ed68aafa50948ce53b2c91` |
+| MusicKioku-Portable.zip | `afe45168418477fdc68174a663e0f729a5429ff3b887edca08c13cdb48f9d811` |
+
+Owner review in the running app is pending. Check both service selections, the header’s home action and a narrow sidebar. No merge or publication has been requested.
+
 ## 2026-12-23 · Sidebar branding
 
 The `ui/musickioku-sidebar-brand` branch uses a transparent sleeping cat and the MusicKioku name in the expanded sidebar for both services. The existing service switcher, home destinations and desktop icon are unchanged.
