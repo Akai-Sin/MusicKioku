@@ -2,6 +2,10 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
+## 2026-12-23 · Documentation policy
+
+The owner requested the [documentation rule](../agent/RULES.md#documentation-after-merge) on main. [CI #90](https://github.com/Akai-Sin/MusicKioku/actions/runs/51249505875) passed at `91ca263161d68ef8e42f3869ce18f45ef06c826a`. Windows passed 948 tests, Ubuntu 947 and macOS 941. Each platform had zero failures and 48 ignored tests. All ten offline publisher tests passed. The preview installer was skipped on main. This documentation change leaves Release #18 unchanged.
+
 ## 2026-12-23 · Pixel Midnight Memory published
 
 [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) updated the [stable Windows x64 release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) at `4e90e0220426b9aefa3ce892c1e49b3a4e84fa05` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 948 application tests and four installer tests with zero failures and 48 ignored application tests. The publisher verified the tag and all four asset digests.
