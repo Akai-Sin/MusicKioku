@@ -1,5 +1,9 @@
 # Desktop progress
 
+## 2026-12-23 · Pixel Midnight Memory merged
+
+The owner approved merging [PR #20](https://github.com/Akai-Sin/MusicKioku/pull/20) and updating the stable release. [CI #89](https://github.com/Akai-Sin/MusicKioku/actions/runs/51238554804) passed on main at `4cecba9b3daacfac34870304dd5b70ac04ce19fb`. Windows passed 948 tests, Ubuntu 947 and macOS 941. Each platform had zero failures and 48 ignored tests. All ten offline publisher tests passed. Preview packaging was skipped on main. The next step at this checkpoint was the authorized Windows x64 release.
+
 ## 2026-12-23 · Pixel Midnight Memory Windows preview
 
 [PR #20](https://github.com/Akai-Sin/MusicKioku/pull/20) updates the sidebar, default application and installer icons, both README logos, site artwork and Discord badge. Explicit alternative icons and service selectors remain available.
@@ -14,7 +18,7 @@ The [preview archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/512178
 | MusicKioku-Setup.exe | `583ec2c0b150b6c8f42d625110f941e2278eca9d5486ca806f2461c3b7c1b419` |
 | MusicKioku-Portable.zip | `4adc992214dfdf20254c63af078bbe19f46248ec8211d358076445b1a52a654f` |
 
-Manual Windows review of the installer, Explorer, shortcuts, taskbar, tray and both sidebar views is pending. The public Discord badge URL uses main, so the new remote image will appear there only after merge. Release #17 remains unchanged.
+At preview time, Release #17 was current and the public Discord badge still referenced the previous image on main. The owner reviewed simulated layouts. Native Windows visual inspection was not independently verified.
 
 ## 2026-12-23 · Windows x64 publication
 
