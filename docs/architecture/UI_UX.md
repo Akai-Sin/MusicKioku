@@ -19,6 +19,6 @@ The [sidebar](../../src/ui/shell.rs) draws the [96 px mascot](../../assets/sideb
 
 ## README screenshots
 
-The [English](../../README.md#screenshots) and [Vietnamese](../readme/README_vi.md#hình-ảnh-demo) READMEs share [six PNGs](../screenshots/). The lead image shows JANE DOE. The gallery shows Spotify Home, queue mixes, playback settings, song information and installed extensions. The current captures use the Linux desktop app, default theme and sample data. They document the layout. See [manual Windows checks](../operations/TESTING.md#manual-windows-checks) for the separate Windows review.
+The [English](../../README.md#screenshots) and [Vietnamese](../readme/README_vi.md#hình-ảnh-demo) READMEs share [six PNGs](../screenshots/). The lead image shows JANE DOE. The five gallery screenshots were captured with YouTube Music selected. They show Home, queue mixes, playback settings, song information and installed extensions. The current captures use the Linux desktop app, default theme and sample data. They document the layout. See [manual Windows checks](../operations/TESTING.md#manual-windows-checks) for the separate Windows review.
 
 Compare against [expected behavior](../product/BEHAVIOR.md). Record manual observations separately from [automated tests](../operations/TESTING.md).

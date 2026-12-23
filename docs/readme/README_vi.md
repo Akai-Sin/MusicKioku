@@ -116,9 +116,9 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ## Hình ảnh Demo
 
-**Trang chủ Spotify · Đề xuất J-Pop**
+**Trang chủ YouTube Music · Đề xuất J-Pop**
 
-![Trang chủ Spotify · Đề xuất J-Pop](../screenshots/spotify-home.png)
+![Trang chủ YouTube Music · Đề xuất J-Pop](../screenshots/youtube-music-home.png)
 
 **Hàng chờ và chế độ mix · アイドル (YOASOBI)**
 
@@ -136,7 +136,7 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store.png)
 
-*Cả sáu ảnh được chụp trực tiếp trong MusicKioku trên Linux với giao diện mặc định. Thư viện nhạc, lời bài hát và thông số phát nhạc dùng dữ liệu mẫu. Ảnh bìa lấy từ Apple Music.*
+*Năm ảnh trong mục này được chụp khi chọn YouTube Music. Cả sáu ảnh đều được chụp trực tiếp trong MusicKioku trên Linux với giao diện mặc định. Thư viện nhạc, lời bài hát và thông số phát nhạc dùng dữ liệu mẫu. Ảnh bìa lấy từ Apple Music.*
 
 ---
 

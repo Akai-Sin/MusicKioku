@@ -119,9 +119,9 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ## Screenshots
 
-**Spotify Home · J-Pop recommendations**
+**YouTube Music Home · J-Pop recommendations**
 
-![Spotify Home · J-Pop recommendations](docs/screenshots/spotify-home.png)
+![YouTube Music Home · J-Pop recommendations](docs/screenshots/youtube-music-home.png)
 
 **Up Next and queue mix modes · アイドル by YOASOBI**
 
@@ -139,7 +139,7 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ![Extension Store · Installed extensions](docs/screenshots/extension-store.png)
 
-*MusicKioku captured these six screens on Linux using the default theme and sample data for the music library, lyrics and playback. Cover art comes from Apple Music.*
+*The five screenshots in this section show MusicKioku with YouTube Music selected. All six captures use the default theme on Linux and sample data for the music library, lyrics and playback. Cover art comes from Apple Music.*
 
 ---
 
