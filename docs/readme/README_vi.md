@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="../screenshots/hero-demo.png" alt="Giao diện chính MusicKioku đang phát nhạc cùng lời bài hát và bộ chuyển đổi YouTube Music / Spotify" width="100%">
+  <img src="../screenshots/hero-demo.png" alt="Mô phỏng màn hình phát JANE DOE của Kenshi Yonezu và Hikaru Utada với lời bài hát tiếng Nhật" width="100%">
 </p>
 
 ---
@@ -102,45 +102,27 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ## Hình ảnh Demo
 
-<p align="center">
-  <img src="../../assets/sidebar-cat.png" width="32" height="32" align="middle" alt="Pixel Midnight Memory"> <strong>MusicKioku</strong>
-</p>
+**Trang chủ Spotify · Đề xuất J-Pop**
 
-Pixel Midnight Memory là biểu tượng mặc định. Nếu bạn đã chọn biểu tượng khác trong **Cài đặt → Biểu tượng ứng dụng**, lựa chọn đó vẫn được giữ khi nâng cấp. Tiêu đề thanh bên và biểu tượng nhúng trong các tệp EXE vẫn dùng hình mèo pixel.
+![Trang chủ Spotify · Đề xuất J-Pop](../screenshots/spotify-home.png)
 
-<details>
-<summary>Ảnh từ bản trước · Một số ảnh vẫn hiển thị logo Spotify ở vị trí nay là MusicKioku</summary>
+**Hàng chờ và chế độ mix · アイドル (YOASOBI)**
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="../screenshots/spotify-home.png" alt="Trang chủ Spotify, Tìm kiếm và Đề xuất Radio" width="100%"><br>
-      <sub><b>Spotify Home, Tìm kiếm &amp; Đề xuất bài tiếp theo</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="../screenshots/queue-mix-modes.png" alt="Các chế độ Mix trong Hàng chờ Up Next" width="100%"><br>
-      <sub><b>Queue Mix Modes (AI Mix, Artist, Album, Mood, Genre)</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="../screenshots/audio-bitperfect-automix.png" alt="Cài đặt Bit-Perfect và AutoMix" width="100%"><br>
-      <sub><b>Bit-Perfect Audio &amp; AutoMix / Crossfade</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="../screenshots/song-info-stream.png" alt="Thông tin bài hát và đổi luồng phát" width="100%"><br>
-      <sub><b>Song Info &amp; Đổi luồng khi đang phát</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2">
-      <img src="../screenshots/extension-store.png" alt="Kho Extension và ưu tiên nguồn Lossless" width="60%"><br>
-      <sub><b>Kho Extension từ link Repo Git &amp; Độ ưu tiên nguồn</b></sub>
-    </td>
-  </tr>
-</table>
+![Hàng chờ và chế độ mix · アイドル (YOASOBI)](../screenshots/queue-mix-modes.png)
 
-</details>
+**Cài đặt phát nhạc · AutoMix và chuyển tiếp giữa các bài**
+
+![Cài đặt phát nhạc · AutoMix và chuyển tiếp giữa các bài](../screenshots/audio-bitperfect-automix.png)
+
+**Thông tin bài hát và chuyển nguồn · 残響散歌 (Aimer)**
+
+![Thông tin bài hát và chuyển nguồn · 残響散歌 (Aimer)](../screenshots/song-info-stream.png)
+
+**Tiện ích mở rộng và thứ tự ưu tiên nguồn nhạc**
+
+![Tiện ích mở rộng và thứ tự ưu tiên nguồn nhạc](../screenshots/extension-store.png)
+
+*Các ảnh mô phỏng giao diện sử dụng ảnh bìa từ Apple Music và Shazam. Thông số phát nhạc chỉ mang tính minh họa.*
 
 ---
 
@@ -158,6 +140,8 @@ Hiện tại bản phát hành dựng sẵn dành cho Windows x64. Linux và mac
 ---
 
 ## Cài đặt và cập nhật trên Windows
+
+Pixel Midnight Memory là biểu tượng mặc định. Nếu bạn đã chọn biểu tượng khác trong **Cài đặt → Biểu tượng ứng dụng**, lựa chọn đó vẫn được giữ khi nâng cấp. Tiêu đề thanh bên và biểu tượng nhúng trong các tệp EXE vẫn dùng hình mèo pixel.
 
 Bộ cài mặc định dùng thư mục `%LOCALAPPDATA%\MusicKioku` và lưu dữ liệu tại `%APPDATA%\MusicKioku\data`. Khi nâng cấp, bộ cài thử đổi tên các thư mục mặc định cũ từ `musickioku` thành `MusicKioku` tại chỗ. Bản Portable vẫn lưu dữ liệu trong thư mục `data` bên cạnh ứng dụng.
 

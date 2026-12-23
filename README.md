@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero-demo.png" alt="MusicKioku hero showcase showing Now Playing, synced lyrics, and dual-service workspace" width="100%">
+  <img src="docs/screenshots/hero-demo.png" alt="Now Playing preview of JANE DOE by Kenshi Yonezu and Hikaru Utada with Japanese lyrics" width="100%">
 </p>
 
 ---
@@ -116,45 +116,27 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ## Screenshots
 
-<p align="center">
-  <img src="assets/sidebar-cat.png" width="32" height="32" align="middle" alt="Pixel Midnight Memory"> <strong>MusicKioku</strong>
-</p>
+**Spotify Home · J-Pop recommendations**
 
-Pixel Midnight Memory is the default app icon. Upgrades preserve your choice in **Settings → App icon**. The sidebar and the icons embedded in the application and installer files keep the pixel cat.
+![Spotify Home · J-Pop recommendations](docs/screenshots/spotify-home.png)
 
-<details>
-<summary>Earlier screenshots · Some show the Spotify logo where MusicKioku now appears</summary>
+**Up Next and queue mix modes · アイドル by YOASOBI**
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/spotify-home.png" alt="Spotify Home, Search and Radio Recommendations" width="100%"><br>
-      <sub><b>Spotify Home, Search &amp; Radio Autoplay</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/queue-mix-modes.png" alt="Queue Mix Modes in Up Next" width="100%"><br>
-      <sub><b>In-Queue Mix Modes (AI Mix, Artist, Album, Mood, Genre)</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/audio-bitperfect-automix.png" alt="Bit-Perfect Audio and Spotify-Style AutoMix Settings" width="100%"><br>
-      <sub><b>Bit-Perfect Mode &amp; AutoMix / Crossfade Controls</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/song-info-stream.png" alt="Song Info Stream Inspector and Live Source Switching" width="100%"><br>
-      <sub><b>Song Info Specs &amp; Mid-Playback Stream Switcher</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2">
-      <img src="docs/screenshots/extension-store.png" alt="Extension Repo Store and Source Priority Routing" width="60%"><br>
-      <sub><b>Extension Repo Store &amp; Multi-Source Priority Routing</b></sub>
-    </td>
-  </tr>
-</table>
+![Up Next and queue mix modes · アイドル by YOASOBI](docs/screenshots/queue-mix-modes.png)
 
-</details>
+**Playback settings · AutoMix and crossfade**
+
+![Playback settings · AutoMix and crossfade](docs/screenshots/audio-bitperfect-automix.png)
+
+**Song info and live source switching · 残響散歌 by Aimer**
+
+![Song info and live source switching · 残響散歌 by Aimer](docs/screenshots/song-info-stream.png)
+
+**Extensions and source priority**
+
+![Extensions and source priority](docs/screenshots/extension-store.png)
+
+*These interface previews use cover art from Apple Music and Shazam. Playback data is illustrative.*
 
 ---
 
@@ -175,6 +157,8 @@ Prebuilt releases currently target Windows x64. Linux and macOS remain in the so
 ---
 
 ## Windows profiles and updates
+
+Pixel Midnight Memory is the default app icon. Upgrades preserve your choice in **Settings → App icon**. The sidebar and the icons embedded in the application and installer files keep the pixel cat.
 
 The installer uses `%LOCALAPPDATA%\MusicKioku` for the default installation and `%APPDATA%\MusicKioku\data` for the installed profile. Setup attempts to correct the spelling of existing lowercase default folders in place. Portable profiles keep their local `data` folder.
 
