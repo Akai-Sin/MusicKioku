@@ -1,5 +1,21 @@
 # Desktop progress
 
+## 2026-12-23 · Pixel Midnight Memory Windows preview
+
+[PR #20](https://github.com/Akai-Sin/MusicKioku/pull/20) updates the sidebar, default application and installer icons, both README logos, site artwork and Discord badge. Explicit alternative icons and service selectors remain available.
+
+[CI #88](https://github.com/Akai-Sin/MusicKioku/actions/runs/51217889286) passed on `a4d845c9b7282dd79551a19b40c93236d1e87c9c` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 948 tests, Ubuntu 947 and macOS 941. Each platform had zero failures and 48 ignored tests. All four installer tests and ten offline publisher tests passed.
+
+The [preview archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51217889286/artifacts/17617411749) matched the GitHub digest. Both x64 PE resource tables contain all seven expected icon sizes. The app embeds the new sidebar image and default badge. All 13 payload files matched the portable build and all eight extension files matched Release #17.
+
+| Preview file | SHA-256 |
+| --- | --- |
+| Archive | `4c52fffe8369b8e69a7959aae655f03edd2c2f5bcf8bff7c14b694fc3be8bfd9` |
+| MusicKioku-Setup.exe | `583ec2c0b150b6c8f42d625110f941e2278eca9d5486ca806f2461c3b7c1b419` |
+| MusicKioku-Portable.zip | `4adc992214dfdf20254c63af078bbe19f46248ec8211d358076445b1a52a654f` |
+
+Manual Windows review of the installer, Explorer, shortcuts, taskbar, tray and both sidebar views is pending. The public Discord badge URL uses main, so the new remote image will appear there only after merge. Release #17 remains unchanged.
+
 ## 2026-12-23 · Windows x64 publication
 
 [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) updated the [stable MusicKioku release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) from `f2f18732629b3ee24186e43803294d10c9c41373` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The owner accepted the preview before publication. Windows passed 947 application tests and four installer tests. There were zero failures and 48 ignored application tests.

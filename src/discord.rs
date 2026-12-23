@@ -560,7 +560,7 @@ mod tests {
     fn badge_can_be_the_picked_app_icon() {
         let prefs = Prefs { badge: BadgeShows::AppIcon, ..Prefs::default() };
         let a = serde_json::to_value(activity(&Card::new(&song(), &prefs))).unwrap();
-        assert_eq!(a["assets"]["small_image"], "https://grapedjuice.github.io/ytm-rs/badge/vinyl.png");
+        assert_eq!(a["assets"]["small_image"], "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/site/badge/vinyl.png");
         assert_eq!(a["assets"]["small_text"], APP_NAME);
         // Renamed, it's named that way.
         let c = Card::new(&song(), &Prefs { app_name: "Tunes".into(), ..prefs });

@@ -4,7 +4,8 @@ Use [src/ui](../../src/ui/) for screens, [theme.rs](../../src/theme.rs) for shar
 
 | Interaction | Check |
 | --- | --- |
-| Switch between YouTube Music and Spotify | The expanded sidebar keeps the sleeping cat and MusicKioku name on one line, including at minimum width. Clicking the header opens the current service’s home. The service buttons below and the application icon retain their own artwork. |
+| Switch between YouTube Music and Spotify | The expanded sidebar keeps the square Pixel Midnight Memory cat and MusicKioku name on one line, including at minimum width. Clicking the header opens the current service’s home. The service buttons keep their original artwork. |
+| Check the default app icon | The executable, installer, shortcuts, window, tray and both READMEs use Pixel Midnight Memory. Preserve explicit choices of other icons in Settings. |
 | Start playback and change tracks | Title, artist, selected queue entry and playback position refer to the same track. Preserve the current layout. |
 | Change volume and restart | A saved level survives restart. Test a fresh profile separately. |
 | Verify an extension during playback | The extension log records the notice without a popup. |

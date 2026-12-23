@@ -510,12 +510,10 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         menu_button(app, ui);
         ui.add_space(4.0);
         ui.multiply_opacity(a);
-        // Size against the expanded sidebar so the brand only fades during collapse.
-        let mascot_w = (full_w * 0.20).min(46.0);
-        let (r, _) = ui.allocate_exact_size(vec2(mascot_w, 32.0), Sense::hover());
-        let mascot = Rect::from_center_size(r.center(), vec2(mascot_w, mascot_w * 0.625));
+        // The square mascot shares the menu button's height on both services.
+        let (r, _) = ui.allocate_exact_size(Vec2::splat(32.0), Sense::hover());
         egui::Image::from_bytes("bytes://sidebar-cat.png", include_bytes!("../../assets/sidebar-cat.png").as_slice())
-            .paint_at(ui, mascot);
+            .paint_at(ui, r);
         ui.add_space(6.0);
         let available = full_w - (ui.cursor().left() - head_rect.left());
         let wordmark = |size| ui.painter().layout_no_wrap("MusicKioku".to_owned(), theme::bold(size), theme::text());
