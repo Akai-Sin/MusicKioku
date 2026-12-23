@@ -8,5 +8,6 @@
 | Adopted | Preserve existing profiles while applying desktop defaults to new installations. Route all extension notices to logs to avoid playback interruptions. | [PR #14](https://github.com/Akai-Sin/MusicKioku/pull/14), [PR #15](https://github.com/Akai-Sin/MusicKioku/pull/15) |
 | Closed | Do not revive adaptive streaming experiments or increase range concurrency. | [Rules](../agent/RULES.md) |
 | Adopted | Share identical in-flight catalog lookups, skip unnecessary metadata enrichment and bound direct audio probes. The owner approved merge and publication on 2026-12-23. | [PR #17](https://github.com/Akai-Sin/MusicKioku/pull/17) |
+| Adopted | Keep the application name and mascot independent of service selection. Use Pixel Midnight Memory as the default while preserving saved icon choices. | [PR #19](https://github.com/Akai-Sin/MusicKioku/pull/19), [PR #20](https://github.com/Akai-Sin/MusicKioku/pull/20) |
 
 For a new decision, distinguish the owner’s approval from the observations in [research](../development/RESEARCH.md). Record the effect on existing behavior and link the supporting change.

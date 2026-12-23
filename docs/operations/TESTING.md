@@ -11,12 +11,18 @@ Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [
 | `cargo test --locked i18n` | Localization consistency |
 | `python3 -m unittest discover -s scripts -p test_publish_release.py` | Offline publication tests with simulated releases |
 
+## Icon regression checks
+
+Run `cargo test --locked appicon::tests` for icon decoding, transparent corners and asset consistency. Run `cargo test --locked badge_can_be_the_picked_app_icon` for the Discord selection. The asset test compares the 256 px README image, 128 px default badge and 32 px favicon with the matching default icon frames. It checks only the dimensions of the sidebar PNG.
+
 ## Manual Windows checks
 
 1. Record the app SHA, extension SHA and installer digest. Use a fresh profile to check default volume before playing audio. Start at a safe listening level.
 2. Back up an existing profile, upgrade and verify folder casing, saved volume and library data. Check portable mode separately.
 3. Play an eligible FLAC, pause, seek, resume and skip. Change the queue while preload is active. Check the next song and output mode.
 4. Trigger extension verification in settings and playback. Check logs, requested sign-in and native messages against [behavior](../product/BEHAVIOR.md).
+5. On a fresh profile, compare the installer, executable, shortcut, taskbar and tray against the [default icon](../../assets/icon/icon.png). Select another icon and restart. Check the window and tray retain the choice while the EXE files keep their embedded icons.
+6. Switch services with the sidebar expanded at normal and minimum widths. Check the name fits beside the mascot, the service logos stay distinct and clicking the header opens the active home page. Collapse and reopen the sidebar.
 
 Record the exact artifact, platform, steps, observed result and untested cases in [progress](../development/PROGRESS.md). Automated checks alone cannot verify audible output.
 

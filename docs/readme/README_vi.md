@@ -40,6 +40,7 @@
 - [Tính năng nổi bật](#tính-năng-nổi-bật)
 - [Hình ảnh Demo](#hình-ảnh-demo)
 - [Cài đặt](#cài-đặt)
+- [Cài đặt và cập nhật trên Windows](#cài-đặt-và-cập-nhật-trên-windows)
 - [Tự biên dịch từ mã nguồn](#tự-biên-dịch-từ-mã-nguồn)
 - [Bảo mật &amp; Quyền riêng tư](#bảo-mật--quyền-riêng-tư)
 - [Giấy phép &amp; Ghi nhận](#giấy-phép--ghi-nhận)
@@ -67,6 +68,7 @@
 ## Tính năng nổi bật
 
 ### 1. Trải nghiệm đa nền tảng: YouTube Music & Spotify tách biệt
+- **Tiêu đề thanh bên.** Khi mở rộng thanh bên, bạn luôn thấy mèo pixel và tên MusicKioku phía trên hai nút YouTube và Spotify. Nhấn vào mèo hoặc tên ứng dụng để về trang chủ của dịch vụ đang chọn.
 - **Chuyển nhanh giữa 2 nền tảng (`YouTube | Spotify`):** Khi đứng ở tab YouTube Music, tìm kiếm và thao tác thuộc về YouTube Music; khi chuyển sang Spotify, Trang chủ, Thư viện, Tìm kiếm, nút Thả tim (Liked Songs) và Tạo Playlist đều đồng bộ trực tiếp với tài khoản Spotify của bạn (hỗ trợ hiển thị avatar tài khoản).
 - **Cơ chế Next bài / Đề xuất chuẩn Spotify:** Chọn một bài hát đơn lẻ ở trang Tìm kiếm hoặc Trang chủ Spotify sẽ phát ngay bài đó và tự động nạp các bài tương tự vào **Tiếp theo (Up Next)** thay vì nhét các kết quả search còn lại vào hàng chờ; chọn phát Album/Playlist vẫn giữ danh sách kèm nối Autoplay khi hết list.
 
@@ -100,6 +102,15 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ## Hình ảnh Demo
 
+<p align="center">
+  <img src="../../assets/sidebar-cat.png" width="32" height="32" align="middle" alt="Pixel Midnight Memory"> <strong>MusicKioku</strong>
+</p>
+
+Pixel Midnight Memory là biểu tượng mặc định. Nếu bạn đã chọn biểu tượng khác trong **Cài đặt → Biểu tượng ứng dụng**, lựa chọn đó vẫn được giữ khi nâng cấp. Tiêu đề thanh bên và biểu tượng nhúng trong các tệp EXE vẫn dùng hình mèo pixel.
+
+<details>
+<summary>Ảnh từ bản trước · Một số ảnh vẫn hiển thị logo Spotify ở vị trí nay là MusicKioku</summary>
+
 <table>
   <tr>
     <td align="center" width="50%">
@@ -128,6 +139,8 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
     </td>
   </tr>
 </table>
+
+</details>
 
 ---
 

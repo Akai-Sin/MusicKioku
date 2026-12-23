@@ -5,6 +5,8 @@
 | First launch with a new profile | Volume starts at 100%. |
 | Upgrade with a saved volume | The saved value wins, including a muted or low level. |
 | Windows setup | The default install directory is `%LOCALAPPDATA%\MusicKioku`. The installed profile uses `%APPDATA%\MusicKioku\data`. Setup attempts to correct lowercase default folder names in place. |
+| Switch services | The expanded header stays the same. Clicking the cat or MusicKioku opens the selected service’s home. |
+| Change the app icon | The window and tray use the selected icon. The sidebar and embedded Windows executable icons retain Pixel Midnight Memory. |
 | Portable launch | The application keeps its local `data` folder. |
 | Queue preload enabled | Fetch audio for one upcoming track. A changed queue invalidates obsolete work. |
 | Pause during direct Hi-Res FLAC playback | Eligible streams continue filling under the [bounded policy](../architecture/AUDIO_ENGINE.md). |

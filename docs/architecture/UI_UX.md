@@ -11,4 +11,10 @@ Use [src/ui](../../src/ui/) for screens, [theme.rs](../../src/theme.rs) for shar
 | Verify an extension during playback | The extension log records the notice without a popup. |
 | Request sign-in or trigger a native message | The relevant application UI remains visible. |
 
+## Icon assets and settings
+
+The [sidebar](../../src/ui/shell.rs) draws the [96 px mascot](../../assets/sidebar-cat.png) in a 32-point square. The header fades as the sidebar collapses. The service buttons retain their own logos.
+
+[App icon settings](../../src/appicon.rs) keep the saved ID in the profile’s `app_icon` file. The `classic` ID selects Pixel Midnight Memory. The nine alternatives can change the window, tray and supported shortcuts. They leave the sidebar, [embedded Windows icon](../../assets/icon/icon.ico) and [README image](../../assets/icon/icon.png) unchanged. When [Discord](../../src/discord.rs) uses the app icon as its badge, it follows the selected variant.
+
 Compare against [expected behavior](../product/BEHAVIOR.md). Record manual observations separately from [automated tests](../operations/TESTING.md).

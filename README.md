@@ -40,6 +40,7 @@
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Installation](#installation)
+- [Windows profiles and updates](#windows-profiles-and-updates)
 - [Building from Source](#building-from-source)
 - [Privacy &amp; Security](#privacy--security)
 - [Contributing &amp; Translating](#contributing--translating)
@@ -68,6 +69,7 @@
 ## Features
 
 ### 1. Dual-Platform Music Workspace (YouTube Music + Spotify)
+- **Sidebar header.** The expanded sidebar keeps the pixel cat and MusicKioku name above the YouTube and Spotify buttons. Select the cat or name to return to the active service’s home page.
 - **Instant Workspace Switcher (`YouTube | Spotify`):** Dedicated home feed, library, search results, heart/like state, and playlists for each platform—search and interactions stay strictly scoped to the active service.
 - **Native Spotify Integration:** Browse Spotify Home recommendations, manage your Library and Liked Songs, view Artist Top Tracks & Related Artists, create Spotify playlists directly in-app, and display your signed-in Spotify avatar badge.
 - **Spotify-Style Autoplay & Radio:** Playing a single track from Spotify Search or Spotify Home automatically populates **Up Next** with similar recommended tracks via Spotify Radio / Pathfinder instead of trapping the queue inside search results.
@@ -114,6 +116,15 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ## Screenshots
 
+<p align="center">
+  <img src="assets/sidebar-cat.png" width="32" height="32" align="middle" alt="Pixel Midnight Memory"> <strong>MusicKioku</strong>
+</p>
+
+Pixel Midnight Memory is the default app icon. Upgrades preserve your choice in **Settings → App icon**. The sidebar and the icons embedded in the application and installer files keep the pixel cat.
+
+<details>
+<summary>Earlier screenshots · Some show the Spotify logo where MusicKioku now appears</summary>
+
 <table>
   <tr>
     <td align="center" width="50%">
@@ -142,6 +153,8 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
     </td>
   </tr>
 </table>
+
+</details>
 
 ---
 

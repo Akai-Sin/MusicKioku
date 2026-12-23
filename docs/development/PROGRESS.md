@@ -1,5 +1,7 @@
 # Desktop progress
 
+Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
+
 ## 2026-12-23 · Pixel Midnight Memory published
 
 [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) updated the [stable Windows x64 release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) at `4e90e0220426b9aefa3ce892c1e49b3a4e84fa05` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 948 application tests and four installer tests with zero failures and 48 ignored application tests. The publisher verified the tag and all four asset digests.
@@ -33,7 +35,7 @@ The [preview archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/512178
 
 At preview time, Release #17 was current and the public Discord badge still referenced the previous image on main. The owner reviewed simulated layouts. Native Windows visual inspection was not independently verified.
 
-## 2026-12-23 · Windows x64 publication
+## 2026-12-23 · Release #17 · Sidebar branding for Windows x64
 
 [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) updated the [stable MusicKioku release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) from `f2f18732629b3ee24186e43803294d10c9c41373` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The owner accepted the preview before publication. Windows passed 947 application tests and four installer tests. There were zero failures and 48 ignored application tests.
 
@@ -66,7 +68,7 @@ The downloaded [preview archive](https://github.com/Akai-Sin/MusicKioku/actions/
 | MusicKioku-Setup.exe | `111d5fc62654846e2dcee5d97d0f8d9960e05aa9e9ed68aafa50948ce53b2c91` |
 | MusicKioku-Portable.zip | `afe45168418477fdc68174a663e0f729a5429ff3b887edca08c13cdb48f9d811` |
 
-Owner review in the running app is pending. Check both service selections, the header’s home action and a narrow sidebar. No merge or publication has been requested.
+At this checkpoint the preview awaited review of both service selections, the home action and a narrow sidebar. The owner later approved the merge and Release #17.
 
 ## 2026-12-23 · Sidebar branding
 
@@ -74,7 +76,7 @@ The `ui/musickioku-sidebar-brand` branch uses a transparent sleeping cat and the
 
 [CI #85](https://github.com/Akai-Sin/MusicKioku/actions/runs/51182603196) passed on `c116056bf8a76c3502f55fc69407b6e61be26689` by manual dispatch. Windows passed 947 tests, Ubuntu 946 and macOS 940. Each platform had zero failures and 48 ignored tests. All 10 offline publisher tests passed. The Windows preview installer job was skipped.
 
-A local font metrics check covered 2,727 combinations of width, margins and font. The layout preview is a simulation. Visual review in the running app and owner approval to merge remain pending. No release was made.
+A local font metrics check covered 2,727 combinations of width, margins and font. The layout preview is a simulation. At this checkpoint, visual review and merge approval were pending. This revision was not published.
 
 ## 2026-12-23 · Extension documentation and release descriptions
 
@@ -84,7 +86,7 @@ A local font metrics check covered 2,727 combinations of width, margins and font
 
 [Post-merge CI #84](https://github.com/Akai-Sin/MusicKioku/actions/runs/51140624331) passed on main at `fa0033bc66ec3924a6558b747f0e0436933bfcdf` with the same platform and publisher test counts, zero failures and no preview build. The stable tag, public description and all four asset digests matched Release #16. No publication or further action is needed.
 
-## 2026-12-23 · Windows x64 publication
+## 2026-12-23 · Release #16 · Extension Resolution for Windows x64
 
 [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) published [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) from `b5e281728b722b6c7f6b124c90644bdcb8dfaa38` with bundled extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 947 application tests and four installer tests with no failures and 48 ignored application tests. The stable tag and all four asset digests matched the build. The published description retains the established feature, download, installation and license sections. No real-world latency measurements were reported.
 
