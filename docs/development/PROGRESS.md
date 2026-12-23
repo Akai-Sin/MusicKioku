@@ -10,6 +10,10 @@ The owner authorized reissuing build #19. [MusicKioku](https://github.com/Akai-S
 
 [Publisher maintenance](https://github.com/Akai-Sin/MusicKioku/commit/1f81e184458f492d4a5cd1926eaad877b215f08a) disabled automatic release creation by the bot. All 12 offline release tests passed locally. [CI #94](https://github.com/Akai-Sin/MusicKioku/actions/runs/51367939990) passed on Windows, Ubuntu and macOS. The preview installer job was skipped on main.
 
+**23 December 2026 · README captures on main**
+
+The [README gallery](https://github.com/Akai-Sin/MusicKioku/commit/3d749f0c8d948d0eecd7fe4b1601f8c14e0ff2b5) update replaced all six PNGs after the build. Both languages use the same Linux captures with the default theme, sample data and Apple Music artwork. The source ZIP below retains the previews from the original build. The later gallery and publisher checks are on `main`. Neither change altered the Windows binaries.
+
 **23 December 2026 · Windows x64 · Pixel Midnight Memory**
 
 [PR #21](https://github.com/Akai-Sin/MusicKioku/pull/21) updated the desktop app, installer, sidebar, classic badge and web assets using the approved 1254 × 1254 PNG. Both README headers use the default icon. Four of the six previews show the sidebar and received the same artwork.

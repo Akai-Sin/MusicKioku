@@ -6,6 +6,8 @@
 | --- | --- |
 | Build & Test | Stable Rust on Windows, Ubuntu 22.04 and macOS. Ubuntu also runs the offline publication suite. |
 | Windows preview installer | Restricted to specific same-repository PR branch names in the workflow. Check the job condition when skipped. |
-| [Release](../../.github/workflows/release.yml) | Separate manual workflow on main. The build and publication jobs have distinct conditions. |
+| [Release](../../.github/workflows/release.yml) | Manual dispatch on `main`. The Windows job builds the `MusicKioku-Windows` artifact. The Ubuntu publisher runs only after the build succeeds and `publish=true` is selected. |
+
+The build job has read-only repository access. Only the publication job has `contents: write`. It uses the workflow token to update the [owner-authored release](RELEASE.md#release-author) in place. The actor who runs the workflow and the uploader of an asset can differ from the release author.
 
 Check the previous run before a push or dispatch. CI uses per-ref concurrency with cancellation enabled. Avoid overlapping runs. On failure, inspect the failing step and logs at the tested SHA. Keep pre-merge results in Actions or the PR. Only after owner approval and merge into `main`, record relevant outcomes in [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md). Follow the [approval rules](../agent/RULES.md).

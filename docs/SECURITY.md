@@ -9,14 +9,16 @@
 
 ## Checking Windows downloads
 
-Download the package and `SHA256SUMS.txt` from the same [release](https://github.com/Akai-Sin/MusicKioku/releases/latest). From that folder, compare the PowerShell output with the matching filename in the manifest.
+Open the [official MusicKioku release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in `Akai-Sin/MusicKioku`. Check the **Latest** label and the release author `Akai-Sin`. GitHub Actions may upload the files on the author’s behalf.
+
+Download the package and `SHA256SUMS.txt` together. In the download folder, compare the PowerShell result with the matching filename in the manifest. For a ZIP, substitute its filename in the first command. Stop if the filename is missing or the digest differs.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\MusicKioku-Setup.exe
 Get-Content .\SHA256SUMS.txt
 ```
 
-The stable download URLs are reused. Historical hashes in [STATUS.md](STATUS.md) apply only to their recorded builds. Matching a digest confirms file integrity. If antivirus blocks a download, leave protection enabled and report the detection name, file hash if available and build reference. Redact signed download URLs and personal paths.
+The stable download URLs are reused. Use [progress](development/PROGRESS.md) for release #16 onward and the [archive](STATUS.md) through #15. Each digest applies only to its recorded build. Matching a digest confirms file integrity. If antivirus blocks a download, leave protection enabled and report the detection name, file hash if available and build reference. Redact signed download URLs and personal paths.
 
 ## Supported Releases
 

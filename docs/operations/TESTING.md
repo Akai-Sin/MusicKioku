@@ -9,7 +9,13 @@ Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [
 | `cargo test --locked all_extension_notices_are_log_only` | Extension notices remain in logs |
 | `cargo test --locked gtk_variant_string_iteration` | Linux GTK3 iterator backport |
 | `cargo test --locked i18n` | Localization consistency |
-| `python3 -m unittest discover -s scripts -p test_publish_release.py` | Offline publication tests with simulated releases |
+| `python3 -m unittest discover -s scripts -p test_publish_release.py` | Offline checks for owner identity, release state, tag movement, package integrity and safe retries |
+
+## Release verification
+
+Run the [offline publisher tests](../../scripts/test_publish_release.py) without GitHub credentials. Missing or draft releases and missing or incorrect authors must cause zero writes. An incorrect digest must prevent moving the tag. Retrying a verified release must skip unchanged uploads.
+
+For an authorized publication, check the [release author](RELEASE.md#release-author), stable tag, commit, public filenames and digests on GitHub. A successful build-only run supplies an artifact but leaves the public release untouched.
 
 ## Icon regression checks
 

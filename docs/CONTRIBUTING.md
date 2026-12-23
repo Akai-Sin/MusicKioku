@@ -36,7 +36,7 @@ To bundle extensions, pass `-ExtensionsDir` pointing to the extensions directory
 
 Wait for the previous CI run to finish. Verify Windows, Ubuntu and macOS results in the PR. After the owner approves the change and it merges into `main`, follow the [update matrix](agent/WORKFLOW.md#update-matrix) and record results in [progress](development/PROGRESS.md) and [tasks](development/TASKS.md). For Windows changes, check a fresh profile, an upgrade with a saved level and existing data, and portable mode. Check that extension notices only appear in logs during playback, authentication and settings actions. Native application notifications should remain visible.
 
-Run **Release MusicKioku** on `main`. Leave publication off unless the owner has approved it separately. Check `BUILD.txt` and the release checksums. For a publication, verify the stable `MusicKioku` tag, all four public assets and their digests.
+Use [Release MusicKioku](../.github/workflows/release.yml) on `main` with `publish=false` for a build only. Inspect `BUILD.txt` and the checksums. Publication requires separate owner authorization. Follow the [release procedure](operations/RELEASE.md) and verify that the existing release is authored by `Akai-Sin` before and after the update.
 
 ## License
 

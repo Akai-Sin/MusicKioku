@@ -14,4 +14,4 @@ if ($LASTEXITCODE) { throw "Installer dependencies unavailable" }
 
 The local command omits starter extensions. For a bundled build, use the `vtungo7/ytm-rs-extensions` checkout at the exact revision in [release.yml](../../.github/workflows/release.yml) under `_exts`. Compare `git -C _exts rev-parse HEAD` with the pin and add `-ExtensionsDir "_exts\extensions"` to the packaging command.
 
-Check the installer tests, the x64 PE header and all three packages in `dist/`. Record the two revisions and SHA-256 values. See [release checks](RELEASE.md) before distribution.
+Check the installer tests, the x64 PE header and all three packages in `dist/`. The [release workflow](../../.github/workflows/release.yml) stages those packages in `release-assets/` and generates two more files. `SHA256SUMS.txt` lists the three package hashes. `BUILD.txt` records the desktop and extension revisions and stays in the Actions artifact. Record both revisions and the digests of all four public files. See [release checks](RELEASE.md) before distribution.

@@ -7,7 +7,7 @@
   <p>Viết bằng Rust với <code>egui</code> và <code>rodio</code> — không dùng Electron, khớp sample-rate phần cứng trực tiếp, Queue Mix thông minh và kho Extension cài từ Git.</p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-MusicKioku-2563eb?style=flat-square" alt="Phát hành mới nhất"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-MusicKioku-2563eb?style=flat-square" alt="Phát hành mới nhất"></a>
     <img src="https://img.shields.io/badge/Spotify-T%C3%ADch%20h%E1%BB%A3p%20Native-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native">
     <img src="https://img.shields.io/badge/%C3%82m%20thanh-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/T%E1%BA%A2I_V%E1%BB%80-C%C3%A0i_%C4%91%E1%BA%B7t-2563eb?style=for-the-badge" alt="Tải về"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/T%E1%BA%A2I_V%E1%BB%80-C%C3%A0i_%C4%91%E1%BA%B7t-2563eb?style=for-the-badge" alt="Tải về"></a>
     <a href="#tính-năng-nổi-bật"><img src="https://img.shields.io/badge/T%C3%8DNH_N%C4%82NG-Kh%C3%A1m_ph%C3%A1-16a34a?style=for-the-badge" alt="Tính năng"></a>
     <a href="#hình-ảnh-demo"><img src="https://img.shields.io/badge/DEMO-%E1%BA%A2nh_giao_di%E1%BB%87n-7c3aed?style=for-the-badge" alt="Ảnh demo"></a>
     <a href="#tự-biên-dịch-từ-mã-nguồn"><img src="https://img.shields.io/badge/BUILD-M%C3%A3_ngu%E1%BB%93n-ea580c?style=for-the-badge" alt="Build từ mã nguồn"></a>
@@ -43,6 +43,7 @@
 - [Cài đặt và cập nhật trên Windows](#cài-đặt-và-cập-nhật-trên-windows)
 - [Tự biên dịch từ mã nguồn](#tự-biên-dịch-từ-mã-nguồn)
 - [Bảo mật &amp; Quyền riêng tư](#bảo-mật--quyền-riêng-tư)
+- [Đóng góp và dịch thuật](#đóng-góp-và-dịch-thuật)
 - [Giấy phép &amp; Ghi nhận](#giấy-phép--ghi-nhận)
 
 ---
@@ -94,9 +95,22 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 - **Tải trước thích ứng bài kế tiếp:** Khi bật tải trước hàng chờ, ứng dụng tải bài kế tiếp trong nền nếu bài đang phát có đủ bộ đệm, giữ tối đa 256 MiB dữ liệu tải trước và tìm trước nguồn Extension của bài sau nữa. Tác vụ không còn phù hợp bị vô hiệu hóa khi hàng chờ hoặc nguồn thay đổi.
 - **Bộ đệm bài kế tiếp:** Thông tin bài hát hiển thị tiến độ và dung lượng bộ đệm bài sắp phát khi có dữ liệu.
 
+- **Tìm nguồn phát qua tiện ích (Extension Resolution).** Các yêu cầu tra cứu giống nhau chạy đồng thời dùng chung một kết quả. MusicKioku kiểm tra nguồn đủ điều kiện trước khi tra cứu thêm thông tin. Khi tải FLAC, ứng dụng không tự chuyển sang định dạng nén mất dữ liệu. [Cơ chế chọn nguồn](../architecture/EXTENSIONS.md#source-selection).
+
 ### 5. Kho Extension & Bảo mật dữ liệu
 - **Cài extension từ Git:** Bạn có thể thêm extension từ **GitHub, GitLab hoặc Codeberg** và sắp xếp thứ tự ưu tiên nguồn. Khi được phép, ứng dụng tự xác thực trong nền. Cửa sổ WebView2 chỉ mở khi bạn yêu cầu đăng nhập.
 - **An toàn dữ liệu cá nhân:** Cookie Google & `sp_dc` Spotify được lưu trong **Windows Credential Manager / System Keyring**. Trên hệ Unix, ứng dụng có thể dùng tệp cục bộ chỉ chủ sở hữu có quyền truy cập khi Keyring không khả dụng. Dữ liệu runtime được lưu cục bộ và các thư mục dữ liệu được loại trừ bởi `.gitignore`.
+
+<details>
+<summary><b>Tính năng bổ sung</b></summary>
+
+- **30 chủ đề giao diện.** Chọn các mẫu từ cộng đồng Better Lyrics hoặc tùy chỉnh qua `theme.conf`.
+- **Lời bài hát karaoke.** Đồng bộ theo từng từ, tìm lời từ nhiều nguồn, xem phiên âm và bản dịch.
+- **Nghe cùng nhau.** Đồng bộ nhạc trong phòng nghe chung tối đa 16 người.
+- **Tích hợp trên máy tính.** Dùng Discord Rich Presence, ghi nhận lượt nghe qua Last.fm và ListenBrainz, điều khiển bằng phím tắt, khay hệ thống hoặc trình phát thu nhỏ. Có thể bật video nhạc và bỏ qua các đoạn do SponsorBlock đánh dấu.
+- **Cá nhân hóa.** Chọn trong 10 biểu tượng ứng dụng và 21 ngôn ngữ giao diện.
+
+</details>
 
 ---
 
@@ -128,14 +142,14 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ## Cài đặt
 
-Các bản cài đặt dựng sẵn được phát hành tại trang **[GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases)**:
+Tải bản Windows x64 tại **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Kiểm tra tên người phát hành `Akai-Sin` và nhãn **Latest** trước khi tải.
 
-- **Bộ cài Windows (`MusicKioku-Setup.exe`):** Cài cho user hiện tại không cần quyền Admin, hỗ trợ Start Menu / Desktop shortcut, gỡ cài đặt sạch qua Windows Settings (`--silent`, `--uninstall`), dữ liệu lưu tại `%APPDATA%\MusicKioku\data`.
-- **Bản Portable Windows (`MusicKioku-Portable.zip`):** Giải nén ra bất kỳ đâu và chạy `MusicKioku.exe`; lưu toàn bộ cấu hình và cache ngay trong thư mục `data/` đi kèm (`portable.txt`).
-- **Mã nguồn (`MusicKioku-Source.zip`):** Mã nguồn của bản phát hành.
-- **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Danh sách checksum SHA-256 của các gói phát hành.
+- **Bộ cài Windows (`MusicKioku-Setup.exe`):** Cài cho người dùng hiện tại mà không cần quyền quản trị. Bộ cài tạo lối tắt trong Start Menu và có tùy chọn tạo lối tắt trên màn hình nền. Hỗ trợ `--silent` và `--uninstall`. Dữ liệu nằm tại `%APPDATA%\MusicKioku\data`.
+- **Bản Portable Windows (`MusicKioku-Portable.zip`):** Giải nén và chạy `MusicKioku.exe`. Tệp `portable.txt` cho phép ứng dụng lưu cài đặt và bộ nhớ đệm trong thư mục `data/` bên cạnh tệp EXE.
+- **Mã nguồn (`MusicKioku-Source.zip`):** Mã nguồn tại thời điểm đóng gói. Các cập nhật tài liệu sau đó nằm trên `main`.
+- **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Mã SHA-256 của bộ cài và hai gói ZIP.
 
-Hiện tại bản phát hành dựng sẵn dành cho Windows x64. Linux và macOS vẫn có mã nguồn và CI đa nền tảng, nhưng chưa có gói cài đặt trong bản phát hành này.
+Linux và macOS được kiểm thử trên CI. Hiện chưa có gói cài đặt sẵn cho hai nền tảng này.
 
 ---
 
@@ -147,30 +161,45 @@ Bộ cài mặc định dùng thư mục `%LOCALAPPDATA%\MusicKioku` và lưu d�
 
 Hồ sơ mới bắt đầu ở mức âm lượng 100%. Khi nâng cấp, ứng dụng giữ mức âm lượng đã lưu. Ứng dụng chỉ ghi thông báo của mọi extension vào nhật ký, kể cả khi đang phát nhạc hoặc kiểm tra ngầm. Cửa sổ đăng nhập vẫn có thể mở khi bạn yêu cầu.
 
-Để cập nhật, hãy sao lưu dữ liệu, đóng ứng dụng và tải bộ cài từ [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). So sánh SHA-256 với tệp `SHA256SUMS.txt` của cùng đợt phát hành. Xem [kết quả kiểm thử hiện tại](../development/PROGRESS.md) và [lịch sử kiểm thử](../STATUS.md). Xem thêm [hướng dẫn cho AI Agent](../../AGENTS.md) và [lịch sử phát hành](../development/CHANGELOG.md).
+Trước khi cập nhật thủ công, hãy sao lưu hồ sơ và đóng MusicKioku. [So sánh SHA-256](../SECURITY.md#checking-windows-downloads) của bộ cài với dòng tương ứng trong `SHA256SUMS.txt` của cùng bản phát hành. Nếu không khớp, đừng chạy bộ cài. Xem [kết quả kiểm thử](../development/PROGRESS.md) và [hồ sơ các bản đến #15](../STATUS.md).
 
 ---
 
 ## Tự biên dịch từ mã nguồn
 
-Yêu cầu **[Rust](https://rustup.rs)** (`x86_64-pc-windows-gnu`) và **[MSYS2](https://www.msys2.org/)** (UCRT64 tại `C:\msys64\ucrt64\bin`).
+Dùng bản sao kho Git với [Rust GNU và MSYS2 UCRT64 trên Windows](../operations/ENVIRONMENT.md). Chạy các lệnh sau từ thư mục gốc của kho.
 
 ```powershell
-$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
-
+$env:MSYS_BIN = "C:\msys64\ucrt64\bin"
+$env:PATH = "$env:MSYS_BIN;$env:PATH"
 cargo test --locked
+if ($LASTEXITCODE) { throw "Tests failed" }
 cargo fetch --locked --manifest-path installer_win/Cargo.toml
-.\scripts\package-win.ps1
+if ($LASTEXITCODE) { throw "Installer dependencies unavailable" }
+.\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN
 ```
 
-Chạy từ thư mục gốc của kho Git. Bộ cài và bản Portable nằm trong `dist/`. Để đóng gói kèm extension, xem [hướng dẫn build](../CONTRIBUTING.md).
+[Tập lệnh đóng gói](../../scripts/package-win.ps1) tạo bộ cài, ZIP di động và ZIP mã nguồn trong `dist/`. Gói mã nguồn lấy từ Git HEAD. Để đóng gói kèm tiện ích, xem [hướng dẫn đóng gói](../operations/BUILD.md).
+
+Nếu bật hỗ trợ Last.fm, quá trình biên dịch sẽ đọc hai biến môi trường `YTM_LASTFM_API_KEY` và `YTM_LASTFM_API_SECRET`.
 
 ---
 
 ## Bảo mật & Quyền riêng tư
 
-- Không thu thập telemetry hay analytics; không chứa sẵn mật khẩu, cookie hay token người dùng trong mã nguồn.
-- Xem chi tiết tại [`SECURITY.md`](../SECURITY.md) và [`PRIVACY.md`](../legal/PRIVACY.md).
+- Ứng dụng không thu thập số liệu sử dụng và không đóng gói tài khoản cá nhân.
+- Phiên đăng nhập Google và Spotify dùng kho thông tin xác thực của hệ điều hành. Trên hệ Unix, nếu kho này không khả dụng, ứng dụng có thể lưu phiên trong tệp không mã hóa mà chỉ chủ sở hữu có quyền đọc và ghi (`0600`).
+- Cài đặt tiện ích nằm trong `storage.json`. [Quy tắc loại trừ của Git](../../.gitignore) giúp giữ dữ liệu cá nhân và tệp nhật ký ngoài kho mã nguồn.
+- Xem [chính sách bảo mật](../SECURITY.md) và [quyền riêng tư](../legal/PRIVACY.md).
+
+---
+
+## Đóng góp và dịch thuật
+
+Xem [bản đồ tài liệu](../../AGENTS.md), [quy trình phát triển](../agent/WORKFLOW.md) và [lịch sử phát hành](../development/CHANGELOG.md).
+
+- [Hướng dẫn đóng góp](../CONTRIBUTING.md) trình bày cách kiểm thử, chạy Clippy và gửi pull request.
+- [Hướng dẫn dịch thuật](../development/TRANSLATING.md) mô tả cách cập nhật các tệp Fluent trong [locales/](../../locales/).
 
 ---
 
@@ -178,5 +207,5 @@ Chạy từ thư mục gốc của kho Git. Bộ cài và bản Portable nằm t
 
 - Phát hành theo giấy phép **[GNU General Public License v3.0 (`GPL-3.0-only`)](../../LICENSE)**.
 - Thông tin bản quyền và ghi nhận đóng góp: xem [`NOTICE.md`](../legal/NOTICE.md).
-- Công nghệ sử dụng: `egui`, `rodio`, `Symphonia`, `rquickjs`, `wry`, `Better Lyrics`.
+- Công nghệ sử dụng: `egui`, `rodio`, `Symphonia`, `rquickjs`, `wry`, `yt-dlp/ejs`, `SongRec` và `Better Lyrics`.
 - Đây là client không chính thức, không liên kết với YouTube, Google hay Spotify.

@@ -2,7 +2,8 @@
 
 | State | Work | Next action or completion evidence |
 | --- | --- | --- |
-| Complete | Official release attribution | [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) shows `Akai-Sin`. Future publications must use the [owner publication procedure](../operations/RELEASE.md#release-author). |
+| Complete | Official release attribution | [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) shows `Akai-Sin`. All four digests matched build #19. [CI #94](https://github.com/Akai-Sin/MusicKioku/actions/runs/51367939990) passed on all three platforms at `1f81e184458f492d4a5cd1926eaad877b215f08a`. Follow the [owner publication procedure](../operations/RELEASE.md#release-author). |
+| Complete | Native README screenshots | The [README gallery](https://github.com/Akai-Sin/MusicKioku/commit/3d749f0c8d948d0eecd7fe4b1601f8c14e0ff2b5) update replaced the lead image and five feature screenshots in both languages. See [capture details](../architecture/UI_UX.md#readme-screenshots). |
 | Complete | Pixel Midnight Memory artwork and publication | [CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on all three platforms at `fb76c7feae0198b521943d63182a5b4bb3fe1907`. [Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) published at `8aff6d9d9d63b33038083644eb1830e475c09b14`. See [package checks and hashes](PROGRESS.md#release-19). |
 | Complete | Windows UI review | The owner confirmed full Windows interface testing on 23 December 2026. See the [Release #19 record](PROGRESS.md#release-19). |
 | Complete | Documentation policy | [CI #90](https://github.com/Akai-Sin/MusicKioku/actions/runs/51249505875) passed at `91ca263161d68ef8e42f3869ce18f45ef06c826a`. Apply the [workflow](../agent/WORKFLOW.md) to future updates. |

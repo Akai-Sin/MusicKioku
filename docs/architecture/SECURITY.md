@@ -6,7 +6,7 @@ The public [security policy](../SECURITY.md) governs private reporting and downl
 | --- | --- |
 | Service credentials | [Vault](../../src/vault.rs) uses OS credential storage where available. The Unix fallback may store plaintext in an owner-only file (0600). |
 | Third-party extensions | Keep cookies, tokens, webview profiles, logs and `storage.json` private. Log-only verification notices do not grant trust to a script. |
-| Distribution | Compare each package with its matching release manifest. Historical hashes apply only to the recorded build. Redact signed URLs and personal paths. |
+| Distribution | Check the repository and [release author](../operations/RELEASE.md#release-author), then compare each package with its matching release manifest. Historical hashes apply only to the recorded build. Redact signed URLs and personal paths. |
 
 ## Manual dependency maintenance
 

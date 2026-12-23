@@ -9,6 +9,8 @@ The player supports bounded Hi-Res buffering, sequential HTTP 200 playback, Wind
 - [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) introduced Pixel Midnight Memory as the default icon and sidebar artwork.
 - [Release #19](../development/PROGRESS.md#release-19) applied the approved PNG across the desktop app, installer, web assets and README previews.
 
+After build #19, [both README galleries](../architecture/UI_UX.md#readme-screenshots) received native captures. The same Windows build was reissued under `Akai-Sin`. The [publisher](../operations/RELEASE.md#release-author) now checks that account on every update.
+
 The [interface guide](../architecture/UI_UX.md) describes how saved icon choices work.
 
 ## Maintenance

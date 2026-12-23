@@ -3,14 +3,14 @@
 1. Check [CI](CI_CD.md), the intended main SHA, the [bundled extension pin](BUILD.md) and owner authorization. Merge approval alone does not authorize publication.
 2. [Release MusicKioku](../../.github/workflows/release.yml) runs manually on main. The default `publish=false` builds an artifact. Only use `publish=true` for a separately authorized publication. The workflow rebuilds, so verify the resulting artifact independently of the preview.
 3. Inspect `BUILD.txt` for both commits. Verify the x64 installer, ZIP contents and checksums. The public set is `MusicKioku-Setup.exe`, `MusicKioku-Portable.zip`, `MusicKioku-Source.zip` and `SHA256SUMS.txt`. Keep names version-free.
-4. Confirm the [publisher](../../scripts/publish-release.py) completed, the stable tag resolves to the intended commit and all four public assets match the build. Follow [download verification](../SECURITY.md#checking-windows-downloads). An artifact archive digest differs in scope from an individual installer digest.
+4. For a published build, confirm the [publisher](../../scripts/publish-release.py) completed, the stable tag resolves to the intended commit and all four public assets match the build. Follow [download verification](../SECURITY.md#checking-windows-downloads). An artifact archive digest differs in scope from an individual installer digest.
 5. After publication, record the run, commits, verification results and checksums in [progress](../development/PROGRESS.md). Summarize what shipped in the [changelog](../development/CHANGELOG.md). Update [tasks](../development/TASKS.md) and list any unverified manual checks separately. If publication fails, record the failure and inspect the public state before retrying.
 
 ## Release author
 
 Before dispatching a publication, check the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku). The author must be `Akai-Sin` (GitHub user ID `199075679`). Check the release author separately from the workflow actor and asset uploader.
 
-The publisher updates the existing release in place. It verifies the author before uploading, after upload and after finalization. A missing release, draft or different author stops publication. A build-only run remains available.
+The publisher updates the existing release in place. It requires the stable tag and the current `main` commit. If `main` advances before publication, review the new revision and rebuild before retrying. It verifies the author before uploading, after upload and after finalization. A missing release, draft or different author stops publication. A build-only run remains available.
 
 If creation or replacement is necessary, obtain explicit publication approval and use the signed-in `Akai-Sin` account on GitHub. Preserve the intended tag and verified files. For replacement, stage and verify the draft, notes and all four digests before removing the old release. Keep the Git tag. Publish as Latest and verify the author, commit and download links. Do not create a replacement with the Actions bot.
 
@@ -18,7 +18,7 @@ If creation or replacement is necessary, obtain explicit publication approval an
 
 Use the commit in `BUILD.txt` to identify the build. Compare it with the tag and the source ZIP for that publication. The stable tag moves when a new build ships. For earlier releases, use the commit recorded in [progress](../development/PROGRESS.md) or the [archive through Release #15](../STATUS.md).
 
-The source ZIP captures the repository at build time. Results recorded after publication appear in later commits on `main`. Compare the changed paths before concluding that an application update is missing. Documentation-only follow-up commits leave the published binaries unchanged.
+The source ZIP captures the repository at build time. A later README gallery refresh or publisher change on `main` does not modify the existing ZIP. Results recorded after publication appear in later commits on `main`. Compare the changed paths before concluding that an application update is missing. Documentation-only follow-up commits leave the published binaries unchanged.
 
 ## Verifying a branding update
 

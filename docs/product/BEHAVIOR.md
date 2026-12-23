@@ -11,6 +11,6 @@
 | Queue preload enabled | Fetch audio for one upcoming track. A changed queue invalidates obsolete work. |
 | Pause during direct Hi-Res FLAC playback | Eligible streams continue filling under the [bounded policy](../architecture/AUDIO_ENGINE.md). |
 | Extension verification, settings, playback or background activity | Send every extension notice to its log. Keep interactive sign-in and native application messages available. |
-| Distribution | Use MusicKioku branding and [version-free asset names](../operations/RELEASE.md). Keep release presentation free of a “What’s new” section. Preserve technical identifiers needed for compatibility. |
+| Distribution | Publish under [Akai-Sin](../operations/RELEASE.md#release-author) with MusicKioku branding and [version-free asset names](../operations/RELEASE.md). Keep release presentation free of a “What’s new” section. Preserve technical identifiers needed for compatibility. |
 
 The owner must authorize a change to the official release separately. For evidence of these behaviors, see [regression checks](../operations/TESTING.md) and [decisions](../architecture/DECISIONS.md).

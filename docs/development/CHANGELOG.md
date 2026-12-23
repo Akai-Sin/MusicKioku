@@ -1,6 +1,6 @@
 # MusicKioku desktop release history
 
-Release numbers refer to GitHub Actions runs. The [public downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) reuse the `MusicKioku` tag. For commit IDs and SHA-256 checksums, see [progress](PROGRESS.md) for releases since #16 and the [historical archive](../STATUS.md) through #15.
+Release numbers identify the original GitHub Actions builds. Reissuing the same files under a different author does not create another build number. The [public downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) reuse the `MusicKioku` tag. For commit IDs and SHA-256 checksums, see [progress](PROGRESS.md) for releases since #16 and the [historical archive](../STATUS.md) through #15.
 
 | Publication | Verified scope |
 | --- | --- |

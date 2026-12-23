@@ -7,7 +7,7 @@
   <p>Built in Rust with <code>egui</code> and <code>rodio</code>. No Electron, hardware-matched audio output, smart queue mixes, and native Git-repo extension support.</p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/Release-MusicKioku-2563eb?style=flat-square" alt="Latest Release"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/Release-MusicKioku-2563eb?style=flat-square" alt="Latest Release"></a>
     <img src="https://img.shields.io/badge/Spotify-Native%20Integration-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native Integration">
     <img src="https://img.shields.io/badge/Audio-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect Audio, AutoMix, FLAC">
     <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Akai-Sin/MusicKioku/releases"><img src="https://img.shields.io/badge/GET_STARTED-Download-2563eb?style=for-the-badge" alt="Get Started"></a>
+    <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/GET_STARTED-Download-2563eb?style=for-the-badge" alt="Get Started"></a>
     <a href="#features"><img src="https://img.shields.io/badge/FEATURES-Explore-16a34a?style=for-the-badge" alt="Features"></a>
     <a href="#screenshots"><img src="https://img.shields.io/badge/SCREENSHOTS-Gallery-7c3aed?style=for-the-badge" alt="Screenshots"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/BUILD-From_Source-ea580c?style=for-the-badge" alt="Build from Source"></a>
@@ -98,6 +98,8 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 - **Next Track Buffer:** Song Info displays the upcoming track's buffer progress and size when available.
 - **Multi-Source Lyrics Priority:** Multi-provider lyric fallback (synced karaoke, romanization, translation).
 
+- **Extension Resolution.** MusicKioku checks eligible sources before fetching extra metadata and shares identical catalog lookups that are already in progress. Strict FLAC downloads never fall back to lossy audio. See [source selection](docs/architecture/EXTENSIONS.md#source-selection).
+
 ### 5. Extension Repo Store & Security Hygiene
 - **Direct Git Import:** Add third-party adapters using **GitHub / GitLab / Codeberg** repository URLs, adjust source priority order, and complete optional WebView2 verifications cleanly.
 - **Local Vault Storage:** Account sessions (`SAPISID` / Spotify `sp_dc`) use Windows Credential Manager or the OS keyring. On Unix-like systems, an owner-only local file may be used if the keyring is unavailable. Extension settings remain in local `storage.json`.
@@ -107,8 +109,9 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 - **30 Built-in Themes:** Adapted from Better Lyrics community presets (Apple Music, Material 3, Spicy, Spinning Record, reCover, Fluent, Classic, custom `theme.conf` / Windows 11 Mica & Acrylic).
 - **Karaoke Lyrics:** Word-by-word timing, multi-provider fallback, romanization, and translations.
-- **Listen Together:** Real-time synced listening rooms up to 16 listeners.
-- **Desktop Integration:** Discord Rich Presence, Last.fm & ListenBrainz scrobbling, System Media Controls, global hotkeys, system tray, mini player, Music Video toggle, SponsorBlock skip, and 21 UI languages.
+- **Listen Together:** Listen in sync with up to 16 people per room.
+- **Desktop integration.** Use Discord Rich Presence, Last.fm and ListenBrainz scrobbling, system media controls, global hotkeys, the tray and the mini player. Toggle music videos or skip segments with SponsorBlock.
+- **Personalization.** Choose from 10 app icons and 21 interface languages.
 
 </details>
 
@@ -142,17 +145,14 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ## Installation
 
-Precompiled packages are available on **[Releases](https://github.com/Akai-Sin/MusicKioku/releases)**:
+Download the Windows x64 build from **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Check that the release shows `Akai-Sin` as the author and carries the **Latest** label.
 
 - **Windows Installer (`MusicKioku-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\MusicKioku\data`.
 - **Windows Portable (`MusicKioku-Portable.zip`):** Extract anywhere and run `MusicKioku.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
-- **Source Code (`MusicKioku-Source.zip`):** Source snapshot for this release.
-- **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for the release packages.
+- **Source Code (`MusicKioku-Source.zip`):** Source snapshot at build time. Later documentation changes appear on `main`.
+- **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for the installer and both ZIP files.
 
-Prebuilt releases currently target Windows x64. Linux and macOS remain in the source tree and cross-platform CI, but are not packaged in this release.
-
-> [!NOTE]
-> Always check the `SHA-256` checksum on Releases if verifying downloaded binaries, and see [`SECURITY.md`](docs/SECURITY.md) & [`PRIVACY.md`](docs/legal/PRIVACY.md) for credential handling details.
+CI also tests Linux and macOS. Prebuilt packages are currently available only for Windows x64.
 
 ---
 
@@ -164,25 +164,27 @@ The installer uses `%LOCALAPPDATA%\MusicKioku` for the default installation and 
 
 New profiles start at 100% volume. Upgrades keep the saved level. All extensions send notices to the extension log without showing pop-ups, including messages during playback and background checks. Interactive sign-in windows can still open when requested.
 
-To update, back up your profile, close the app and download the installer from [GitHub Releases](https://github.com/Akai-Sin/MusicKioku/releases/latest). Compare its SHA-256 with `SHA256SUMS.txt` from the same release. See the [current verification record](docs/development/PROGRESS.md) and [historical builds](docs/STATUS.md).
+Back up your profile and close MusicKioku before updating manually. [Check the installer’s SHA-256](docs/SECURITY.md#checking-windows-downloads) against its entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the installer. See the [verification record](docs/development/PROGRESS.md) and [archive through release #15](docs/STATUS.md).
 
 ---
 
 ## Building from Source
 
-Requires **[Rust](https://rustup.rs)** (`x86_64-pc-windows-gnu`) and **[MSYS2](https://www.msys2.org/)** (UCRT64 at `C:\msys64\ucrt64\bin`).
+Use a Git checkout with the [Windows GNU toolchain and MSYS2 UCRT64](docs/operations/ENVIRONMENT.md). Run these commands from the repository root.
 
 ```powershell
-$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
-
+$env:MSYS_BIN = "C:\msys64\ucrt64\bin"
+$env:PATH = "$env:MSYS_BIN;$env:PATH"
 cargo test --locked
+if ($LASTEXITCODE) { throw "Tests failed" }
 cargo fetch --locked --manifest-path installer_win/Cargo.toml
-.\scripts\package-win.ps1
+if ($LASTEXITCODE) { throw "Installer dependencies unavailable" }
+.\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN
 ```
 
-Run these commands from a Git checkout. The installer and portable ZIP are written to `dist/`. For bundled extensions see [the packaging instructions](docs/CONTRIBUTING.md).
+The [packaging script](scripts/package-win.ps1) writes the installer, portable ZIP and source ZIP to `dist/`. The source archive uses Git HEAD. For a build with starter extensions, follow the [bundling instructions](docs/operations/BUILD.md).
 
-Optional Last.fm build support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` from your environment at compile time.
+Optional Last.fm support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` at compile time.
 
 ---
 
