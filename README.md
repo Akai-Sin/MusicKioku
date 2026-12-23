@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero-demo.png" alt="Now Playing preview of JANE DOE by Kenshi Yonezu and Hikaru Utada with Japanese lyrics" width="100%">
+  <img src="docs/screenshots/hero-demo.png" alt="Now Playing screen for JANE DOE by Kenshi Yonezu and Hikaru Utada with Japanese lyrics" width="100%">
 </p>
 
 ---
@@ -132,11 +132,11 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ![Song info and live source switching · 残響散歌 by Aimer](docs/screenshots/song-info-stream.png)
 
-**Extensions and source priority**
+**Extension Store · Installed extensions**
 
-![Extensions and source priority](docs/screenshots/extension-store.png)
+![Extension Store · Installed extensions](docs/screenshots/extension-store.png)
 
-*These interface previews use cover art from Apple Music and Shazam. Playback data is illustrative.*
+*MusicKioku captured these six screens on Linux using the default theme and sample data for the music library, lyrics and playback. Cover art comes from Apple Music.*
 
 ---
 

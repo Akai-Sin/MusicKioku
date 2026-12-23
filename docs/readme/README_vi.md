@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="../screenshots/hero-demo.png" alt="Mô phỏng màn hình phát JANE DOE của Kenshi Yonezu và Hikaru Utada với lời bài hát tiếng Nhật" width="100%">
+  <img src="../screenshots/hero-demo.png" alt="Màn hình đang phát JANE DOE của Kenshi Yonezu và Hikaru Utada với lời bài hát tiếng Nhật" width="100%">
 </p>
 
 ---
@@ -118,11 +118,11 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ![Thông tin bài hát và chuyển nguồn · 残響散歌 (Aimer)](../screenshots/song-info-stream.png)
 
-**Tiện ích mở rộng và thứ tự ưu tiên nguồn nhạc**
+**Kho tiện ích · Các tiện ích đã cài đặt**
 
-![Tiện ích mở rộng và thứ tự ưu tiên nguồn nhạc](../screenshots/extension-store.png)
+![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store.png)
 
-*Các ảnh mô phỏng giao diện sử dụng ảnh bìa từ Apple Music và Shazam. Thông số phát nhạc chỉ mang tính minh họa.*
+*Cả sáu ảnh được chụp trực tiếp trong MusicKioku trên Linux với giao diện mặc định. Thư viện nhạc, lời bài hát và thông số phát nhạc dùng dữ liệu mẫu. Ảnh bìa lấy từ Apple Music.*
 
 ---
 
