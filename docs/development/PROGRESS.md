@@ -2,6 +2,12 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
+## 2026-12-23 · Approved icon artwork
+
+[PR #21](https://github.com/Akai-Sin/MusicKioku/pull/21) merged at `fb76c7feae0198b521943d63182a5b4bb3fe1907` after owner approval. The desktop and installer icons, sidebar, web assets and classic badge use the supplied 1254 × 1254 Pixel Midnight Memory PNG. Both README headers share the default icon. The four screenshots with visible sidebar branding now use the same mascot.
+
+[CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on Windows, Ubuntu and macOS. Each platform ignored 48 tests. Ubuntu also passed the ten offline publication tests. The next step is to verify the authorized Windows release and its public downloads.
+
 ## 2026-12-23 · Documentation policy
 
 The owner requested the [documentation rule](../agent/RULES.md#documentation-after-merge) on main. [CI #90](https://github.com/Akai-Sin/MusicKioku/actions/runs/51249505875) passed at `91ca263161d68ef8e42f3869ce18f45ef06c826a`. Windows passed 948 tests, Ubuntu 947 and macOS 941. Each platform had zero failures and 48 ignored tests. All ten offline publisher tests passed. The preview installer was skipped on main. This documentation change leaves Release #18 unchanged.

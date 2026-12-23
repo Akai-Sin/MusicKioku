@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icon/icon.png" alt="MusicKioku pixel cat wearing headphones" width="108">
+  <img src="assets/icon/icon.png" alt="MusicKioku · Pixel Midnight Memory cat wearing headphones" width="108">
   <h1>MusicKioku</h1>
   <p><strong>Status</strong> · Officially released, in active development</p>
   <hr>

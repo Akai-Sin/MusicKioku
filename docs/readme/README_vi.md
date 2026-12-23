@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../../assets/icon/icon.png" alt="Linh vật mèo pixel đeo tai nghe của MusicKioku" width="108">
+  <img src="../../assets/icon/icon.png" alt="MusicKioku · Mèo Pixel Midnight Memory đeo tai nghe" width="108">
   <h1>MusicKioku</h1>
   <p><strong>Trạng thái</strong> · Đã phát hành bản chính thức, đang phát triển</p>
   <hr>
