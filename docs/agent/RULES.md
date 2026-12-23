@@ -10,6 +10,7 @@
 - For every update, verify both explicit owner approval and the merge into `main`. Once both are confirmed, update all affected documentation against the merged revision as part of completing the work. Follow the [update matrix](WORKFLOW.md#update-matrix). Do not wait for publication.
 - While approval or merge is pending, keep findings in the PR, CI logs or conversation. A passing CI run, preview build or approval alone does not trigger documentation changes.
 - For rejected, skipped or abandoned updates, leave project documentation unchanged, including README files, progress, tasks, decisions, roadmaps and changelogs. If only part of an update was approved and merged, document only that part.
+- Every official MusicKioku desktop release must show `Akai-Sin` as its GitHub author. Actions can build and update that release in place. If the release is missing, still a draft or attributed to another account, stop and follow the [owner publication procedure](../operations/RELEASE.md#release-author).
 - Record publication separately after it occurs. A merge does not authorize publication.
 
 ## Git, CI and delivery

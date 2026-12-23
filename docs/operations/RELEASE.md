@@ -6,6 +6,14 @@
 4. Confirm the [publisher](../../scripts/publish-release.py) completed, the stable tag resolves to the intended commit and all four public assets match the build. Follow [download verification](../SECURITY.md#checking-windows-downloads). An artifact archive digest differs in scope from an individual installer digest.
 5. After publication, record the run, commits, verification results and checksums in [progress](../development/PROGRESS.md). Summarize what shipped in the [changelog](../development/CHANGELOG.md). Update [tasks](../development/TASKS.md) and list any unverified manual checks separately. If publication fails, record the failure and inspect the public state before retrying.
 
+## Release author
+
+Before dispatching a publication, check the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku). The author must be `Akai-Sin` (GitHub user ID `199075679`). Check the release author separately from the workflow actor and asset uploader.
+
+The publisher updates the existing release in place. It verifies the author before uploading, after upload and after finalization. A missing release, draft or different author stops publication. A build-only run remains available.
+
+If creation or replacement is necessary, obtain explicit publication approval and use the signed-in `Akai-Sin` account on GitHub. Preserve the intended tag and verified files. For replacement, stage and verify the draft, notes and all four digests before removing the old release. Keep the Git tag. Publish as Latest and verify the author, commit and download links. Do not create a replacement with the Actions bot.
+
 ## Comparing a release with main
 
 Use the commit in `BUILD.txt` to identify the build. Compare it with the tag and the source ZIP for that publication. The stable tag moves when a new build ships. For earlier releases, use the commit recorded in [progress](../development/PROGRESS.md) or the [archive through Release #15](../STATUS.md).

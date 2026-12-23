@@ -4,6 +4,12 @@ Entries are newest first. Each checkpoint describes its own revision. See [tasks
 
 ## Release 19
 
+**23 December 2026 · Publisher verification**
+
+The owner authorized reissuing build #19. [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) is now marked Latest under `Akai-Sin` (release ID `494790812`). The tag still points to `8aff6d9d9d63b33038083644eb1830e475c09b14`. The description matched after normalizing line endings. All four download URLs and SHA-256 digests matched the previous release. No rebuild was needed.
+
+[Publisher maintenance](https://github.com/Akai-Sin/MusicKioku/commit/1f81e184458f492d4a5cd1926eaad877b215f08a) disabled automatic release creation by the bot. All 12 offline release tests passed locally. [CI #94](https://github.com/Akai-Sin/MusicKioku/actions/runs/51367939990) passed on Windows, Ubuntu and macOS. The preview installer job was skipped on main.
+
 **23 December 2026 · Windows x64 · Pixel Midnight Memory**
 
 [PR #21](https://github.com/Akai-Sin/MusicKioku/pull/21) updated the desktop app, installer, sidebar, classic badge and web assets using the approved 1254 × 1254 PNG. Both README headers use the default icon. Four of the six previews show the sidebar and received the same artwork.
