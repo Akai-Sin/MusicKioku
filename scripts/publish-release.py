@@ -14,6 +14,7 @@ import tempfile
 import zipfile
 
 TAG = "MusicKioku"
+PUBLISHER_ID = 199075679  # Akai-Sin
 TAG_REF = f"refs/tags/{TAG}"
 MAIN_REF = "refs/heads/main"
 EXT = "c349ad06f6fbdfb402e5714dcc324d4505924387"
@@ -98,7 +99,6 @@ class Github:
         return sha
 
     def current_release(self):
-        # Listing also finds a draft release left by a failed first publication.
         pages = json.loads(run("gh", "api", "--paginate", "--slurp",
                                f"repos/{self.repo}/releases?per_page=100"))
         matches = [r for page in pages for r in page if r["tag_name"] == TAG]
@@ -110,10 +110,6 @@ class Github:
             run("git", "push", f"--force-with-lease={TAG_REF}:{old}",
                 "origin", f"{sha}:{TAG_REF}")
         require(self.ref(TAG_REF) == sha, "Remote tag verification failed")
-
-    def create_draft(self, sha, notes):
-        run("gh", "release", "create", TAG, "--repo", self.repo, "--verify-tag",
-            "--target", sha, "--title", TAG, "--draft", "--notes", notes)
 
     def upload(self, path):
         run("gh", "release", "upload", TAG, "--repo", self.repo, str(path), "--clobber")
@@ -168,21 +164,22 @@ def remote_assets(release):
     return result
 
 
+def owner_release(github):
+    release = github.current_release()
+    require(release and not release["draft"],
+            "Missing public MusicKioku release. Publish it as Akai-Sin before retrying.")
+    author = release.get("author") or {}
+    require(author.get("id") == PUBLISHER_ID and author.get("login") == "Akai-Sin",
+            "Release author must be Akai-Sin")
+    return release
+
+
 def publish(github, directory, sha, expected, repo):
     require(github.ref(MAIN_REF) == sha, "main advanced; rebuild before publishing")
     old = github.ref(TAG_REF)
-    release = github.current_release()
-    if release:
-        require(old or release.get("draft"), "Existing public release has no stable tag")
-        remote_assets(release)
-    notes = release_notes(repo, (release or {}).get("body") or "")
-    if not release:
-        require(not old or old == sha, "Existing tag without release targets a different commit")
-        github.move_tag(old, sha)
-        github.create_draft(sha, notes)
-        release = github.current_release()
-        require(release is not None and release.get("draft"), "Draft creation failed")
-        old = sha
+    release = owner_release(github)
+    require(old, "Existing public release has no stable tag")
+    notes = release_notes(repo, release.get("body") or "")
     release_id = release["id"]
     require(github.ref(TAG_REF) == old and github.ref(MAIN_REF) == sha,
             "Remote refs changed during release preparation")
@@ -191,15 +188,15 @@ def publish(github, directory, sha, expected, repo):
     for name in ASSETS:
         if actual.get(name) != expected_remote[name]:
             github.upload(Path(directory) / name)
-    release = github.current_release()
-    require(release is not None and release["id"] == release_id
+    release = owner_release(github)
+    require(release["id"] == release_id
             and remote_assets(release) == expected_remote, "Uploaded asset verification failed")
     require(github.ref(MAIN_REF) == sha and github.ref(TAG_REF) == old,
             "Remote refs changed during upload")
     github.move_tag(old, sha)
     github.finalize(sha, notes)
-    release = github.current_release()
-    require(release is not None and release["id"] == release_id
+    release = owner_release(github)
+    require(release["id"] == release_id
             and release["name"] == TAG and not release["draft"] and not release["prerelease"]
             and release["tag_name"] == TAG and release["body"].strip() == notes.strip()
             and remote_assets(release) == expected_remote and github.ref(TAG_REF) == sha,

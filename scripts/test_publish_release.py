@@ -18,7 +18,8 @@ EXPECTED = {name: str(i) * 64 for i, name in enumerate(p.ASSETS, 1)}
 class FakeGithub:
     def __init__(self, old=OLD, existing=True):
         self.refs = {p.MAIN_REF: NEW, p.TAG_REF: old}
-        self.release = {"id": 1, "name": p.TAG, "tag_name": p.TAG, "draft": False,
+        self.release = {"author": {"id": p.PUBLISHER_ID, "login": "Akai-Sin"},
+                        "id": 1, "name": p.TAG, "tag_name": p.TAG, "draft": False,
                         "prerelease": False, "body": "old notes", "assets": []} if existing else None
         self.calls = []
         self.bad_digest = False
@@ -33,11 +34,6 @@ class FakeGithub:
         assert self.refs[p.TAG_REF] == old
         self.calls.append(("tag", old, sha))
         self.refs[p.TAG_REF] = sha
-
-    def create_draft(self, sha, notes):
-        self.calls.append(("draft", sha))
-        self.release = {"id": 1, "name": p.TAG, "tag_name": p.TAG, "draft": True,
-                        "prerelease": False, "body": notes, "assets": []}
 
     def upload(self, path):
         self.calls.append(("upload", path.name))
@@ -65,8 +61,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(notes.endswith(f"## Features\nExisting text\n## License\n{current}"))
         self.assertNotIn(old, notes)
 
-    def test_notes_keep_public_sections_and_downloads_on_first_publish_and_retry(self):
-        gh = FakeGithub(old="", existing=False)
+    def test_notes_keep_public_sections_and_downloads_on_update_and_retry(self):
+        gh = FakeGithub()
         self.publish(gh)
         notes = gh.release["body"]
         self.assertEqual([line for line in notes.splitlines() if line.startswith("## ")],
@@ -121,8 +117,27 @@ class ReleaseTests(unittest.TestCase):
             self.publish(gh)
         self.assertEqual(gh.calls, [])
 
-    def test_first_publication_and_idempotent_retry(self):
-        gh = FakeGithub(old="", existing=False)
+    def test_missing_or_draft_release_blocks_all_writes(self):
+        for gh in (FakeGithub(existing=False), FakeGithub(old="", existing=False), FakeGithub()):
+            if gh.release:
+                gh.release["draft"] = True
+            with self.assertRaisesRegex(RuntimeError, "Akai-Sin"):
+                self.publish(gh)
+            self.assertEqual(gh.calls, [])
+
+    def test_wrong_or_missing_author_blocks_all_writes(self):
+        for author in (None, {}, {"id": 1, "login": "github-actions[bot]"},
+                       {"id": 1, "login": "Akai-Sin"},
+                       {"id": p.PUBLISHER_ID, "login": "other"}):
+            with self.subTest(author=author):
+                gh = FakeGithub()
+                gh.release["author"] = author
+                with self.assertRaisesRegex(RuntimeError, "Akai-Sin"):
+                    self.publish(gh)
+                self.assertEqual(gh.calls, [])
+
+    def test_idempotent_retry(self):
+        gh = FakeGithub()
         self.publish(gh)
         self.assertFalse(gh.release["draft"])
         self.assertEqual(gh.ref(p.TAG_REF), NEW)
