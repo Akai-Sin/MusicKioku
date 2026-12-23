@@ -1,5 +1,18 @@
 # Desktop progress
 
+## 2026-12-23 · Pixel Midnight Memory published
+
+[Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) updated the [stable Windows x64 release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) at `4e90e0220426b9aefa3ce892c1e49b3a4e84fa05` with extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 948 application tests and four installer tests with zero failures and 48 ignored application tests. The publisher verified the tag and all four asset digests.
+
+The [downloaded archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099/artifacts/17624607689) matched SHA-256 `3a548e55d7e307aa1e88a76452467d5f72d4c9ea4d1ac3e6f854d2909d86e025`. Both executables contain all seven approved icon sizes. The 13 installer files match the portable package and all eight extension files match Release #17. The source ZIP identifies the release commit and includes the verified logo assets and both READMEs. Native Windows visual inspection remains unverified.
+
+| Public asset | SHA-256 |
+| --- | --- |
+| MusicKioku-Setup.exe | `e2b6349078ed74f5c57a348f168cffcb607173455bfe0fe16e38f18958b40528` |
+| MusicKioku-Portable.zip | `618a7ca0bffe9457b965bc9dd219a503a11ef289b5bb525c2eadc35f8bc9cf18` |
+| MusicKioku-Source.zip | `c2924ee9f3e3368d0a456e3d964b61945c1ba8e376b99cd50bc550adce7b90ab` |
+| SHA256SUMS.txt | `11c10f7f908600e74813aef367bcb3448f40c8257d613b0d6687d280bcc7b800` |
+
 ## 2026-12-23 · Pixel Midnight Memory merged
 
 The owner approved merging [PR #20](https://github.com/Akai-Sin/MusicKioku/pull/20) and updating the stable release. [CI #89](https://github.com/Akai-Sin/MusicKioku/actions/runs/51238554804) passed on main at `4cecba9b3daacfac34870304dd5b70ac04ce19fb`. Windows passed 948 tests, Ubuntu 947 and macOS 941. Each platform had zero failures and 48 ignored tests. All ten offline publisher tests passed. Preview packaging was skipped on main. The next step at this checkpoint was the authorized Windows x64 release.
