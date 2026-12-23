@@ -1,10 +1,11 @@
 # Working on MusicKioku
 
 1. Follow the [reading order](../../AGENTS.md) and [rules](RULES.md). Confirm scope, latest main, worktree, PRs and prior Actions results.
-2. Trace the affected behavior to source and tests. Separate approved requirements from observations and deferred work. Ask the owner before adding a new proposal to the documentation.
+2. Trace the affected behavior to source and tests. Separate approved requirements from observations and deferred work. Keep proposed changes and pre-merge test evidence in the PR or conversation.
 3. Make a focused change. Run [relevant checks](../operations/TESTING.md) and inspect the diff. For documentation, verify paths, links, command names, historical evidence and unchanged application files.
-4. Update the affected records below. Wait for prior CI before pushing. Inspect each completed job and report any unverified platforms.
-5. Follow the [release procedure](../operations/RELEASE.md) only when requested. Keep preview testing, merge authorization and publication authorization separate.
+4. Wait for prior CI before pushing. Inspect each completed job and report any unverified platforms.
+5. Verify owner approval and the merge into `main`. Then update the affected documents below using the merged diff, including both README languages where applicable. Check links and examples. Exclude everything rejected, skipped or still pending under the [documentation rules](RULES.md#documentation-after-merge).
+6. Follow the [release procedure](../operations/RELEASE.md) only when requested. Keep preview testing, merge authorization and publication authorization separate.
 
 ## Update matrix
 
@@ -18,7 +19,7 @@
 | Extension changes | [Extensions](../architecture/EXTENSIONS.md) |
 | Performance changes | [Performance](../architecture/PERFORMANCE.md) |
 | Security changes | [Security](../architecture/SECURITY.md) and the [public policy](../SECURITY.md) when applicable |
-| Completed CI, including failures | [Progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) |
+| CI evidence for an approved, merged update, including failures | [Progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) |
 | Real-world testing | [Progress](../development/PROGRESS.md) and [testing](../operations/TESTING.md) |
 | Publication | [Changelog](../development/CHANGELOG.md) and [progress](../development/PROGRESS.md) |
 | Research | [Research](../development/RESEARCH.md) |

@@ -5,11 +5,18 @@
 - Fetch latest main and inspect Git status, open PRs and GitHub Actions. Treat checked-in code and verified CI logs as authoritative. Never invent results.
 - Keep the existing UI, playback, extension behavior and user data compatible unless explicitly instructed otherwise. Do not revive abandoned work.
 
+## Documentation after merge
+
+- For every update, verify both explicit owner approval and the merge into `main`. Once both are confirmed, update all affected documentation against the merged revision as part of completing the work. Follow the [update matrix](WORKFLOW.md#update-matrix). Do not wait for publication.
+- While approval or merge is pending, keep findings in the PR, CI logs or conversation. A passing CI run, preview build or approval alone does not trigger documentation changes.
+- For rejected, skipped or abandoned updates, leave project documentation unchanged, including README files, progress, tasks, decisions, roadmaps and changelogs. If only part of an update was approved and merged, document only that part.
+- Record publication separately after it occurs. A merge does not authorize publication.
+
 ## Git, CI and delivery
 - Main is the stable released-project baseline. Use a dedicated branch from latest main for functional/security changes. No merge without explicit owner approval, and no official release publication without a separate owner request.
 - Before committing/pushing or dispatching a workflow, verify the prior relevant CI has completed. Do not start overlapping CI, cancel running CI, or push speculative fixes while CI runs. If CI failed, investigate the actual logs and fix that failure first. One coherent change per commit.
 - Run relevant local tests before pushing. Use cargo test --locked and targeted regression tests. Validate Windows, Linux and macOS in CI. Keep workflows consolidated. Reuse existing CI rather than adding redundant workflows.
-- After each completed CI (pass or fail), update [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) with run link, tested SHA, verified outcomes, outstanding issues and next step. Keep this file and AGENTS.md synchronized with project rules. Push CI on main ignores changes limited to README.md and `docs/**`. Pull requests evaluate the full diff, so a status-only commit on a code PR can trigger CI again. Other root documents are included in push CI.
+- For approved updates merged into `main`, record relevant CI results (pass or fail) in [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) with run link, tested SHA, verified outcomes, outstanding issues and next step. Keep this file and AGENTS.md synchronized with project rules. Push CI on main ignores changes limited to README.md and `docs/**`. Pull requests evaluate the full diff, so a status-only commit on a code PR can trigger CI again. Other root documents are included in push CI.
 - For substantial changes, provide a verified Windows x64 test installer before requesting merge approval. Use scripts/package-win.ps1 and the existing build pipeline. Validate executable and SHA-256, record app and bundled extension revisions. Keep delivery and release names version-free (MusicKioku-Setup.exe, MusicKioku-Portable.zip, MusicKioku-Source.zip). Do not publish a test build as a release.
 - Do not create schedules or recurring checks unless expressly requested. Report actual work, blockers, and what remains unverified.
 

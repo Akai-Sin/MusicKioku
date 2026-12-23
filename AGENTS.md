@@ -20,4 +20,4 @@ Work in Akai-Sin/MusicKioku, the Rust desktop client. Preserve existing user dat
 
 For public policies and contributor guidance, see [security reporting](docs/SECURITY.md), [privacy](docs/legal/PRIVACY.md), [attribution](docs/legal/NOTICE.md), [contributing](docs/CONTRIBUTING.md) and [translation](docs/development/TRANSLATING.md).
 
-Use the [README](README.md) for user-facing features and [historical records](docs/STATUS.md) for previous builds. Record new CI results in progress and tasks.
+Use the [README](README.md) for user-facing features and [historical records](docs/STATUS.md) for previous builds. For every update, synchronize all affected documentation only after the owner approves it and it has been merged into `main`. Until then, keep test evidence in the PR or CI logs. Never document rejected or skipped updates. Follow the [documentation rules](docs/agent/RULES.md#documentation-after-merge).

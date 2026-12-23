@@ -156,4 +156,4 @@ The owner confirmed manual Windows testing passed and authorized merge and publi
 
 ## CI synchronization
 
-This archive previously tracked completed CI runs. Record new outcomes, limitations and next steps in [PROGRESS.md](development/PROGRESS.md). The push workflow ignores changes limited to README.md and docs/**. Pull requests evaluate the full diff against the base, so a status-only commit on a code PR can still start CI, as happened in #71.
+This archive previously tracked completed CI runs. For updates approved by the owner and merged into `main`, record outcomes, limitations and next steps in [PROGRESS.md](development/PROGRESS.md). The push workflow ignores changes limited to README.md and docs/**. Pull requests evaluate the full diff against the base, so a status-only commit on a code PR can still start CI, as happened in #71.

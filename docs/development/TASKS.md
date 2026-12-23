@@ -12,4 +12,4 @@
 | Maintenance on request | Dependencies and GTK3 backport | During authorized maintenance record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md). |
 | Complete | Extension Resolution | [CI #81](https://github.com/Akai-Sin/MusicKioku/actions/runs/51129194057) and [CI #82](https://github.com/Akai-Sin/MusicKioku/actions/runs/51130364716) passed after approval. [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) published. See [verification](PROGRESS.md). |
 
-After CI, reconcile this list with [progress](PROGRESS.md). A failed run needs its actual failing job and next corrective action. A pending owner decision stays pending until the owner responds.
+After owner approval and merge into `main`, reconcile this list with [progress](PROGRESS.md). A failed run needs its actual failing job and next corrective action. Keep pending decisions in the PR or conversation. Do not add entries for rejected or skipped updates.

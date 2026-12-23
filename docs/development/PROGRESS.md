@@ -144,4 +144,4 @@ These results apply to the listed revisions. [Tasks](TASKS.md) tracks remaining 
 
 ## Recording the next result
 
-After each completed run, record its link, tested SHA, platform outcomes, failures or skips, limitations and next step. Link manual observations to the exact preview tested. Update [tasks](TASKS.md) and follow the [workflow](../agent/WORKFLOW.md).
+Only after owner approval and merge into `main`, record each relevant run’s link, tested SHA, platform outcomes, failures or skips, limitations and next step. Exclude rejected and skipped changes. Link manual observations to the exact preview tested. Update [tasks](TASKS.md) and follow the [workflow](../agent/WORKFLOW.md).

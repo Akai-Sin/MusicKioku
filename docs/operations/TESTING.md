@@ -24,7 +24,7 @@ Run `cargo test --locked appicon::tests` for icon decoding, transparent corners 
 5. On a fresh profile, compare the installer, executable, shortcut, taskbar and tray against the [default icon](../../assets/icon/icon.png). Select another icon and restart. Check the window and tray retain the choice while the EXE files keep their embedded icons.
 6. Switch services with the sidebar expanded at normal and minimum widths. Check the name fits beside the mascot, the service logos stay distinct and clicking the header opens the active home page. Collapse and reopen the sidebar.
 
-Record the exact artifact, platform, steps, observed result and untested cases in [progress](../development/PROGRESS.md). Automated checks alone cannot verify audible output.
+Keep preview observations in the PR or conversation. After owner approval and merge into `main`, record the exact artifact, platform, steps, observed result and untested cases in [progress](../development/PROGRESS.md). Automated checks alone cannot verify audible output.
 
 ## Extension Resolution regression checks
 

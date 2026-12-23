@@ -8,4 +8,4 @@
 | Windows preview installer | Restricted to specific same-repository PR branch names in the workflow. Check the job condition when skipped. |
 | [Release](../../.github/workflows/release.yml) | Separate manual workflow on main. The build and publication jobs have distinct conditions. |
 
-Check the previous run before a push or dispatch. CI uses per-ref concurrency with cancellation enabled. Avoid overlapping runs. On failure, inspect the failing step and logs at the tested SHA. Record completed outcomes in [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md). Follow the [approval rules](../agent/RULES.md).
+Check the previous run before a push or dispatch. CI uses per-ref concurrency with cancellation enabled. Avoid overlapping runs. On failure, inspect the failing step and logs at the tested SHA. Keep pre-merge results in Actions or the PR. Only after owner approval and merge into `main`, record relevant outcomes in [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md). Follow the [approval rules](../agent/RULES.md).
