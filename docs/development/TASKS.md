@@ -2,7 +2,7 @@
 
 | State | Work | Next action or completion evidence |
 | --- | --- | --- |
-| Merged | Approved icon artwork | [CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on all three platforms at `fb76c7feae0198b521943d63182a5b4bb3fe1907`. Verify the Windows release and downloads. |
+| Complete | Approved icon artwork | [CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on all three platforms at `fb76c7feae0198b521943d63182a5b4bb3fe1907`. [Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) published at `8aff6d9d9d63b33038083644eb1830e475c09b14`. Public digests and embedded icons verified. See [progress](PROGRESS.md) for the remaining visual check. |
 | Complete | Documentation policy | [CI #90](https://github.com/Akai-Sin/MusicKioku/actions/runs/51249505875) passed at `91ca263161d68ef8e42f3869ce18f45ef06c826a`. Apply the [workflow](../agent/WORKFLOW.md) to future updates. |
 | Complete | Pixel Midnight Memory | [CI #89](https://github.com/Akai-Sin/MusicKioku/actions/runs/51238554804) passed on all three platforms at `4cecba9b3daacfac34870304dd5b70ac04ce19fb`. [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) published and verified at `4e90e0220426b9aefa3ce892c1e49b3a4e84fa05`. See [progress](PROGRESS.md). |
 | Complete | Sidebar branding | Owner accepted the preview. [CI #87](https://github.com/Akai-Sin/MusicKioku/actions/runs/51197413502) passed after merge. [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) published and verified at `f2f18732629b3ee24186e43803294d10c9c41373`. See [progress](PROGRESS.md). |

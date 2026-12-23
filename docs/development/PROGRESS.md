@@ -2,11 +2,20 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
-## 2026-12-23 · Approved icon artwork
+## 2026-12-23 · Approved icon artwork published
 
 [PR #21](https://github.com/Akai-Sin/MusicKioku/pull/21) merged at `fb76c7feae0198b521943d63182a5b4bb3fe1907` after owner approval. The desktop and installer icons, sidebar, web assets and classic badge use the supplied 1254 × 1254 Pixel Midnight Memory PNG. Both README headers share the default icon. The four screenshots with visible sidebar branding now use the same mascot.
 
-[CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on Windows, Ubuntu and macOS. Each platform ignored 48 tests. Ubuntu also passed the ten offline publication tests. The next step is to verify the authorized Windows release and its public downloads.
+[CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on Windows, Ubuntu and macOS. Each platform ignored 48 tests. Ubuntu also passed the ten offline publication tests. Windows passed 948 tests, Ubuntu 947 and macOS 941.
+
+[Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) at `8aff6d9d9d63b33038083644eb1830e475c09b14`. The Windows build passed 948 application tests and four installer tests. The [archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494/artifacts/17652997457) matched SHA-256 `bc5d8fb3c172b5c81bf9eaa5c21bf6f4207a1935e5b835e208f6d7c8d3653f69`. All four public digests matched the build. Both executables contain all seven icon sizes. The 13 installer payload files match the portable package, and all eight extension files match Release #18. The source ZIP includes both READMEs and the six gallery images. Native Windows visual inspection remains unverified.
+
+| Public asset | SHA-256 |
+| --- | --- |
+| MusicKioku-Portable.zip | `4f9e802f0ab0a88f7b975fec391350ffe001d487fe7bd7ed265eb8e83be7cf01` |
+| MusicKioku-Setup.exe | `b5c570534b1432fcea5fff0e6f025474daf33e4524438ea60c44a23bc7333515` |
+| MusicKioku-Source.zip | `ee73ca272ad4a03ccc66a40325bc6b48ab09db4097f96550c81b3192d98faf3d` |
+| SHA256SUMS.txt | `5537bff8a83478d6483b96997a03e04cb10f031a634fb768fb83209e8c9ddb7f` |
 
 ## 2026-12-23 · Documentation policy
 
