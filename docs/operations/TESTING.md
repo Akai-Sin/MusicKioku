@@ -17,6 +17,8 @@ Run `cargo test --locked appicon::tests` for icon decoding, transparent corners 
 
 ## Manual Windows checks
 
+The owner confirmed full Windows UI testing for [Release #19](../development/PROGRESS.md#release-19) on 23 December 2026. The checklist below also covers playback, upgrades and extension behavior. Track those results separately from the visual review.
+
 1. Record the app SHA, extension SHA and installer digest. Use a fresh profile to check default volume before playing audio. Start at a safe listening level.
 2. Back up an existing profile, upgrade and verify folder casing, saved volume and library data. Check portable mode separately.
 3. Play an eligible FLAC, pause, seek, resume and skip. Change the queue while preload is active. Check the next song and output mode.

@@ -20,7 +20,7 @@ The [Windows build archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/
 - The source ZIP contains both READMEs and all six previews. It captures the release commit, so later verification notes appear only on `main`.
 - All four public SHA-256 digests match the build. The table below applies to Release #19.
 
-**Manual coverage** — The [Windows visual checks](../operations/TESTING.md#manual-windows-checks) remain unverified.
+**Windows UI testing** — On 23 December 2026, the owner confirmed completion of the full Windows interface review for this update. This manual confirmation is separate from CI and package verification. See the [Windows checklist](../operations/TESTING.md#manual-windows-checks).
 
 | Public asset | SHA-256 |
 | --- | --- |
