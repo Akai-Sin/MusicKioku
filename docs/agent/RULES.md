@@ -24,7 +24,7 @@
 - Preserve the [audio policy](../architecture/AUDIO_ENGINE.md), including Bit-Perfect playback, FLAC quality, output settings, one-track prefetch, pause, cancellation, memory and seek guarantees. Keep transfer buffering separate from decoder and device buffering.
 
 ## Dependency security maintenance
-- PR #9 is merged. Post-merge CI #60 passed. The GLib backport and Cargo dependency updates are the current baseline. See the [archive](../STATUS.md) and [notice](../legal/NOTICE.md) for evidence and remaining limitations.
+- PR #9 merged and CI #60 passed. The GLib backport and dependency updates remain part of the project. See [current progress](../development/PROGRESS.md) for the latest verified build. See the [archive](../STATUS.md) and [notice](../legal/NOTICE.md) for evidence and remaining limitations.
 - Automated dependency-update service is disabled by owner decision. Do not re-enable it, add its configuration or schedule automatic dependency updates without explicit authorization.
 - Use manual Cargo Audit during authorized maintenance, record audit database revision, results and unmaintained-package warnings. Verify vendored source against upstream independently. Registry-only audit results are not sufficient to validate a path dependency.
 - Preserve the GLib 0.18.5 backport and GTK3 compatibility until a compatible fixed upstream release is verified. Use cargo tree --locked to examine target-specific dependencies. Do not force incompatible lockfile updates or dismiss unresolved security risks.

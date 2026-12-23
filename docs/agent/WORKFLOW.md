@@ -21,5 +21,5 @@
 | Security changes | [Security](../architecture/SECURITY.md) and the [public policy](../SECURITY.md) when applicable |
 | CI evidence for an approved, merged update, including failures | [Progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) |
 | Real-world testing | [Progress](../development/PROGRESS.md) and [testing](../operations/TESTING.md) |
-| Publication | [Changelog](../development/CHANGELOG.md) and [progress](../development/PROGRESS.md) |
+| Publication | Summarize shipped changes in the [changelog](../development/CHANGELOG.md), record build and download checks in [progress](../development/PROGRESS.md), and update [tasks](../development/TASKS.md) with completion evidence and any remaining checks. |
 | Research | [Research](../development/RESEARCH.md) |

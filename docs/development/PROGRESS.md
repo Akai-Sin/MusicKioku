@@ -2,13 +2,25 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
-## 2026-12-23 · Approved icon artwork published
+## Release 19
 
-[PR #21](https://github.com/Akai-Sin/MusicKioku/pull/21) merged at `fb76c7feae0198b521943d63182a5b4bb3fe1907` after owner approval. The desktop and installer icons, sidebar, web assets and classic badge use the supplied 1254 × 1254 Pixel Midnight Memory PNG. Both README headers share the default icon. The four screenshots with visible sidebar branding now use the same mascot.
+**23 December 2026 · Windows x64 · Pixel Midnight Memory**
 
-[CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on Windows, Ubuntu and macOS. Each platform ignored 48 tests. Ubuntu also passed the ten offline publication tests. Windows passed 948 tests, Ubuntu 947 and macOS 941.
+[PR #21](https://github.com/Akai-Sin/MusicKioku/pull/21) updated the desktop app, installer, sidebar, classic badge and web assets using the approved 1254 × 1254 PNG. Both README headers use the default icon. Four of the six previews show the sidebar and received the same artwork.
 
-[Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) at `8aff6d9d9d63b33038083644eb1830e475c09b14`. The Windows build passed 948 application tests and four installer tests. The [archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494/artifacts/17652997457) matched SHA-256 `bc5d8fb3c172b5c81bf9eaa5c21bf6f4207a1935e5b835e208f6d7c8d3653f69`. All four public digests matched the build. Both executables contain all seven icon sizes. The 13 installer payload files match the portable package, and all eight extension files match Release #18. The source ZIP includes both READMEs and the six gallery images. Native Windows visual inspection remains unverified.
+| Stage | Revision | Verified result |
+| --- | --- | --- |
+| Merge and [CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) | [`fb76c7feae0198b521943d63182a5b4bb3fe1907`](https://github.com/Akai-Sin/MusicKioku/commit/fb76c7feae0198b521943d63182a5b4bb3fe1907) | Windows passed 948 tests, Ubuntu 947 and macOS 941. Each platform ignored 48 tests. Ubuntu also passed 10 offline publication tests. The preview installer job was skipped on `main`. |
+| [Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) | [`8aff6d9d9d63b33038083644eb1830e475c09b14`](https://github.com/Akai-Sin/MusicKioku/commit/8aff6d9d9d63b33038083644eb1830e475c09b14) | The build included the updated READMEs and screenshots. Windows passed 948 application tests and 4 installer tests. The publisher updated the [MusicKioku tag and downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku). |
+
+The [Windows build archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494/artifacts/17652997457) matched SHA-256 `bc5d8fb3c172b5c81bf9eaa5c21bf6f4207a1935e5b835e208f6d7c8d3653f69`. The build used extension commit `c349ad06f6fbdfb402e5714dcc324d4505924387`.
+
+- The application and installer each contain all seven approved icon sizes.
+- All 13 installer payload files match their portable counterparts. All eight bundled extension files match Release #18.
+- The source ZIP contains both READMEs and all six previews. It captures the release commit, so later verification notes appear only on `main`.
+- All four public SHA-256 digests match the build. The table below applies to Release #19.
+
+**Manual coverage** — The [Windows visual checks](../operations/TESTING.md#manual-windows-checks) remain unverified.
 
 | Public asset | SHA-256 |
 | --- | --- |

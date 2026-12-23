@@ -4,7 +4,12 @@
 
 The player supports bounded Hi-Res buffering, sequential HTTP 200 playback, Windows profile upgrades and log-only extension notices. [Release history](../development/CHANGELOG.md) links these changes to their verification records.
 
-Extension Resolution shipped in [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283). The fixed MusicKioku sidebar header shipped in Release #17. [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) introduced Pixel Midnight Memory as the default icon and sidebar artwork. The [interface guide](../architecture/UI_UX.md) describes how saved icon choices work.
+- [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) shipped Extension Resolution.
+- [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) kept the MusicKioku header visible when switching services.
+- [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) introduced Pixel Midnight Memory as the default icon and sidebar artwork.
+- [Release #19](../development/PROGRESS.md#release-19) applied the approved PNG across the desktop app, installer, web assets and README previews.
+
+The [interface guide](../architecture/UI_UX.md) describes how saved icon choices work.
 
 ## Maintenance
 

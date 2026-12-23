@@ -1,10 +1,10 @@
 # MusicKioku desktop release history
 
-Numbers below identify GitHub Actions runs. Public downloads reuse the MusicKioku tag. Use [progress](PROGRESS.md) for the current checkpoint and [the archive](../STATUS.md) for build-specific hashes.
+Release numbers refer to GitHub Actions runs. The [public downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) reuse the `MusicKioku` tag. For commit IDs and SHA-256 checksums, see [progress](PROGRESS.md) for releases since #16 and the [historical archive](../STATUS.md) through #15.
 
 | Publication | Verified scope |
 | --- | --- |
-| [Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) | The desktop app, installer, sidebar and web assets use the approved Pixel Midnight Memory PNG. Both README headers and the four previews that show the sidebar use the same artwork. |
+| [Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) | Applied the approved Pixel Midnight Memory PNG to the app, installer, sidebar, classic badge and website. Updated both README headers and four sidebar previews. [Verification and checksums](PROGRESS.md#release-19). |
 | [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) | Pixel Midnight Memory is the default icon in the app, installer, sidebar, both READMEs, Discord badge and website assets. The service selectors and alternate icons remain available. |
 | [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) | The expanded sidebar keeps the sleeping cat and MusicKioku name above the YouTube Music and Spotify buttons. The desktop icon and service controls are unchanged. |
 | [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) | Extension Resolution skips unnecessary catalog work, shares identical concurrent lookups and stops reading direct audio probes after eight bytes. |

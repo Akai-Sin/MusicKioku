@@ -4,7 +4,13 @@
 2. [Release MusicKioku](../../.github/workflows/release.yml) runs manually on main. The default `publish=false` builds an artifact. Only use `publish=true` for a separately authorized publication. The workflow rebuilds, so verify the resulting artifact independently of the preview.
 3. Inspect `BUILD.txt` for both commits. Verify the x64 installer, ZIP contents and checksums. The public set is `MusicKioku-Setup.exe`, `MusicKioku-Portable.zip`, `MusicKioku-Source.zip` and `SHA256SUMS.txt`. Keep names version-free.
 4. Confirm the [publisher](../../scripts/publish-release.py) completed, the stable tag resolves to the intended commit and all four public assets match the build. Follow [download verification](../SECURITY.md#checking-windows-downloads). An artifact archive digest differs in scope from an individual installer digest.
-5. Record the run, SHAs, package verification and manual coverage in [progress](../development/PROGRESS.md) and update the [changelog](../development/CHANGELOG.md) after publication. If publication fails, record the failure and inspect the public state before any retry.
+5. After publication, record the run, commits, verification results and checksums in [progress](../development/PROGRESS.md). Summarize what shipped in the [changelog](../development/CHANGELOG.md). Update [tasks](../development/TASKS.md) and list any unverified manual checks separately. If publication fails, record the failure and inspect the public state before retrying.
+
+## Comparing a release with main
+
+Use the commit in `BUILD.txt` to identify the build. Compare it with the tag and the source ZIP for that publication. The stable tag moves when a new build ships. For earlier releases, use the commit recorded in [progress](../development/PROGRESS.md) or the [archive through Release #15](../STATUS.md).
+
+The source ZIP captures the repository at build time. Results recorded after publication appear in later commits on `main`. Compare the changed paths before concluding that an application update is missing. Documentation-only follow-up commits leave the published binaries unchanged.
 
 ## Verifying a branding update
 
