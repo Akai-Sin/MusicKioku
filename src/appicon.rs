@@ -41,7 +41,7 @@ pub static ALL: &[Variant] = &[
 ];
 
 /// Where the website serves the icons' badges (`site/badge`).
-const BADGE_BASE: &str = "https://grapedjuice.github.io/ytm-rs/badge/";
+const BADGE_BASE: &str = "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/site/badge/";
 
 pub fn get(id: &str) -> &'static Variant {
     ALL.iter().find(|v| v.id == id).unwrap_or(&ALL[0])
@@ -739,6 +739,16 @@ mod tests {
             assert_eq!(img.get_pixel(size / 2, size / 2)[3], 255);
         }
         assert_eq!(ALL.len(), 10);
+    }
+
+    #[test]
+    fn pixel_mascot_matches_the_installer_readme_and_web_icons() {
+        let default = get(CLASSIC);
+        assert_eq!(default.png(256), include_bytes!("../assets/icon/icon.png").as_slice());
+        assert_eq!(default.png(128), default.badge);
+        assert_eq!(default.png(32), include_bytes!("../site/favicon-32.png").as_slice());
+        let sidebar = image::load_from_memory(include_bytes!("../assets/sidebar-cat.png")).unwrap();
+        assert_eq!((sidebar.width(), sidebar.height()), (96, 96));
     }
 
     #[test]
