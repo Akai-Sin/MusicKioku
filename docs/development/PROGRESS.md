@@ -2,20 +2,46 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
+## 2026-12-24 · Sidebar mascot alignment refinement and native README captures
+
+The owner approved the final screenshot preview, explicitly requested merging [PR #23](https://github.com/Akai-Sin/MusicKioku/pull/23) and separately authorized updating the official release on 24 December 2026. The change merged at [`f0c1ed0bc6746139eff82ff2a1e9f411db1025f6`](https://github.com/Akai-Sin/MusicKioku/commit/f0c1ed0bc6746139eff82ff2a1e9f411db1025f6). Only `src/ui/shell.rs` changed: the paint rectangle is raised three logical points above the original layout, two more than Release #20. The 32-point layout, artwork, horizontal gap, text, home hit target, fade and both service selections stay unchanged.
+
+| Stage | Revision | Verified result |
+| --- | --- | --- |
+| [CI #97](https://github.com/Akai-Sin/MusicKioku/actions/runs/51525417129) | `0d77ba68ea5c02449ce788ae02fe707fa52474a7` | Windows 949, Ubuntu 948, macOS 942 passed; zero failures and 48 ignored each. The revised geometry regression passed on all three platforms. Ubuntu passed 12 offline publisher tests, and the Windows preview job passed 949 application tests plus four installer tests. |
+| [Post-merge CI #98](https://github.com/Akai-Sin/MusicKioku/actions/runs/51532117097) | `f0c1ed0bc6746139eff82ff2a1e9f411db1025f6` | Windows 949, Ubuntu 948, macOS 942 passed; zero failures and 48 ignored each. The revised geometry regression passed on all three platforms; all 12 offline publisher tests passed on Ubuntu. The branch-only Windows preview installer was skipped on main. |
+
+The [Windows preview archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51525417129/artifacts/17744958044) has GitHub-reported SHA-256 `81cbe237573fc4c133f4830efab16231d80a6a9f3ef1967558557f0c2cd412c5`. The user approved the native preview images; no separate manual Windows runtime confirmation was reported for this revision.
+
+**Native visual evidence.** Six full-window PNGs were freshly captured from the locked PR #23 native build on Debian 13 Linux with Rust 1.100.1, Xvfb and Mesa llvmpipe, using the existing `YTM_SCRIPT` framebuffer hook at 125% scale, 1570 × 1110. The exact captures below replace the README gallery in both languages. The hero is byte-identical to the previous native capture because the Now Playing overlay hides the sidebar; the five other files have changed.
+
+| Capture | Native view | SHA-256 |
+| --- | --- | --- |
+| [hero-demo.png](../screenshots/hero-demo.png) | JANE DOE, Now Playing and Japanese display sample | `b2bd0f8451d027a63d97355e42501a7e1a1c0e1fbede1278458eba590c969642` |
+| [youtube-music-home.png](../screenshots/youtube-music-home.png) | YouTube Music Home | `0a5c9932d48d7c75169f6dc0f6f6e71e475691d5e43ce973ed5d68a363facb9c` |
+| [queue-mix-modes.png](../screenshots/queue-mix-modes.png) | Up Next and queue mix modes | `e8d1d91b12468041a9dbfea3f28db217b73721827e5edbe4be18d6dd248024cf` |
+| [audio-bitperfect-automix.png](../screenshots/audio-bitperfect-automix.png) | Playback settings | `ad0ac513c4ebf45cac4aacf837e6789d4f64f7609793421006212e1cec5695d2` |
+| [song-info-stream.png](../screenshots/song-info-stream.png) | fragrance by Mahiru, live local stream telemetry | `c4d53aa4f3b6105184a53b88d331d4b2e56451f052d29fa606296f0b3fc18813` |
+| [extension-store.png](../screenshots/extension-store.png) | Installed extensions | `9bf5649cf14135d56d070ffb05f7c7d0969f85832f47f294174df8fb67ec87b0` |
+
+The five views other than Song Info use offline image-only metadata and paused sample sessions. The actual Song Info was captured using an owner-authorized FLAC file served from a local compatible HTTPS fixture through the unchanged bundled Lossless FLAC extension pinned at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The application reports 24-bit/48 kHz stereo, 1855 kbps, Pinned Balanced (~576 KiB), and 100% downloaded (183/183, 45.6 MB). The local endpoint served 52 real ranges spanning the entire 47,772,854 bytes. Host and latency describe this local test, not a live provider. Only the approved screenshot was committed; no audio file or private runtime data was included. See [capture details](../architecture/UI_UX.md#readme-screenshots).
+
+At this checkpoint, the separately authorized release remains pending; Release #20 still provides the official downloads.
+
 ## 2026-12-24 · Native README screenshot refresh
 
 The six full-window README PNGs were recaptured directly from the native application at [`1d5c25ab25167dde31315ded90fed7b2498a7bac`](https://github.com/Akai-Sin/MusicKioku/commit/1d5c25ab25167dde31315ded90fed7b2498a7bac), after the sidebar mascot optical alignment. The locked application build completed on Debian 13 Linux. The existing `YTM_SCRIPT` framebuffer capture hook saved each image at 1570 × 1110 pixels (125% scaling); all six were visually checked. They share the default theme and use disposable signed-out profiles, cached J-pop metadata and album-cover images, paused local sample sessions and no protected song lyrics, streamed audio or live account data. The eight installed extension files (including four manifests) match the pinned extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`.
 
 | Capture | Native view |
 | --- | --- |
-| [hero-demo.png](../screenshots/hero-demo.png) | JANE DOE, Now Playing and Japanese display sample |
-| [youtube-music-home.png](../screenshots/youtube-music-home.png) | YouTube Music Home |
-| [queue-mix-modes.png](../screenshots/queue-mix-modes.png) | Up Next and queue mix modes |
-| [audio-bitperfect-automix.png](../screenshots/audio-bitperfect-automix.png) | Playback settings |
-| [song-info-stream.png](../screenshots/song-info-stream.png) | Song Info and source selection |
-| [extension-store.png](../screenshots/extension-store.png) | Installed extensions |
+| [hero-demo.png](https://github.com/Akai-Sin/MusicKioku/blob/ea3f3a0dd89d483a261816a301b6e3a63eccf14a/docs/screenshots/hero-demo.png) | JANE DOE, Now Playing and Japanese display sample |
+| [youtube-music-home.png](https://github.com/Akai-Sin/MusicKioku/blob/ea3f3a0dd89d483a261816a301b6e3a63eccf14a/docs/screenshots/youtube-music-home.png) | YouTube Music Home |
+| [queue-mix-modes.png](https://github.com/Akai-Sin/MusicKioku/blob/ea3f3a0dd89d483a261816a301b6e3a63eccf14a/docs/screenshots/queue-mix-modes.png) | Up Next and queue mix modes |
+| [audio-bitperfect-automix.png](https://github.com/Akai-Sin/MusicKioku/blob/ea3f3a0dd89d483a261816a301b6e3a63eccf14a/docs/screenshots/audio-bitperfect-automix.png) | Playback settings |
+| [song-info-stream.png](https://github.com/Akai-Sin/MusicKioku/blob/ea3f3a0dd89d483a261816a301b6e3a63eccf14a/docs/screenshots/song-info-stream.png) | Song Info and source selection |
+| [extension-store.png](https://github.com/Akai-Sin/MusicKioku/blob/ea3f3a0dd89d483a261816a301b6e3a63eccf14a/docs/screenshots/extension-store.png) | Installed extensions |
 
-Both READMEs now point to the refreshed captures and omit the previous gallery note. No application code, release tag or published assets changed. See [UI capture details](../architecture/UI_UX.md#readme-screenshots); this is documentation verification, not a new Windows runtime or streaming test.
+At this historical checkpoint, both READMEs pointed to these captures. The table links are pinned to that gallery revision; later captures supersede them. No application code, release tag or published assets changed. See [UI capture details](../architecture/UI_UX.md#readme-screenshots); this is documentation verification, not a new Windows runtime or streaming test.
 
 ## Release 20
 

@@ -128,13 +128,15 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ![Cài đặt phát nhạc · AutoMix và chuyển tiếp giữa các bài](../screenshots/audio-bitperfect-automix.png)
 
-**Thông tin bài hát và chọn nguồn · 残響散歌 (Aimer)**
+**Thông tin bài hát · fragrance (Mahiru) · FLAC 24-bit/48 kHz**
 
-![Thông tin bài hát và chọn nguồn · 残響散歌 (Aimer)](../screenshots/song-info-stream.png)
+![Thông tin bài hát · fragrance (Mahiru) · FLAC 24-bit/48 kHz](../screenshots/song-info-stream.png)
 
 **Kho tiện ích · Các tiện ích đã cài đặt**
 
 ![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store.png)
+
+*Cả sáu ảnh được chụp lại trực tiếp từ ứng dụng trên Linux. Màn hình Song Info dùng tệp FLAC được chủ sở hữu cho phép, qua tiện ích Lossless FLAC không thay đổi và endpoint thử nghiệm tương thích cục bộ; buffer, host và độ trễ là số đo thật tại môi trường thử nghiệm, không phải bằng chứng kết nối nhà cung cấp trực tuyến. Không kèm tệp âm thanh. [Chi tiết ảnh chụp](../architecture/UI_UX.md#readme-screenshots).*
 
 ---
 

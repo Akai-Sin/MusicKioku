@@ -131,13 +131,15 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ![Playback settings · AutoMix and crossfade](docs/screenshots/audio-bitperfect-automix.png)
 
-**Song info and source selection · 残響散歌 by Aimer**
+**Song Info · fragrance by Mahiru · 24-bit/48 kHz FLAC**
 
-![Song info and source selection · 残響散歌 by Aimer](docs/screenshots/song-info-stream.png)
+![Song Info · fragrance by Mahiru · 24-bit/48 kHz FLAC](docs/screenshots/song-info-stream.png)
 
 **Extension Store · Installed extensions**
 
 ![Extension Store · Installed extensions](docs/screenshots/extension-store.png)
+
+*All six images are fresh native Linux screenshots. The Song Info view uses an authorized FLAC through the unchanged Lossless FLAC extension and a local compatible test endpoint; its buffer, host and latency are real local measurements, not evidence of a live provider connection. The audio file is not included. [Capture details](docs/architecture/UI_UX.md#readme-screenshots).*
 
 ---
 
