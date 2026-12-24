@@ -477,9 +477,9 @@ fn logo_name(ui: &mut Ui, logo: &crate::preset::TopBarLook, accent: Color32) -> 
     }
 }
 
-/// Optical alignment: lift only the painted mascot by one logical point.
+/// Optical alignment: lift only the painted mascot by three logical points.
 fn sidebar_mascot_paint_rect(rect: Rect) -> Rect {
-    rect.translate(vec2(0.0, -1.0))
+    rect.translate(vec2(0.0, -3.0))
 }
 
 /// One layout for both states, so collapsing animates: the panel narrows while icons
@@ -3162,8 +3162,8 @@ mod tests {
         let painted = super::sidebar_mascot_paint_rect(layout);
         assert_eq!(painted.size(), layout.size());
         assert_eq!(painted.min.x, layout.min.x);
-        assert_eq!(painted.min.y, layout.min.y - 1.0);
-        assert_eq!(painted.max.y, layout.max.y - 1.0);
+        assert_eq!(painted.min.y, layout.min.y - 3.0);
+        assert_eq!(painted.max.y, layout.max.y - 3.0);
     }
 
     #[test]
