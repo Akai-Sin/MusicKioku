@@ -2,6 +2,27 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
+## 2026-12-24 · Sidebar mascot optical alignment
+
+The owner confirmed successful real Windows testing of [PR #22](https://github.com/Akai-Sin/MusicKioku/pull/22) and separately approved merging and updating the stable release on 24 December 2026. The PR was merged into `main` at [`ae2a4a5e98a410aa7a267631b32442393e7b7217`](https://github.com/Akai-Sin/MusicKioku/commit/ae2a4a5e98a410aa7a267631b32442393e7b7217). Only `src/ui/shell.rs` changed: the approved mascot moves up one logical point at paint time while its square layout, wordmark spacing, artwork, click target and shared service behavior stay unchanged. The geometry regression test verifies the offset, dimensions and horizontal position.
+
+| Stage | Revision | Verified result |
+| --- | --- | --- |
+| [CI #95](https://github.com/Akai-Sin/MusicKioku/actions/runs/51502589393) | `e8577ceacc0d7dff220f57e4256f4d0a1dd0d4f8` | Windows passed 949 tests, Ubuntu 948 and macOS 942. Zero failures and 48 ignored on each. The new geometry test passed on all three platforms. Ubuntu passed all 12 offline publisher tests and Windows preview packaging passed all four installer tests. |
+| [Post-merge CI #96](https://github.com/Akai-Sin/MusicKioku/actions/runs/51512301019) | `ae2a4a5e98a410aa7a267631b32442393e7b7217` | Windows passed 949 tests, Ubuntu 948 and macOS 942. Zero failures and 48 ignored on each. The new geometry test passed on all three platforms and Ubuntu passed 12 offline publisher tests. The branch-only preview installer was skipped on `main`. |
+
+The [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/51502589393/artifacts/17735568456) used extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`. GitHub reported the archive digest below. The preview workflow verified the package checksums, both x64 PE headers and all 13 installer payload files against the portable package.
+
+| Preview file | SHA-256 |
+| --- | --- |
+| Archive | `06e18f7ec60474881cfc0712857dd75cf392372c925796e16826fe2d98697f59` |
+| MusicKioku-Setup.exe | `4dfece66b6505bbd13f28a633f96f42a444fb38efdf8a5f63c12335e8cec6ebe` |
+| MusicKioku-Portable.zip | `114610b2c06e2ffc57a286a502252a00d71a5fee7ae649865794ceedcce1e800` |
+
+**Native visual verification.** The exact preview head and its parent `2d43d42123ad700fd2c3d21540f597fd1350141b` were built separately on Debian 13 Linux x86_64 with Rust 1.100.1, the locked dependencies and a debug profile. The native app ran on Xvfb with Mesa llvmpipe OpenGL 4.5. The 1200 × 780 framebuffers were captured by the application's `YTM_SCRIPT` hook in fresh, signed-out profiles with output muted and service requests blocked by a loopback proxy. The 219 × 45 [corrected header](../screenshots/sidebar-brand.png) is an unscaled pixel crop, not a simulated UI. The header matched pixel-for-pixel between YouTube and Spotify; comparing with the parent build, only pixels in the mascot region changed and the best match was a one-pixel upward translation. The menu and wordmark were pixel-identical. This capture does not establish playback, service access, hardware-accelerated rendering or any Windows behavior. Separately, the owner reported real Windows testing of the preview was satisfactory on 24 December; details of individual manual checks were not independently observed.
+
+At this checkpoint, the supported and owner-approved publication remains pending. Release #19 is still the official download. Follow the [owner publication procedure](../operations/RELEASE.md) for the next verified build.
+
 ## Release 19
 
 **23 December 2026 · Publisher verification**

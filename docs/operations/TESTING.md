@@ -19,18 +19,18 @@ For an authorized publication, check the [release author](RELEASE.md#release-aut
 
 ## Icon regression checks
 
-Run `cargo test --locked appicon::tests` for icon decoding, transparent corners and asset consistency. Run `cargo test --locked badge_can_be_the_picked_app_icon` for the Discord selection. The asset test compares the 256 px README image, 128 px default badge and 32 px favicon with the matching default icon frames. It checks only the dimensions of the sidebar PNG.
+Run `cargo test --locked appicon::tests` for icon decoding, transparent corners and asset consistency. Run `cargo test --locked badge_can_be_the_picked_app_icon` for the Discord selection. The asset test compares the 256 px README image, 128 px default badge and 32 px favicon with the matching default icon frames. It checks only the dimensions of the sidebar PNG. Run `cargo test --locked sidebar_mascot_paint_shifts_up_without_resizing_or_moving_horizontally` for the one-point paint offset while preserving dimensions and horizontal position.
 
 ## Manual Windows checks
 
-The owner confirmed full Windows UI testing for [Release #19](../development/PROGRESS.md#release-19) on 23 December 2026. The checklist below also covers playback, upgrades and extension behavior. Track those results separately from the visual review.
+The owner confirmed full Windows UI testing for [Release #19](../development/PROGRESS.md#release-19) on 23 December 2026 and successful real Windows testing of the [sidebar alignment preview](../development/PROGRESS.md#2026-12-24--sidebar-mascot-optical-alignment) on 24 December 2026. These owner confirmations are independent of CI and Linux screenshots. The checklist below also covers playback, upgrades and extension behavior. Track those results separately from the visual review.
 
 1. Record the app SHA, extension SHA and installer digest. Use a fresh profile to check default volume before playing audio. Start at a safe listening level.
 2. Back up an existing profile, upgrade and verify folder casing, saved volume and library data. Check portable mode separately.
 3. Play an eligible FLAC, pause, seek, resume and skip. Change the queue while preload is active. Check the next song and output mode.
 4. Trigger extension verification in settings and playback. Check logs, requested sign-in and native messages against [behavior](../product/BEHAVIOR.md).
 5. On a fresh profile, compare the installer, executable, shortcut, taskbar and tray against the [default icon](../../assets/icon/icon.png). Select another icon and restart. Check the window and tray retain the choice while the EXE files keep their embedded icons.
-6. Switch services with the sidebar expanded at normal and minimum widths. Check the name fits beside the mascot, the service logos stay distinct and clicking the header opens the active home page. Collapse and reopen the sidebar.
+6. Switch services with the sidebar expanded at normal and minimum widths. Check the name fits beside the optically centered mascot, the service logos stay distinct and clicking the header opens the active home page. Collapse and reopen the sidebar.
 
 Keep preview observations in the PR or conversation. After owner approval and merge into `main`, record the exact artifact, platform, steps, observed result and untested cases in [progress](../development/PROGRESS.md). Automated checks alone cannot verify audible output.
 

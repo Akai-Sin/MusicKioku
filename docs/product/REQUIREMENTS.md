@@ -4,7 +4,7 @@ MusicKioku brings YouTube Music and Spotify into a native desktop player. The [f
 
 | Area | Acceptance criterion | Where to check |
 | --- | --- | --- |
-| Desktop identity | Keep the Pixel Midnight Memory cat and MusicKioku name above both service selectors in the expanded sidebar. Preserve the selected app icon on upgrade. | [UI](../architecture/UI_UX.md) |
+| Desktop identity | Keep the optically centered Pixel Midnight Memory cat and MusicKioku name above both service selectors in the expanded sidebar, without changing the shared header's artwork, dimensions or interaction. Preserve the selected app icon on upgrade. | [UI](../architecture/UI_UX.md) |
 | Library and queue | Selecting music from either service preserves track identity and queue order through a transition. Respect the selected mix mode. | [UI](../architecture/UI_UX.md) |
 | Playback | Preserve Bit-Perfect, AutoMix, crossfade and output settings. Seeking or replacing a track must not resume the previous stream. | [Audio](../architecture/AUDIO_ENGINE.md) |
 | Lossless | Keep strict FLAC downloads lossless even when playback permits a lossy fallback. | [Extensions](../architecture/EXTENSIONS.md) |
