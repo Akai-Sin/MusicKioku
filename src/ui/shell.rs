@@ -477,6 +477,11 @@ fn logo_name(ui: &mut Ui, logo: &crate::preset::TopBarLook, accent: Color32) -> 
     }
 }
 
+/// Optical alignment: lift only the painted mascot by one logical point.
+fn sidebar_mascot_paint_rect(rect: Rect) -> Rect {
+    rect.translate(vec2(0.0, -1.0))
+}
+
 /// One layout for both states, so collapsing animates: the panel narrows while icons
 /// and covers keep their column (24 pt from the left) and the labels fade and clip.
 pub fn sidebar(app: &mut App, ui: &mut Ui) {
@@ -510,10 +515,10 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         menu_button(app, ui);
         ui.add_space(4.0);
         ui.multiply_opacity(a);
-        // The square mascot shares the menu button's height on both services.
+        // Keep the square layout and hit target unchanged; adjust only the paint position.
         let (r, _) = ui.allocate_exact_size(Vec2::splat(32.0), Sense::hover());
         egui::Image::from_bytes("bytes://sidebar-cat.png", include_bytes!("../../assets/sidebar-cat.png").as_slice())
-            .paint_at(ui, r);
+            .paint_at(ui, sidebar_mascot_paint_rect(r));
         ui.add_space(6.0);
         let available = full_w - (ui.cursor().left() - head_rect.left());
         let wordmark = |size| ui.painter().layout_no_wrap("MusicKioku".to_owned(), theme::bold(size), theme::text());
@@ -3150,6 +3155,16 @@ pub fn toast(app: &mut App, ctx: &egui::Context, now: f64) {
 #[cfg(test)]
 mod tests {
     use super::{BG_BRIGHTNESS, BG_SPEED, QUEUE_W, autoplay_toggle, load_anim_speed, load_factor, fitted_sidebar_w, load_queue_w, logo_in_bar, parse_sidebar_w, save_anim_speed, search_box_layout, tempo_parts};
+
+    #[test]
+    fn sidebar_mascot_paint_shifts_up_without_resizing_or_moving_horizontally() {
+        let layout = egui::Rect::from_min_size(egui::pos2(40.0, 20.0), egui::Vec2::splat(32.0));
+        let painted = super::sidebar_mascot_paint_rect(layout);
+        assert_eq!(painted.size(), layout.size());
+        assert_eq!(painted.min.x, layout.min.x);
+        assert_eq!(painted.min.y, layout.min.y - 1.0);
+        assert_eq!(painted.max.y, layout.max.y - 1.0);
+    }
 
     #[test]
     fn tempo_tooltip_only_lists_changes_from_normal() {
