@@ -4,6 +4,7 @@ Release numbers identify the original GitHub Actions builds. Reissuing the same 
 
 | Publication | Verified scope |
 | --- | --- |
+| [Release #20](https://github.com/Akai-Sin/MusicKioku/actions/runs/51514106547) | Raised only the sleeping sidebar cat's paint position by one logical point for optical alignment with the MusicKioku wordmark. The approved artwork, size, spacing, layout and shared home interaction remain unchanged. Published under `Akai-Sin`. [Verification and checksums](PROGRESS.md#release-20). |
 | [Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) | Applied the approved Pixel Midnight Memory PNG to the app, installer, sidebar, classic badge and website. Updated both README headers and four sidebar previews. Reissued under `Akai-Sin` with the same tag, description and files. [Verification and checksums](PROGRESS.md#release-19). |
 | [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) | Pixel Midnight Memory is the default icon in the app, installer, sidebar, both READMEs, Discord badge and website assets. The service selectors and alternate icons remain available. |
 | [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) | The expanded sidebar keeps the sleeping cat and MusicKioku name above the YouTube Music and Spotify buttons. The desktop icon and service controls are unchanged. |

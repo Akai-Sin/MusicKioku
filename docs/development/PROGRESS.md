@@ -2,6 +2,28 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
+## Release 20
+
+**24 December 2026 · Windows x64 · Sidebar mascot optical alignment**
+
+[Release #20](https://github.com/Akai-Sin/MusicKioku/actions/runs/51514106547) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place at [`c596e1af1bcca207285e287b44e31038f5a80eca`](https://github.com/Akai-Sin/MusicKioku/commit/c596e1af1bcca207285e287b44e31038f5a80eca). Release ID `494790812` and author `Akai-Sin` (user ID `199075679`) were unchanged. The release is Latest, not a draft or prerelease; the stable tag resolves to the build commit. The build incorporates the approved [PR #22](https://github.com/Akai-Sin/MusicKioku/pull/22) and its synchronized documentation.
+
+Windows passed 949 application tests with zero failures and 48 ignored, including the new mascot geometry regression. All four installer tests passed. The [Windows release archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51514106547/artifacts/17738838688) matched SHA-256 `7d8149fa571de9e4b58be3e0429d5daf02605c8c57abfecb39bfccfe71a00982`.
+
+- Both executables are x64 PE binaries and contain all seven approved icon sizes. All 13 installer payload files match the portable package.
+- All eight bundled extension files match the pinned extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`.
+- Both ZIPs passed CRC checks. The source ZIP comment identifies the exact release commit; its 1,172 Git blobs match the checked-in source and include both README languages and the native Linux [sidebar close-up](../screenshots/sidebar-brand.png), SHA-256 `75694a6cfbe2e0f01e585acc789a0a4c8fff3aae713ef8a229e118c2f30fcaba`.
+- All four downloaded assets matched GitHub's reported digests and the package manifest where applicable. SHA-256 verification is recorded below.
+
+| Public asset | SHA-256 |
+| --- | --- |
+| MusicKioku-Setup.exe | `610b99cd3866b2c6494abfceb85189c7a0efcd31c8b1eb9bf9a1a3148d48d837` |
+| MusicKioku-Portable.zip | `88812d2f600535d68e297978983f515deb6450c6149391e2bf0e20a30459bab9` |
+| MusicKioku-Source.zip | `80188ba6d6ceb79f866ecde62d40d861f1ebb3b83ed7f08951a75144742a8e93` |
+| SHA256SUMS.txt | `466fb10aab130f34f386094b8acdbc107a0034115aa4d335d8584d9e3ceb8fda` |
+
+The owner confirmed successful real Windows testing of the PR #22 preview before approving publication. The final release was rebuilt and its files checked independently, but a separate manual runtime review of the final Windows executables was not performed. This publication record was added after the build and is not included in the released source ZIP.
+
 ## 2026-12-24 · Sidebar mascot optical alignment
 
 The owner confirmed successful real Windows testing of [PR #22](https://github.com/Akai-Sin/MusicKioku/pull/22) and separately approved merging and updating the stable release on 24 December 2026. The PR was merged into `main` at [`ae2a4a5e98a410aa7a267631b32442393e7b7217`](https://github.com/Akai-Sin/MusicKioku/commit/ae2a4a5e98a410aa7a267631b32442393e7b7217). Only `src/ui/shell.rs` changed: the approved mascot moves up one logical point at paint time while its square layout, wordmark spacing, artwork, click target and shared service behavior stay unchanged. The geometry regression test verifies the offset, dimensions and horizontal position.
@@ -21,7 +43,7 @@ The [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/515025
 
 **Native visual verification.** The exact preview head and its parent `2d43d42123ad700fd2c3d21540f597fd1350141b` were built separately on Debian 13 Linux x86_64 with Rust 1.100.1, the locked dependencies and a debug profile. The native app ran on Xvfb with Mesa llvmpipe OpenGL 4.5. The 1200 × 780 framebuffers were captured by the application's `YTM_SCRIPT` hook in fresh, signed-out profiles with output muted and service requests blocked by a loopback proxy. The 219 × 45 [corrected header](../screenshots/sidebar-brand.png) is an unscaled pixel crop, not a simulated UI. The header matched pixel-for-pixel between YouTube and Spotify; comparing with the parent build, only pixels in the mascot region changed and the best match was a one-pixel upward translation. The menu and wordmark were pixel-identical. This capture does not establish playback, service access, hardware-accelerated rendering or any Windows behavior. Separately, the owner reported real Windows testing of the preview was satisfactory on 24 December; details of individual manual checks were not independently observed.
 
-At this checkpoint, the supported and owner-approved publication remains pending. Release #19 is still the official download. Follow the [owner publication procedure](../operations/RELEASE.md) for the next verified build.
+At this pre-publication checkpoint, Release #19 was still the official download. The separately authorized publication then completed as [Release #20](#release-20), following the [owner publication procedure](../operations/RELEASE.md).
 
 ## Release 19
 
