@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="../screenshots/hero-demo.png" alt="Màn hình đang phát JANE DOE của Kenshi Yonezu và Hikaru Utada với lời bài hát tiếng Nhật" width="100%">
+  <img src="../screenshots/hero-demo.png" alt="Màn hình đang phát JANE DOE của Kenshi Yonezu và Hikaru Utada với văn bản hiển thị mẫu tiếng Nhật" width="100%">
 </p>
 
 ---
@@ -69,7 +69,7 @@
 ## Tính năng nổi bật
 
 ### 1. Trải nghiệm đa nền tảng: YouTube Music & Spotify tách biệt
-- **Tiêu đề thanh bên.** Khi mở rộng thanh bên, mèo pixel được căn giữa theo thị giác với tên MusicKioku phía trên hai nút YouTube và Spotify. Nhấn vào mèo hoặc tên ứng dụng để về trang chủ của dịch vụ đang chọn. [Ảnh cận cảnh tiêu đề hiện tại](../screenshots/sidebar-brand.png).
+- **Tiêu đề thanh bên.** Khi mở rộng thanh bên, mèo pixel được căn giữa theo thị giác với tên MusicKioku phía trên hai nút YouTube và Spotify. Nhấn vào mèo hoặc tên ứng dụng để về trang chủ của dịch vụ đang chọn.
 - **Chuyển nhanh giữa 2 nền tảng (`YouTube | Spotify`):** Khi đứng ở tab YouTube Music, tìm kiếm và thao tác thuộc về YouTube Music; khi chuyển sang Spotify, Trang chủ, Thư viện, Tìm kiếm, nút Thả tim (Liked Songs) và Tạo Playlist đều đồng bộ trực tiếp với tài khoản Spotify của bạn (hỗ trợ hiển thị avatar tài khoản).
 - **Cơ chế Next bài / Đề xuất chuẩn Spotify:** Chọn một bài hát đơn lẻ ở trang Tìm kiếm hoặc Trang chủ Spotify sẽ phát ngay bài đó và tự động nạp các bài tương tự vào **Tiếp theo (Up Next)** thay vì nhét các kết quả search còn lại vào hàng chờ; chọn phát Album/Playlist vẫn giữ danh sách kèm nối Autoplay khi hết list.
 
@@ -128,15 +128,13 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 ![Cài đặt phát nhạc · AutoMix và chuyển tiếp giữa các bài](../screenshots/audio-bitperfect-automix.png)
 
-**Thông tin bài hát và chuyển nguồn · 残響散歌 (Aimer)**
+**Thông tin bài hát và chọn nguồn · 残響散歌 (Aimer)**
 
-![Thông tin bài hát và chuyển nguồn · 残響散歌 (Aimer)](../screenshots/song-info-stream.png)
+![Thông tin bài hát và chọn nguồn · 残響散歌 (Aimer)](../screenshots/song-info-stream.png)
 
 **Kho tiện ích · Các tiện ích đã cài đặt**
 
 ![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store.png)
-
-*Năm ảnh trong mục này được chụp khi chọn YouTube Music. Cả sáu ảnh đều được chụp trực tiếp trong MusicKioku trên Linux với giao diện mặc định. Thư viện nhạc, lời bài hát và thông số phát nhạc dùng dữ liệu mẫu. Ảnh bìa lấy từ Apple Music. Sáu ảnh toàn cửa sổ được chụp trước điều chỉnh căn giữa một điểm của linh vật; [ảnh cận cảnh tiêu đề](../screenshots/sidebar-brand.png) cho thấy giao diện thực sau khi sửa.*
 
 ---
 

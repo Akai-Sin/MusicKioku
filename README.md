@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero-demo.png" alt="Now Playing screen for JANE DOE by Kenshi Yonezu and Hikaru Utada with Japanese lyrics" width="100%">
+  <img src="docs/screenshots/hero-demo.png" alt="Now Playing screen for JANE DOE by Kenshi Yonezu and Hikaru Utada with Japanese display sample" width="100%">
 </p>
 
 ---
@@ -69,7 +69,7 @@
 ## Features
 
 ### 1. Dual-Platform Music Workspace (YouTube Music + Spotify)
-- **Sidebar header.** The expanded sidebar keeps the optically centered pixel cat and MusicKioku name above the YouTube and Spotify buttons. Select the cat or name to return to the active service’s home page. [Current header close-up](docs/screenshots/sidebar-brand.png).
+- **Sidebar header.** The expanded sidebar keeps the optically centered pixel cat and MusicKioku name above the YouTube and Spotify buttons. Select the cat or name to return to the active service’s home page.
 - **Instant Workspace Switcher (`YouTube | Spotify`):** Dedicated home feed, library, search results, heart/like state, and playlists for each platform—search and interactions stay strictly scoped to the active service.
 - **Native Spotify Integration:** Browse Spotify Home recommendations, manage your Library and Liked Songs, view Artist Top Tracks & Related Artists, create Spotify playlists directly in-app, and display your signed-in Spotify avatar badge.
 - **Spotify-Style Autoplay & Radio:** Playing a single track from Spotify Search or Spotify Home automatically populates **Up Next** with similar recommended tracks via Spotify Radio / Pathfinder instead of trapping the queue inside search results.
@@ -131,15 +131,13 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 ![Playback settings · AutoMix and crossfade](docs/screenshots/audio-bitperfect-automix.png)
 
-**Song info and live source switching · 残響散歌 by Aimer**
+**Song info and source selection · 残響散歌 by Aimer**
 
-![Song info and live source switching · 残響散歌 by Aimer](docs/screenshots/song-info-stream.png)
+![Song info and source selection · 残響散歌 by Aimer](docs/screenshots/song-info-stream.png)
 
 **Extension Store · Installed extensions**
 
 ![Extension Store · Installed extensions](docs/screenshots/extension-store.png)
-
-*The five screenshots in this section show MusicKioku with YouTube Music selected. All six captures use the default theme on Linux and sample data for the music library, lyrics and playback. Cover art comes from Apple Music. These six full-window captures predate the one-point sidebar optical adjustment; the current [header close-up](docs/screenshots/sidebar-brand.png) shows the corrected native UI.*
 
 ---
 

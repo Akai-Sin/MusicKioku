@@ -2,6 +2,21 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
+## 2026-12-24 · Native README screenshot refresh
+
+The six full-window README PNGs were recaptured directly from the native application at [`1d5c25ab25167dde31315ded90fed7b2498a7bac`](https://github.com/Akai-Sin/MusicKioku/commit/1d5c25ab25167dde31315ded90fed7b2498a7bac), after the sidebar mascot optical alignment. The locked application build completed on Debian 13 Linux. The existing `YTM_SCRIPT` framebuffer capture hook saved each image at 1570 × 1110 pixels (125% scaling); all six were visually checked. They share the default theme and use disposable signed-out profiles, cached J-pop metadata and album-cover images, paused local sample sessions and no protected song lyrics, streamed audio or live account data. The eight installed extension files (including four manifests) match the pinned extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`.
+
+| Capture | Native view |
+| --- | --- |
+| [hero-demo.png](../screenshots/hero-demo.png) | JANE DOE, Now Playing and Japanese display sample |
+| [youtube-music-home.png](../screenshots/youtube-music-home.png) | YouTube Music Home |
+| [queue-mix-modes.png](../screenshots/queue-mix-modes.png) | Up Next and queue mix modes |
+| [audio-bitperfect-automix.png](../screenshots/audio-bitperfect-automix.png) | Playback settings |
+| [song-info-stream.png](../screenshots/song-info-stream.png) | Song Info and source selection |
+| [extension-store.png](../screenshots/extension-store.png) | Installed extensions |
+
+Both READMEs now point to the refreshed captures and omit the previous gallery note. No application code, release tag or published assets changed. See [UI capture details](../architecture/UI_UX.md#readme-screenshots); this is documentation verification, not a new Windows runtime or streaming test.
+
 ## Release 20
 
 **24 December 2026 · Windows x64 · Sidebar mascot optical alignment**
