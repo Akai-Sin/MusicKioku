@@ -2,6 +2,27 @@
 
 Entries are newest first. Each checkpoint describes its own revision. See [tasks](TASKS.md) for current work and [release history](CHANGELOG.md) for published builds.
 
+## Release 21
+
+**24 December 2026 · Windows x64 · Refined sidebar optical alignment**
+
+[Release #21](https://github.com/Akai-Sin/MusicKioku/actions/runs/51533446613) completed at 07:31:55 UTC and updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place at [`313147e1ab420d72e46b45b06af593e48e150f69`](https://github.com/Akai-Sin/MusicKioku/commit/313147e1ab420d72e46b45b06af593e48e150f69). The release ID `494790812` and author `Akai-Sin` (user ID `199075679`) remain unchanged. This is the Latest public release, not a draft or prerelease. The stable tag points to the build commit, incorporating [PR #23](https://github.com/Akai-Sin/MusicKioku/pull/23) and the six refreshed native README screenshots, including the actual local FLAC Song Info capture.
+
+Windows passed 949 application tests with zero failures and 48 ignored; the revised mascot geometry regression passed. All four installer tests passed. The publisher verified the stable tag and all four assets. The [Windows release archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51533446613/artifacts/17746349228) was independently downloaded and matched SHA-256 `8eef8aa5dcba0107fcc8af17d457f7ffee5212a5645314b0c246422dee2c75da`. The build pinned extensions at `c349ad06f6fbdfb402e5714dcc324d4505924387`.
+
+- Both the installer and portable executable have x64 PE headers. Both public ZIP archives passed CRC checks. The portable archive has 14 entries, including eight extension files across four manifests. `BUILD.txt` identifies the exact application and extension revisions.
+- The source ZIP contains 1,299 entries, identifies the exact release commit and contains the three-point mascot geometry change, updated documentation and gallery.
+- All four downloaded public asset byte streams matched their corresponding files inside the verified CI archive and GitHub's reported digests. The manifest matched all three package checksums. The first source download was incomplete; a full retry matched the advertised 13,688,578-byte length, checksum and CI copy, and passed CRC validation. This was a resolved transfer problem, not a release file defect.
+
+| Public asset | SHA-256 |
+| --- | --- |
+| MusicKioku-Setup.exe | `2f9768e2e1900fa6356f6b5fb475c56690b13ccdfe00419153ee19f45b545d50` |
+| MusicKioku-Portable.zip | `7cdd233be2ae336d95f103e94b9fe3ec38b7d829707a08ee0d7ca7c6f7434a73` |
+| MusicKioku-Source.zip | `1b1851e150cc0807e753515f39e3c829875dd224335d8994fc6b75519b275d02` |
+| SHA256SUMS.txt | `619a478047743a36c33426d150e1f08aa1e9b639141585f2fdc34fb9c90aab7c` |
+
+The owner approved the native preview captures and explicitly authorized merging and publication. A separate manual Windows runtime review of PR #23 or the final built executables was not reported. The Linux capture and local FLAC test do not establish Windows runtime or live provider behavior. This publication record was added after the build and is not included in the released source ZIP.
+
 ## 2026-12-24 · Sidebar mascot alignment refinement and native README captures
 
 The owner approved the final screenshot preview, explicitly requested merging [PR #23](https://github.com/Akai-Sin/MusicKioku/pull/23) and separately authorized updating the official release on 24 December 2026. The change merged at [`f0c1ed0bc6746139eff82ff2a1e9f411db1025f6`](https://github.com/Akai-Sin/MusicKioku/commit/f0c1ed0bc6746139eff82ff2a1e9f411db1025f6). Only `src/ui/shell.rs` changed: the paint rectangle is raised three logical points above the original layout, two more than Release #20. The 32-point layout, artwork, horizontal gap, text, home hit target, fade and both service selections stay unchanged.
@@ -26,7 +47,7 @@ The [Windows preview archive](https://github.com/Akai-Sin/MusicKioku/actions/run
 
 The five views other than Song Info use offline image-only metadata and paused sample sessions. The actual Song Info was captured using an owner-authorized FLAC file served from a local compatible HTTPS fixture through the unchanged bundled Lossless FLAC extension pinned at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The application reports 24-bit/48 kHz stereo, 1855 kbps, Pinned Balanced (~576 KiB), and 100% downloaded (183/183, 45.6 MB). The local endpoint served 52 real ranges spanning the entire 47,772,854 bytes. Host and latency describe this local test, not a live provider. Only the approved screenshot was committed; no audio file or private runtime data was included. See [capture details](../architecture/UI_UX.md#readme-screenshots).
 
-At this checkpoint, the separately authorized release remains pending; Release #20 still provides the official downloads.
+At this pre-publication checkpoint, Release #20 still supplied the official downloads. The separately authorized publication then completed as [Release #21](#release-21).
 
 ## 2026-12-24 · Native README screenshot refresh
 
