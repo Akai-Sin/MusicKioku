@@ -37,3 +37,18 @@ Keep preview observations in the PR or conversation. After owner approval and me
 ## Extension Resolution regression checks
 
 Run `cargo test --locked catalog_lookups`, `cargo test --locked audio_candidate_filter`, `cargo test --locked audio_probe_stops` and `cargo test --locked test_track_and_pin` alongside the full suite. Compare a cold start and repeated plays with the same extensions and quality settings. Check Auto, a pinned source, disabled providers, rapid skips, fallback and a strict FLAC download. Record misses and time to audible output separately from the provider trace.
+
+## Profile recovery drill
+
+Proposed manual verification, not a recorded pass. Use synthetic data and the [backup procedure](ENVIRONMENT.md#profile-location-and-backup). Record OS, build SHAs, installation mode and observed results without private values.
+
+1. Start the original verified binary against an isolated copy using a process-scoped `YTM_DATA_DIR`. Confirm the path, saved volume, queue, library and extension settings after restart. Stop on unexpected writes outside the copy.
+2. Test upgrade on a second copy. Inspect schema readers, defaults and migrations for both revisions. Check restart, missing fields and sign-in requirements. Keep fresh-install and existing-profile results separate.
+3. For rollback pair the prior verified binary with another copy of its pre-upgrade backup. Never open the only migrated profile with older software. Stop on data loss, schema errors or missing settings. Keep both snapshots intact and report the mismatch.
+4. Exit the isolated process. Confirm the original is unchanged. Repeat separately for installed and portable modes before claiming support.
+
+## Documentation checks
+
+Check Markdown structure, code fences, relative links, images, target paths and heading fragments. Confirm the 4/7/8/6 routing inventory, required state fields and [PR handoff](../agent/WORKFLOW.md#pr-handoff). Run `git diff --check` and compare the recorded main SHA with the fetched main ref. Inspect any newer diff, Actions, tag and release author directly. Offline validation cannot establish live approval or CI status.
+
+Report automated tests, Linux UI captures, real Windows observations, preview packages and official downloads separately. Bind each result to its SHA and artifact where applicable.

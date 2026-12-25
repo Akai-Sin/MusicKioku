@@ -2,10 +2,79 @@
 
 ## Project-wide guidelines
 
-Follow all four [project-wide guidelines](../../AGENTS.md#project-wide-guidelines) for every task in this repository. State assumptions and resolve ambiguity before implementation. Choose the simplest solution that meets the request. Limit edits to the requested scope. Define success criteria and verify the result. For multi-step work, pair each step with a check.
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+### 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+### 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+---
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Authority and coordination
+
+- The latest confirmed owner instruction sets scope. Use the [entry guide](../../AGENTS.md) to find the authoritative document for each question and the [workflow](WORKFLOW.md) for procedure. Code and tests establish observed behavior. Record any mismatch against approved requirements with evidence. Do not redefine the requirement to match a defect.
+- Use live GitHub refs, PRs, runs and releases for repository state. Never infer authorization from a roadmap, passing test or previous session. Keep unapproved ideas in [research](../development/RESEARCH.md) as proposals only, separate from decisions and commitments.
+- For parallel work, appoint one coordinator and identify each agent's files, branch and deliverable. Coordinate before sharing a path or branch. Recheck base and head SHAs, worktree and workflow state before push, merge or dispatch. Stop on conflicts or unexpected revisions.
+- Owner-requested Markdown maintenance and synchronization can go directly to `main` without a branch. This does not waive approval and merge of the underlying change. Use a separate branch and reviewed PR for code, scripts and workflows. Never merge, publish, delete a branch or change a tag without the corresponding authorization.
 
 ## Scope and source of truth
-- Work on the Rust desktop application in Akai-Sin/MusicKioku, not the Android app or extension repository. Read the [current progress](../development/PROGRESS.md), [security policy](../SECURITY.md), [notice](../legal/NOTICE.md), [manifest](../../Cargo.toml), [lockfile](../../Cargo.lock) and relevant [workflows](../../.github/workflows/) before changes.
+- Work on the Rust desktop application in Akai-Sin/MusicKioku, not the Android app or extension repository. Read the [four core documents](../../AGENTS.md) every time. Before changing code or distribution, check the [security policy](../SECURITY.md), [notice](../legal/NOTICE.md), [manifest](../../Cargo.toml), [lockfile](../../Cargo.lock) and relevant [workflows](../../.github/workflows/) before changes.
 - Fetch latest main and inspect Git status, open PRs and GitHub Actions. Treat checked-in code and verified CI logs as authoritative. Never invent results.
 - Keep the existing UI, playback, extension behavior and user data compatible unless explicitly instructed otherwise. Do not revive abandoned work.
 
@@ -21,7 +90,7 @@ Follow all four [project-wide guidelines](../../AGENTS.md#project-wide-guideline
 - Main is the stable released-project baseline. Use a dedicated branch from latest main for functional/security changes. No merge without explicit owner approval, and no official release publication without a separate owner request.
 - Before committing/pushing or dispatching a workflow, verify the prior relevant CI has completed. Do not start overlapping CI, cancel running CI, or push speculative fixes while CI runs. If CI failed, investigate the actual logs and fix that failure first. One coherent change per commit.
 - Run relevant local tests before pushing. Use cargo test --locked and targeted regression tests. Validate Windows, Linux and macOS in CI. Keep workflows consolidated. Reuse existing CI rather than adding redundant workflows.
-- For approved updates merged into `main`, record relevant CI results (pass or fail) in [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) with run link, tested SHA, verified outcomes, outstanding issues and next step. Keep this file and AGENTS.md synchronized with project rules. Push CI on main ignores changes limited to README.md and `docs/**`. Pull requests evaluate the full diff, so a status-only commit on a code PR can trigger CI again. Other root documents are included in push CI.
+- For approved updates merged into `main`, record relevant CI results (pass or fail) in [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md) with run link, tested SHA, verified outcomes, outstanding issues and next step. Use the [update matrix](WORKFLOW.md#update-matrix) for rule changes. Push CI on main ignores changes limited to README.md and `docs/**`. Pull requests evaluate the full diff, so a status-only commit on a code PR can trigger CI again. Other root documents are included in push CI.
 - For substantial changes, provide a verified Windows x64 test installer before requesting merge approval. Use scripts/package-win.ps1 and the existing build pipeline. Validate executable and SHA-256, record app and bundled extension revisions. Keep delivery and release names version-free (MusicKioku-Setup.exe, MusicKioku-Portable.zip, MusicKioku-Source.zip). Do not publish a test build as a release.
 - Do not create schedules or recurring checks unless expressly requested. Report actual work, blockers, and what remains unverified.
 
@@ -36,6 +105,6 @@ Follow all four [project-wide guidelines](../../AGENTS.md#project-wide-guideline
 - Follow the [public security policy](../SECURITY.md) and [attribution notice](../legal/NOTICE.md). Keep private credentials/runtime data out of Git and preserve licenses and attribution.
 
 ## Development priorities
-- Hi-Res optimization and current security maintenance are complete. Preserve the existing 6-worker, 1 MiB HTTP range configuration. No adaptive range or increased concurrency changes are authorized.
+- Hi-Res optimization and current security maintenance are complete. Preserve the existing [range configuration](../architecture/AUDIO_ENGINE.md#transfer-policy). No adaptive range or increased concurrency changes are authorized.
 - Preserve the [extension resolution behavior](../architecture/EXTENSIONS.md) approved in PR #17, including pinned source selection, strict FLAC downloads and cancellation.
 - Do not publish official release assets without a separate owner request. Keep stable main unchanged except for authorized maintenance and documentation synchronization.

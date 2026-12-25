@@ -164,7 +164,7 @@ The installer uses `%LOCALAPPDATA%\MusicKioku` for the default installation and 
 
 New profiles start at 100% volume. Upgrades keep the saved level. All extensions send notices to the extension log without showing pop-ups, including messages during playback and background checks. Interactive sign-in windows can still open when requested.
 
-Back up your profile and close MusicKioku before updating manually. [Check the installer’s SHA-256](docs/SECURITY.md#checking-windows-downloads) against its entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the installer. See the [verification record](docs/development/PROGRESS.md) and [archive through release #15](docs/STATUS.md).
+Back up your profile and close MusicKioku before updating manually. [Check the installer’s SHA-256](docs/SECURITY.md#checking-windows-downloads) against its entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the installer. See the [verification record](docs/development/PROGRESS.md) and [release archive](docs/STATUS.md).
 
 ---
 

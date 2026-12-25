@@ -18,7 +18,7 @@ Get-FileHash -Algorithm SHA256 .\MusicKioku-Setup.exe
 Get-Content .\SHA256SUMS.txt
 ```
 
-The stable download URLs are reused. Use [progress](development/PROGRESS.md) for release #16 onward and the [archive](STATUS.md) through #15. Each digest applies only to its recorded build. Matching a digest confirms file integrity. If antivirus blocks a download, leave protection enabled and report the detection name, file hash if available and build reference. Redact signed download URLs and personal paths.
+The stable download URLs are reused. Use [progress](development/PROGRESS.md) for the current baseline and the [archive](STATUS.md) for build-specific verification. Each digest applies only to its recorded build. Matching a digest confirms file integrity. If antivirus blocks a download, leave protection enabled and report the detection name, file hash if available and build reference. Redact signed download URLs and personal paths.
 
 ## Supported Releases
 

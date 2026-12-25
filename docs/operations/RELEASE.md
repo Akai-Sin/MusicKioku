@@ -16,7 +16,7 @@ If creation or replacement is necessary, obtain explicit publication approval an
 
 ## Comparing a release with main
 
-Use the commit in `BUILD.txt` to identify the build. Compare it with the tag and the source ZIP for that publication. The stable tag moves when a new build ships. For earlier releases, use the commit recorded in [progress](../development/PROGRESS.md) or the [archive through Release #15](../STATUS.md).
+Use the commit in `BUILD.txt` to identify the build. Compare it with the tag and the source ZIP for that publication. The stable tag moves when a new build ships. For earlier releases, use the commit recorded in [progress](../development/PROGRESS.md) or the [release archive](../STATUS.md).
 
 The source ZIP captures the repository at build time. A later README gallery refresh or publisher change on `main` does not modify the existing ZIP. Results recorded after publication appear in later commits on `main`. Compare the changed paths before concluding that an application update is missing. Documentation-only follow-up commits leave the published binaries unchanged.
 
@@ -27,3 +27,9 @@ Compare the icon resources in both Windows executables with the [default ICO](..
 ## Public description
 
 Keep the introduction and the Features, Downloads, Installation and License sections on first publication, updates and retries. Omit the “What’s new” section and comparison links. Check that all four downloads work and the attribution link points to [NOTICE.md](../legal/NOTICE.md). Keep build references in [progress](../development/PROGRESS.md).
+
+## Recovery and rollback
+
+If a publication stops, pause further writes. Compare the live release ID, author, draft status, tag target and each public digest against the matching [archive](../STATUS.md) and original Actions artifact. Identify missing or partial uploads. Preserve evidence and check the [publisher safeguards](#release-author) before any retry. A moving tag alone cannot identify an older build.
+
+**Unverified recovery scenarios.** For a local rollback, use a verified historical binary and its matching pre-upgrade profile in the [isolated drill](TESTING.md#profile-recovery-drill). For public recovery, present the exact intended commit, assets, hashes and differences to the owner. Obtain explicit permission for publication and any tag or replacement operation. The publisher requires current main. Do not force an old tag or bypass that check. If a code revert is needed, follow the normal reviewed branch process, then build and verify the approved revision. Recheck all public downloads, author, tag and checksums before reporting recovery.

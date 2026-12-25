@@ -161,7 +161,7 @@ Bộ cài mặc định dùng thư mục `%LOCALAPPDATA%\MusicKioku` và lưu d�
 
 Hồ sơ mới bắt đầu ở mức âm lượng 100%. Khi nâng cấp, ứng dụng giữ mức âm lượng đã lưu. Ứng dụng chỉ ghi thông báo của mọi extension vào nhật ký, kể cả khi đang phát nhạc hoặc kiểm tra ngầm. Cửa sổ đăng nhập vẫn có thể mở khi bạn yêu cầu.
 
-Trước khi cập nhật thủ công, hãy sao lưu hồ sơ và đóng MusicKioku. [So sánh SHA-256](../SECURITY.md#checking-windows-downloads) của bộ cài với dòng tương ứng trong `SHA256SUMS.txt` của cùng bản phát hành. Nếu không khớp, đừng chạy bộ cài. Xem [kết quả kiểm thử](../development/PROGRESS.md) và [hồ sơ các bản đến #15](../STATUS.md).
+Trước khi cập nhật thủ công, hãy sao lưu hồ sơ và đóng MusicKioku. [So sánh SHA-256](../SECURITY.md#checking-windows-downloads) của bộ cài với dòng tương ứng trong `SHA256SUMS.txt` của cùng bản phát hành. Nếu không khớp, đừng chạy bộ cài. Xem [kết quả kiểm thử](../development/PROGRESS.md) và [lịch sử phát hành](../STATUS.md).
 
 ---
 

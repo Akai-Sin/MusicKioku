@@ -1,22 +1,16 @@
 # Desktop tasks
 
-| State | Work | Next action or completion evidence |
-| --- | --- | --- |
-| Complete | Sidebar optical alignment refinement | The owner approved the final native captures and authorized merge and publication. [PR #23](https://github.com/Akai-Sin/MusicKioku/pull/23) merged at `f0c1ed0bc6746139eff82ff2a1e9f411db1025f6`. [CI #97](https://github.com/Akai-Sin/MusicKioku/actions/runs/51525417129) and [CI #98](https://github.com/Akai-Sin/MusicKioku/actions/runs/51532117097) passed. [Release #21](https://github.com/Akai-Sin/MusicKioku/actions/runs/51533446613) published at `313147e1ab420d72e46b45b06af593e48e150f69` under `Akai-Sin`; all four assets verified. Manual Windows runtime testing of this revision was not separately reported. See [verification](PROGRESS.md#release-21). |
-| Complete | Sidebar mascot optical alignment | Owner confirmed successful real Windows preview testing. [PR #22](https://github.com/Akai-Sin/MusicKioku/pull/22) merged at `ae2a4a5e98a410aa7a267631b32442393e7b7217`. [CI #95](https://github.com/Akai-Sin/MusicKioku/actions/runs/51502589393) and [CI #96](https://github.com/Akai-Sin/MusicKioku/actions/runs/51512301019) passed. [Release #20](https://github.com/Akai-Sin/MusicKioku/actions/runs/51514106547) published at `c596e1af1bcca207285e287b44e31038f5a80eca` under `Akai-Sin`, with all four assets verified. Separate final-release manual Windows runtime review was not performed. See [verification](PROGRESS.md#release-20). |
-| Complete | Official release attribution | [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) shows `Akai-Sin`. All four digests matched build #21; the preceding reissue of build #19 also retained owner attribution. [CI #94](https://github.com/Akai-Sin/MusicKioku/actions/runs/51367939990) passed on all three platforms at `1f81e184458f492d4a5cd1926eaad877b215f08a`. Follow the [owner publication procedure](../operations/RELEASE.md#release-author). |
-| Complete | Native README screenshots | The lead image and all five feature screenshots were freshly captured from the refined native Linux app at `0d77ba6` and synchronized in both README languages. The final Song Info for fragrance shows actual local FLAC telemetry via the unchanged extension, not live provider access. See [capture details](../architecture/UI_UX.md#readme-screenshots) and [verification](PROGRESS.md#2026-12-24--sidebar-mascot-alignment-refinement-and-native-readme-captures). |
-| Complete | Pixel Midnight Memory artwork and publication | [CI #93](https://github.com/Akai-Sin/MusicKioku/actions/runs/51305159149) passed on all three platforms at `fb76c7feae0198b521943d63182a5b4bb3fe1907`. [Release #19](https://github.com/Akai-Sin/MusicKioku/actions/runs/51306435494) published at `8aff6d9d9d63b33038083644eb1830e475c09b14`. See [package checks and hashes](PROGRESS.md#release-19). |
-| Complete | Windows UI review | The owner confirmed full Windows interface testing on 23 December 2026. See the [Release #19 record](PROGRESS.md#release-19). |
-| Complete | Documentation policy | [CI #90](https://github.com/Akai-Sin/MusicKioku/actions/runs/51249505875) passed at `91ca263161d68ef8e42f3869ce18f45ef06c826a`. Apply the [workflow](../agent/WORKFLOW.md) to future updates. |
-| Complete | Initial Pixel Midnight Memory rollout | [CI #89](https://github.com/Akai-Sin/MusicKioku/actions/runs/51238554804) passed on all three platforms at `4cecba9b3daacfac34870304dd5b70ac04ce19fb`. [Release #18](https://github.com/Akai-Sin/MusicKioku/actions/runs/51239530099) published and verified at `4e90e0220426b9aefa3ce892c1e49b3a4e84fa05`. See [progress](PROGRESS.md). |
-| Complete | Sidebar branding | Owner accepted the preview. [CI #87](https://github.com/Akai-Sin/MusicKioku/actions/runs/51197413502) passed after merge. [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) published and verified at `f2f18732629b3ee24186e43803294d10c9c41373`. See [progress](PROGRESS.md). |
-| Complete | Extension documentation and release descriptions | [CI #83](https://github.com/Akai-Sin/MusicKioku/actions/runs/51137176483) passed at `8dc14bd2ebe25149f2ff74eac18e55a331f14620`. [CI #84](https://github.com/Akai-Sin/MusicKioku/actions/runs/51140624331) passed on main at `fa0033bc66ec3924a6558b747f0e0436933bfcdf`. All three platforms and 10 publisher tests passed. Release #16 is unchanged. No further action required. See [progress](PROGRESS.md). |
-| Complete | Documentation relocation | [CI #78](https://github.com/Akai-Sin/MusicKioku/actions/runs/50973110227) at `3418baeda18fb48c18df616b43428860cddf1b8a`. Three platforms and eight publisher tests passed. Preview skipped on main. Release attribution link verified. No follow-up required. See [progress](PROGRESS.md). |
-| Complete | Desktop documentation and [CI #77](https://github.com/Akai-Sin/MusicKioku/actions/runs/50970968680) at `8806c5103e8317594cef220a14d47aaabbe25daa` | All three platforms passed. Preview skipped on main. No corrective work pending. See [progress](PROGRESS.md). |
-| Complete | Hi-Res transfer and HTTP 200 handling | [Regression evidence](RESEARCH.md) |
-| Complete | Windows defaults and log-only extension notices | [Release #15 and CI #75](PROGRESS.md) |
-| Maintenance on request | Dependencies and GTK3 backport | During authorized maintenance record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md). |
-| Complete | Extension Resolution | [CI #81](https://github.com/Akai-Sin/MusicKioku/actions/runs/51129194057) and [CI #82](https://github.com/Akai-Sin/MusicKioku/actions/runs/51130364716) passed after approval. [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) published. See [verification](PROGRESS.md). |
+## Open and pending
 
-After owner approval and merge into `main`, reconcile this list with [progress](PROGRESS.md). A failed run needs its actual failing job and next corrective action. Keep pending decisions in the PR or conversation. Do not add entries for rejected or skipped updates.
+No approved feature, blocked implementation or outstanding release request was recorded at the [last checkpoint](PROGRESS.md). Check [open PRs](https://github.com/Akai-Sin/MusicKioku/pulls) for newer handoffs before proceeding. Missing test evidence is listed in progress and does not authorize a new implementation.
+
+## On request
+
+During authorized dependency and GTK3 backport maintenance, record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md).
+
+## Completed
+
+- [Latest verified CI and next action](PROGRESS.md#current-state--next-action)
+- [Release #21](../STATUS.md#release-21) and [completed task index](../STATUS.md#completed-tasks-through-release-21)
+
+For failures, identify the job and next corrective action. Follow the [update matrix](../agent/WORKFLOW.md#update-matrix).
