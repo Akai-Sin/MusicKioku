@@ -1,5 +1,9 @@
 # Desktop working rules
 
+## Project-wide guidelines
+
+Follow all four [project-wide guidelines](../../AGENTS.md#project-wide-guidelines) for every task in this repository. State assumptions and resolve ambiguity before implementation. Choose the simplest solution that meets the request. Limit edits to the requested scope. Define success criteria and verify the result. For multi-step work, pair each step with a check.
+
 ## Scope and source of truth
 - Work on the Rust desktop application in Akai-Sin/MusicKioku, not the Android app or extension repository. Read the [current progress](../development/PROGRESS.md), [security policy](../SECURITY.md), [notice](../legal/NOTICE.md), [manifest](../../Cargo.toml), [lockfile](../../Cargo.lock) and relevant [workflows](../../.github/workflows/) before changes.
 - Fetch latest main and inspect Git status, open PRs and GitHub Actions. Treat checked-in code and verified CI logs as authoritative. Never invent results.
