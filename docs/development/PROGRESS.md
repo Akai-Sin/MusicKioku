@@ -2,15 +2,17 @@
 
 ## Current State / Next Action
 
-- **Main SHA** inspected on 26 December 2026 before documentation synchronization: `d07d5024d13bc406b6731fbcb9d101fa7920379f`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/d07d5024d13bc406b6731fbcb9d101fa7920379f...main).
+- **Main SHA** inspected on 26 December 2026 before this status entry: `d823de4546706d8f1579b248438959c81d3c31cb`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/d823de4546706d8f1579b248438959c81d3c31cb...main).
 - **Release** [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) · Windows x64 · [#21](../STATUS.md#release-21) · `Akai-Sin` · `313147e1ab420d72e46b45b06af593e48e150f69`. See the linked checkpoint for checksums.
-- **CI** [#99](https://github.com/Akai-Sin/MusicKioku/actions/runs/51863046179) on the inspected SHA passed Windows, Ubuntu and macOS. The PR-only installer job was skipped.
-- **Completed** Sidebar alignment and native screenshots shipped in #21. Subsequent commits through the inspected SHA changed documentation only, including the four working guidelines.
+- **CI** [#100](https://github.com/Akai-Sin/MusicKioku/actions/runs/51865516614) on the inspected SHA passed on Windows (949), Ubuntu (948) and macOS (942). Each reported zero failures and 48 ignored tests. All 12 offline publisher tests passed on Ubuntu. The PR-only installer job was skipped.
+- **Completed** Sidebar alignment and native screenshots shipped in #21. Subsequent commits through the inspected SHA changed documentation only, including the four working guidelines, four context tiers and archived handoffs.
 - **Missing checks** No separate real Windows runtime report for #21. Native Linux captures and automated tests cover different cases. Profile recovery across versions remains unverified.
 - **Blockers** No reported blocker for the released build.
 - **Next action** Recheck [Actions](https://github.com/Akai-Sin/MusicKioku/actions), recent commits and [open PRs](https://github.com/Akai-Sin/MusicKioku/pulls) against [tasks](TASKS.md) before starting work.
 
 ## Evidence
+
+[Previous documentation checkpoint](../STATUS.md#working-guidelines) · [Latest documentation diff](https://github.com/Akai-Sin/MusicKioku/commit/d823de4546706d8f1579b248438959c81d3c31cb)
 
 See [release history](CHANGELOG.md), the [archive](../STATUS.md) and [update procedure](../agent/WORKFLOW.md#documentation-checks).
 

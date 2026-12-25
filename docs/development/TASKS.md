@@ -10,7 +10,7 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 ## Completed
 
-- [Latest verified CI and next action](PROGRESS.md#current-state--next-action)
+- [Documentation routing and historical archive · CI #100 and next action](PROGRESS.md#current-state--next-action)
 - [Release #21](../STATUS.md#release-21) and [completed task index](../STATUS.md#completed-tasks-through-release-21)
 
 For failures, identify the job and next corrective action. Follow the [update matrix](../agent/WORKFLOW.md#update-matrix).

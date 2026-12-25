@@ -464,3 +464,7 @@ These results apply to the listed revisions. [Tasks](development/TASKS.md) track
 | Complete | Hi-Res transfer and HTTP 200 handling | [Regression evidence](development/RESEARCH.md) |
 | Complete | Windows defaults and log-only extension notices | [Release #15 and CI #75](#official-windows-x64-publication--release-15) |
 | Complete | Extension Resolution | [CI #81](https://github.com/Akai-Sin/MusicKioku/actions/runs/51129194057) and [CI #82](https://github.com/Akai-Sin/MusicKioku/actions/runs/51130364716) passed after approval. [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) published. See [verification](#2026-12-23--release-16--extension-resolution-for-windows-x64). |
+
+## Working guidelines
+
+On 26 December 2026 (Vietnam time), the owner requested direct documentation maintenance on main. [CI #99](https://github.com/Akai-Sin/MusicKioku/actions/runs/51863046179) passed on Windows, Ubuntu and macOS at `d07d5024d13bc406b6731fbcb9d101fa7920379f` after adoption of the four working guidelines. The preview installer was skipped. No application or release change was part of this checkpoint.
