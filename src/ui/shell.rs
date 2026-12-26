@@ -1316,15 +1316,17 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) {
         } else {
             crate::tr!("nav-search-music")
         };
-        let edit = ui.put(
-            inner,
-            egui::TextEdit::singleline(&mut app.search_text)
-                .hint_text(egui::RichText::new(hint).color(theme::text_faint()))
-                .font(theme::regular(15.0))
-                .frame(egui::Frame::NONE)
-                .align(egui::Align2::LEFT_CENTER)
-                .desired_width(inner.width()),
-        );
+        let edit = ui.put(inner, |ui: &mut Ui| {
+            ui.visuals_mut().selection.bg_fill = Color32::from_gray(if theme::light() { 190 } else { 96 });
+            ui.add(
+                egui::TextEdit::singleline(&mut app.search_text)
+                    .hint_text(egui::RichText::new(hint).color(theme::text_faint()))
+                    .font(theme::regular(15.0))
+                    .frame(egui::Frame::NONE)
+                    .align(egui::Align2::LEFT_CENTER)
+                    .desired_width(inner.width()),
+            )
+        });
         app.search_rect = Some(rect);
         if std::mem::take(&mut app.search_refocus) {
             edit.request_focus();
