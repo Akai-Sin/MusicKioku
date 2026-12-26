@@ -2,13 +2,17 @@
 
 ## Current State / Next Action
 
-- **Main SHA** inspected on 26 December 2026 before this status entry: `ea772f75fd7715531bfa9682e3d713ee77dab8a5`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/ea772f75fd7715531bfa9682e3d713ee77dab8a5...main).
-- **Release** [MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) · Windows x64 · [#21](../STATUS.md#release-21) · `Akai-Sin` · `313147e1ab420d72e46b45b06af593e48e150f69`. See the linked checkpoint for checksums.
-- **CI** [#103](https://github.com/Akai-Sin/MusicKioku/actions/runs/51867725080) passed documentation, Windows, Ubuntu and macOS at the inspected SHA. The branch-only preview was skipped.
-- **Completed** [PR #24](https://github.com/Akai-Sin/MusicKioku/pull/24) integrated the [documentation checker](../operations/TESTING.md#documentation-checks) and [Markdown-only CI path](../operations/CI_CD.md). Release #21 remains unchanged.
-- **Missing checks** No separate real Windows runtime report for #21. Native Linux captures and automated tests cover different cases. Profile recovery across versions remains unverified.
-- **Blockers** No reported blocker for the released build.
-- **Next action** Recheck [Actions](https://github.com/Akai-Sin/MusicKioku/actions), recent commits and [open PRs](https://github.com/Akai-Sin/MusicKioku/pulls) against [tasks](TASKS.md) before starting work.
+- **Main SHA** inspected before documentation sync: `005ef6ce2715287f0dd616fb35685eed60550ad1`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/005ef6ce2715287f0dd616fb35685eed60550ad1...main).
+- **Release** [#21](../STATUS.md#release-21) remains the public baseline until the new publication is verified.
+- **CI** [CI #107](https://github.com/Akai-Sin/MusicKioku/actions/runs/51977875965) passed documentation and all three platforms on the merge. The PR-only installer job was skipped.
+- **Completed** [PR #25](https://github.com/Akai-Sin/MusicKioku/pull/25) limits new bundles and the built-in Store to Lossless FLAC and Aura Eclipse · Nuvola, in that initial priority order.
+- **Missing checks** Full manual Windows coverage and live provider timing remain unverified.
+- **Blockers** None reported.
+- **Next action** Verify documentation CI and publish the authorized Windows build from main.
+
+## Default extension verification
+
+[CI #105](https://github.com/Akai-Sin/MusicKioku/actions/runs/51929111934) passed at `495b3bead19c340312948c19dd083ec8ffa07ebb`. The synthetic Linux benchmark predates the priority change. [CI #106](https://github.com/Akai-Sin/MusicKioku/actions/runs/51968240564) passed at `2a664f5bf954c0d34222c377b3a8a7561fe56e57` with Windows 952, Ubuntu 951 and macOS 945 passes, zero failures and 48 ignored per platform. Installer tests passed 4/4. The local sandbox denied Unix socket creation, but Ubuntu passed the same test. Linux launch and restart confirmed the new order. The owner approved merge and publication after preview testing.
 
 ## Evidence
 

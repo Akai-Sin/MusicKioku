@@ -2,6 +2,12 @@
 
 [The manager](../../src/ext/mod.rs) discovers extension directories, reads manifests and scripts, reconciles IDs with saved order, settings and enabled state, then builds workers. Preserve manifest fields, settings keys and hook compatibility when reading an existing profile. See the [store](../../src/ext/store.rs) for installation and the [JavaScript prelude](../../src/ext/prelude.js) for the script interface.
 
+## Bundled pair
+
+The [allowlist](../../scripts/default-extensions.json) applies to starter files and the built-in repository. Its offline catalog and online refresh keep one entry per allowed ID before counting and saving the cache. Restart reconciles the cache with the offline catalog. Built-in installs check the selected manifest ID. Manual installation and custom repositories remain independent, including for IDs removed from the bundle.
+
+Windows installer and Portable profiles discovering only the bundled pair without an index start with `audio.lossless.flac` before `aura.eclipse.tigro`. Linux and macOS packages seed that order. Both start enabled. Reload respects the saved order. Smart routing can select a different first candidate at runtime.
+
 ## Source selection
 
 - `ExtTrackInput` carries track metadata. The resolver can enrich the ISRC and skip excluded extension IDs. `ResolveTraceStep` records attempts and `ResolvedExtStream` describes a result.

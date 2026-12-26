@@ -11,6 +11,8 @@ Only a nonempty diff entirely made up of lowercase `.md` paths skips the platfor
 | Windows preview installer | Restricted to specific same-repository PR branch names in the workflow. Check the job condition when skipped. |
 | [Release](../../.github/workflows/release.yml) | Manual dispatch on `main`. The Windows job builds the `MusicKioku-Windows` artifact. The Ubuntu publisher runs only after the build succeeds and `publish=true` is selected. |
 
+The `fix/default-extension-pair` PR preview includes the source archive and checks the pinned extension revision. The Windows preview verifies file hashes and compares the embedded installer payload with Portable. Main pushes skip this PR preview.
+
 The build job has read-only repository access. Only the publication job has `contents: write`. It uses the workflow token to update the [owner-authored release](RELEASE.md#release-author) in place. The actor who runs the workflow and the uploader of an asset can differ from the release author.
 
 Check the previous run before a push, merge or dispatch. CI uses per-ref concurrency with cancellation enabled. Avoid overlapping runs. On failure, inspect the failing step and logs at the tested SHA. Keep pre-merge results in Actions or the PR. For branch changes, record relevant outcomes only after owner approval and merge into `main` in [progress](../development/PROGRESS.md) and [tasks](../development/TASKS.md). Follow the [approval rules](../agent/RULES.md).

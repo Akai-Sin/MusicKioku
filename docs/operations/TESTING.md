@@ -34,6 +34,10 @@ The owner confirmed full Windows UI testing for [Release #19](../development/PRO
 
 Keep preview observations in the PR or conversation. After owner approval and merge into `main`, record the exact artifact, platform, steps, observed result and untested cases in [progress](../development/PROGRESS.md). Automated checks alone cannot verify audible output.
 
+## Default extensions
+
+Run `cargo test --locked builtin_` and `cargo test --locked retained_sources_preserve_clean_order_auto_pins_and_manual_installs`. Use a fresh installer profile and separate empty Portable directory. Check both sources enabled, FLAC first, then Aura. Reverse their order and restart to confirm persistence. Check the offline Store, simulated online refresh, cached count and reinstall. Extra IDs from the default feed must stay out while manual and custom installs remain available. Check Sequential and Hedged fallback, pins and disabling either or both sources.
+
 ## Extension Resolution regression checks
 
 Run `cargo test --locked catalog_lookups`, `cargo test --locked audio_candidate_filter`, `cargo test --locked audio_probe_stops` and `cargo test --locked test_track_and_pin` alongside the full suite. Compare a cold start and repeated plays with the same extensions and quality settings. Check Auto, a pinned source, disabled providers, rapid skips, fallback and a strict FLAC download. Record misses and time to audible output separately from the provider trace.

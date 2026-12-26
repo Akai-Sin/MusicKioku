@@ -6,6 +6,8 @@
 4. For a published build, confirm the [publisher](../../scripts/publish-release.py) completed, the stable tag resolves to the intended commit and all four public assets match the build. Follow [download verification](../SECURITY.md#checking-windows-downloads). An artifact archive digest differs in scope from an individual installer digest.
 5. After publication, record the run, commits, verification results and checksums in [progress](../development/PROGRESS.md). Summarize what shipped in the [changelog](../development/CHANGELOG.md). Update [tasks](../development/TASKS.md) and list any unverified manual checks separately. If publication fails, record the failure and inspect the public state before retrying.
 
+Compare Portable `data/extensions` with embedded `starter_extensions`. Verify both IDs, versions and all four file digests against the [bundle baseline](../../scripts/default-extensions.json). Check the application and bundle commits in the artifact before recording publication.
+
 ## Release author
 
 Before dispatching a publication, check the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku). The author must be `Akai-Sin` (GitHub user ID `199075679`). Check the release author separately from the workflow actor and asset uploader.

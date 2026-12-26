@@ -101,6 +101,9 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 - **Extension Resolution.** MusicKioku checks eligible sources before fetching extra metadata and shares identical catalog lookups that are already in progress. Strict FLAC downloads never fall back to lossy audio. See [source selection](docs/architecture/EXTENSIONS.md#source-selection).
 
 ### 5. Extension Repo Store & Security Hygiene
+
+New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nuvola** second, both enabled. Reorder them in **Settings → Extensions → Priority & extensions**. Smart Priority can adjust which source is tried first. The built-in Store lists only these two extensions. You can still install other extensions manually or from custom repositories.
+
 - **Direct Git Import:** Add third-party adapters using **GitHub / GitLab / Codeberg** repository URLs, adjust source priority order, and complete optional WebView2 verifications cleanly.
 - **Local Vault Storage:** Account sessions (`SAPISID` / Spotify `sp_dc`) use Windows Credential Manager or the OS keyring. On Unix-like systems, an owner-only local file may be used if the keyring is unavailable. Extension settings remain in local `storage.json`.
 
@@ -137,7 +140,7 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 **Extension Store · Installed extensions**
 
-![Extension Store · Installed extensions](docs/screenshots/extension-store.png)
+![Extension Store · Installed extensions](docs/screenshots/extension-store-pair.png)
 
 *All six images are fresh native Linux screenshots. The Song Info view uses an authorized FLAC through the unchanged Lossless FLAC extension and a local compatible test endpoint; its buffer, host and latency are real local measurements, not evidence of a live provider connection. The audio file is not included. [Capture details](docs/architecture/UI_UX.md#readme-screenshots).*
 

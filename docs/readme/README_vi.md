@@ -98,6 +98,9 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 - **Tìm nguồn phát qua tiện ích (Extension Resolution).** Các yêu cầu tra cứu giống nhau chạy đồng thời dùng chung một kết quả. MusicKioku kiểm tra nguồn đủ điều kiện trước khi tra cứu thêm thông tin. Khi tải FLAC, ứng dụng không tự chuyển sang định dạng nén mất dữ liệu. [Cơ chế chọn nguồn](../architecture/EXTENSIONS.md#source-selection).
 
 ### 5. Kho Extension & Bảo mật dữ liệu
+
+Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và **Aura Eclipse · Nuvola** đứng thứ hai. Cả hai đều bật. Bạn có thể đổi thứ tự trong **Settings → Extensions → Priority & extensions**. Smart Priority có thể điều chỉnh nguồn được thử trước. Kho mặc định chỉ hiện hai tiện ích này. Bạn vẫn có thể cài thêm thủ công hoặc từ kho tùy chỉnh.
+
 - **Cài extension từ Git:** Bạn có thể thêm extension từ **GitHub, GitLab hoặc Codeberg** và sắp xếp thứ tự ưu tiên nguồn. Khi được phép, ứng dụng tự xác thực trong nền. Cửa sổ WebView2 chỉ mở khi bạn yêu cầu đăng nhập.
 - **An toàn dữ liệu cá nhân:** Cookie Google & `sp_dc` Spotify được lưu trong **Windows Credential Manager / System Keyring**. Trên hệ Unix, ứng dụng có thể dùng tệp cục bộ chỉ chủ sở hữu có quyền truy cập khi Keyring không khả dụng. Dữ liệu runtime được lưu cục bộ và các thư mục dữ liệu được loại trừ bởi `.gitignore`.
 
@@ -134,7 +137,7 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 **Kho tiện ích · Các tiện ích đã cài đặt**
 
-![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store.png)
+![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store-pair.png)
 
 *Cả sáu ảnh được chụp lại trực tiếp từ ứng dụng trên Linux. Màn hình Song Info dùng tệp FLAC được chủ sở hữu cho phép, qua tiện ích Lossless FLAC không thay đổi và endpoint thử nghiệm tương thích cục bộ; buffer, host và độ trễ là số đo thật tại môi trường thử nghiệm, không phải bằng chứng kết nối nhà cung cấp trực tuyến. Không kèm tệp âm thanh. [Chi tiết ảnh chụp](../architecture/UI_UX.md#readme-screenshots).*
 
