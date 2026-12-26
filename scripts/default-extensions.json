@@ -1,0 +1,16 @@
+{
+  "audio.lossless.flac": {
+    "version": "1.1.1",
+    "files": {
+      "main.js": "c14bcdc916c64a72c37a73f152f08a47627ef25577c599b3fa6c7edf72ef7170",
+      "manifest.json": "6ff3df8341971f6da206198f4bc82c1d750e636dc2e12d34b362e76c362ded4d"
+    }
+  },
+  "aura.eclipse.tigro": {
+    "version": "6.0.9",
+    "files": {
+      "main.js": "5c758019ed17b406eea7bb2310cbbfff7c3363fad5726a8b8cf503ceedd72025",
+      "manifest.json": "67ba2c43a145d0ef4c7ad8e947b08d7cc30e808d83dff2d9691f248af37b5363"
+    }
+  }
+}
