@@ -13,6 +13,11 @@ Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [
 
 ## Release verification
 
+From the repository root, use the following commands without GitHub credentials. Pass the extracted Actions artifact directory, not the public downloads alone.
+
+- `cargo xtask verify-preview DIR PAYLOAD` compares the preview with the matching staged `installer_win/payload.zip` from the same build. Keep this ZIP until verification completes.
+- `cargo xtask verify-release DIR SHA` checks the five release artifact files, including `BUILD.txt`, against the full application commit SHA. It checks the installer architecture, archive integrity, source revision and digests without uploading assets or moving the tag.
+
 Run the [offline publisher tests](../../xtask/src/publish/tests.rs) without GitHub credentials. Missing or draft releases and missing or incorrect authors must cause zero writes. An incorrect digest must prevent moving the tag. Retrying a verified release must skip unchanged uploads.
 
 For an authorized publication, check the [release author](RELEASE.md#release-author), stable tag, commit, public filenames and digests on GitHub. A successful build-only run supplies an artifact but leaves the public release untouched.

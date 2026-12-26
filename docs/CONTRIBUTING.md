@@ -18,6 +18,8 @@ Contributions, bug reports, translations, and audio/UX improvements are welcome!
 ```powershell
 $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
 cargo test --locked
+cargo xtask check-docs
+cargo test --locked --manifest-path xtask/Cargo.toml
 cargo clippy --locked --all-targets -- -D warnings
 ```
 

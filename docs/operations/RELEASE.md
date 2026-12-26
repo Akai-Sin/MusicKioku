@@ -8,6 +8,8 @@
 
 Compare Portable `data/extensions` with embedded `starter_extensions`. Verify both IDs, versions and all four file digests against the [bundle baseline](../../scripts/default-extensions.json). Check the application and bundle commits in the artifact before recording publication.
 
+The Ubuntu publication job builds the [Rust publisher](../../xtask/src/publish.rs) with its own lockfile before passing the workflow token to the publication step. Publication requires an explicit dispatch on `main` in `Akai-Sin/MusicKioku`, a matching checkout and a verified release artifact. The publisher checks the uploaded digests before moving the tag with a lease. For local checks use [read-only verification](TESTING.md#release-verification).
+
 ## Release author
 
 Before dispatching a publication, check the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku). The author must be `Akai-Sin` (GitHub user ID `199075679`). Check the release author separately from the workflow actor and asset uploader.

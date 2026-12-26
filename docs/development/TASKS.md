@@ -10,6 +10,8 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 ## Completed
 
+- [PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) merged at `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed on all three platforms. See [Rust tooling verification](PROGRESS.md#rust-tooling-verification) for the preview and remaining checks. The public release is unchanged.
+
 - [Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) shipped `0a777a441498b00608d53913180bd7838e00572a` after [CI #108](https://github.com/Akai-Sin/MusicKioku/actions/runs/51978477752). Verified the author, stable tag and all four [downloads](PROGRESS.md#release-22).
 
 - [PR #25](https://github.com/Akai-Sin/MusicKioku/pull/25) merged at `005ef6ce2715287f0dd616fb35685eed60550ad1`. [CI #107](https://github.com/Akai-Sin/MusicKioku/actions/runs/51977875965) passed on all platforms. See [preview checks and limitations](PROGRESS.md#default-extension-verification).

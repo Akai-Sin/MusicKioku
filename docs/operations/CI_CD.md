@@ -7,11 +7,11 @@ Only a nonempty diff entirely made up of lowercase `.md` paths skips the platfor
 | Job | Interpretation |
 | --- | --- |
 | Check documentation | Validate local links, headings, routing and required state fields. A failed check fails CI even when builds are skipped. |
-| Build & Test | Stable Rust on Windows, Ubuntu 22.04 and macOS. Ubuntu also runs the offline publication suite. |
+| Build & Test | Stable Rust on Windows, Ubuntu 22.04 and macOS. Every platform runs application tests and the separate Rust tool suite, including offline publisher tests. |
 | Windows preview installer | Restricted to specific same-repository PR branch names in the workflow. Check the job condition when skipped. |
 | [Release](../../.github/workflows/release.yml) | Manual dispatch on `main`. The Windows job builds the `MusicKioku-Windows` artifact. The Ubuntu publisher runs only after the build succeeds and `publish=true` is selected. |
 
-The `fix/default-extension-pair` PR preview includes the source archive and checks the pinned extension revision. The Windows preview verifies file hashes and compares the embedded installer payload with Portable. Main pushes skip this PR preview.
+The `build/rust-xtask` and `fix/default-extension-pair` PR previews include the source archive and check the pinned extension revision. The [preview verifier](../../xtask/src/verify.rs) checks hashes and compares the embedded installer payload with Portable. Main pushes skip this PR preview.
 
 The build job has read-only repository access. Only the publication job has `contents: write`. It uses the workflow token to update the [owner-authored release](RELEASE.md#release-author) in place. The actor who runs the workflow and the uploader of an asset can differ from the release author.
 

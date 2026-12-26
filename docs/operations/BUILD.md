@@ -17,3 +17,11 @@ The local command omits starter extensions. For a bundled build, use the `vtungo
 Run [the staging helper](../../xtask/src/bundle.rs) through the platform scripts with Cargo and stable Rust. It checks [baseline hashes and versions](../../scripts/default-extensions.json) for Lossless FLAC 1.1.1 and Aura Eclipse · Nuvola 6.0.9. Each directory must contain exactly `manifest.json` and `main.js`. Use the pinned Windows CRLF checkout or Unix LF checkout. Unix conversion is in memory for comparison only. Stage into empty directories. A mismatch stops packaging.
 
 Check the installer tests, the x64 PE header and all three packages in `dist/`. The [release workflow](../../.github/workflows/release.yml) stages those packages in `release-assets/` and generates two more files. `SHA256SUMS.txt` lists the three package hashes. `BUILD.txt` records the desktop and extension revisions and stays in the Actions artifact. Record both revisions and the digests of all four public files. See [release checks](RELEASE.md) before distribution.
+
+## Rust maintenance tools
+
+Run commands at the repository root so Cargo loads the [xtask alias](../../.cargo/config.toml). The [tool crate](../../xtask/Cargo.toml) has its own [lockfile](../../xtask/Cargo.lock). The alias uses `--locked`. The first build needs the crate dependencies in the Cargo cache or network access. No separate Python installation is required for these tasks.
+
+- `cargo xtask version` reads the desktop version from Cargo metadata for Linux and macOS packaging.
+- `cargo xtask package-extensions [--windows] SOURCE DEST...` stages the pinned pair. Use the platform scripts for normal builds. Windows prepares separate Portable and installer folders. Unix packages also receive the initial priority file.
+- See [verification](TESTING.md#release-verification) for the read-only archive checks and [publication](RELEASE.md) for the guarded write step.

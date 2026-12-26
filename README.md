@@ -175,6 +175,8 @@ Back up your profile and close MusicKioku before updating manually. [Check the i
 
 Use a Git checkout with the [Windows GNU toolchain and MSYS2 UCRT64](docs/operations/ENVIRONMENT.md). Run these commands from the repository root.
 
+Run `cargo xtask check-docs` to check documentation and `cargo test --locked --manifest-path xtask/Cargo.toml` to test the [Rust maintenance tools](docs/operations/BUILD.md#rust-maintenance-tools).
+
 ```powershell
 $env:MSYS_BIN = "C:\msys64\ucrt64\bin"
 $env:PATH = "$env:MSYS_BIN;$env:PATH"

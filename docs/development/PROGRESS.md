@@ -2,13 +2,19 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified at publication: `0a777a441498b00608d53913180bd7838e00572a`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/0a777a441498b00608d53913180bd7838e00572a...main).
-- **Release** [Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) · Windows x64 · `Akai-Sin` · [verification](#release-22).
-- **CI** [CI #107](https://github.com/Akai-Sin/MusicKioku/actions/runs/51977875965) passed documentation and all three platforms on the merge. [CI #108](https://github.com/Akai-Sin/MusicKioku/actions/runs/51978477752) passed the same checks at the published SHA. Both skipped the PR-only installer job.
-- **Completed** [PR #25](https://github.com/Akai-Sin/MusicKioku/pull/25) limits new bundles and the built-in Store to Lossless FLAC and Aura Eclipse · Nuvola, in that initial priority order.
-- **Missing checks** Full manual Windows coverage and live provider timing remain unverified.
+- **Main SHA** verified after merge: `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/f07de6a12724bbce35d1d7a28ef6d90246836fe8...main).
+- **Release** [Release #22](#release-22) remains at `0a777a441498b00608d53913180bd7838e00572a`. Its source archive predates the Rust tooling migration.
+- **CI** [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed documentation, Windows, Ubuntu and macOS on the merge. The PR-only installer preview was skipped.
+- **Completed** [PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) replaced four Python scripts and inline Python checks with [Rust tools](../operations/BUILD.md#rust-maintenance-tools). The application and its lockfile are unchanged.
+- **Missing checks** Native macOS packaging, manual Windows testing of this preview and a live publication using the Rust publisher remain unverified.
 - **Blockers** None reported.
-- **Next action** For further changes, compare the release tag with current main and review [tasks](TASKS.md).
+- **Next action** Keep publication separate from the merge. Review [tasks](TASKS.md) before starting further work.
+
+## Rust tooling verification
+
+[CI #110](https://github.com/Akai-Sin/MusicKioku/actions/runs/51986363743) tested `c79998c61d6e5d85be3ec73d78d22c17fc626e49`. Windows passed 952 application tests, Ubuntu 951 and macOS 945. Each reported zero failures and 48 ignored. All three passed 12 Rust tool tests. The [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/51986363743/artifacts/17929051823) passed four installer tests. Independent verification matched 1,181 source files, nine embedded files against Portable and four extension files against baseline. Bundle revision `c349ad06f6fbdfb402e5714dcc324d4505924387`. Preview installer SHA-256 `5683f60267554e4a2f9b1db722c3c3edf5be8ded82ea3086c910c2eca2d30e18`.
+
+Local checks included 17 negative cases, Linux tar and deb staging with a placeholder executable and read-only verification of Release #22. Publisher tests used a simulated remote. No release was dispatched.
 
 ## Release 22
 

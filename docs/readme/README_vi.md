@@ -172,6 +172,8 @@ Trước khi cập nhật thủ công, hãy sao lưu hồ sơ và đóng MusicKi
 
 Dùng bản sao kho Git với [Rust GNU và MSYS2 UCRT64 trên Windows](../operations/ENVIRONMENT.md). Chạy các lệnh sau từ thư mục gốc của kho.
 
+Chạy `cargo xtask check-docs` để kiểm tra tài liệu và `cargo test --locked --manifest-path xtask/Cargo.toml` để kiểm thử [bộ công cụ Rust](../operations/BUILD.md#rust-maintenance-tools).
+
 ```powershell
 $env:MSYS_BIN = "C:\msys64\ucrt64\bin"
 $env:PATH = "$env:MSYS_BIN;$env:PATH"
