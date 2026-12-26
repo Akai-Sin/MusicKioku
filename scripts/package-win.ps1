@@ -56,7 +56,7 @@ $portableNote = "MusicKioku portable: its data (settings, extensions, cache) liv
 [IO.File]::WriteAllText((Join-Path $StagePort "portable.txt"), $portableNote, (New-Object Text.UTF8Encoding($false)))
 
 if ($ExtensionsDir) {
-    python (Join-Path $PSScriptRoot "package_extensions.py") --windows $ExtensionsDir `
+    cargo run --quiet --locked --manifest-path (Join-Path $RepoRoot "xtask\Cargo.toml") -- package-extensions --windows $ExtensionsDir `
         (Join-Path $StagePort "data\extensions") (Join-Path $StagePay "starter_extensions")
     if ($LASTEXITCODE -ne 0) { throw "Default extension staging failed ($LASTEXITCODE)" }
 }
