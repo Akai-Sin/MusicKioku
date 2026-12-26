@@ -2,13 +2,15 @@
 
 ## Open and pending
 
-Publish the approved Windows build after documentation CI. Verify author, tag and all downloads.
+No pending publication. Full manual Windows coverage of the official build and provider latency measurements remain unverified.
 
 ## On request
 
 During authorized dependency and GTK3 backport maintenance, record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md).
 
 ## Completed
+
+- [Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) shipped `0a777a441498b00608d53913180bd7838e00572a` after [CI #108](https://github.com/Akai-Sin/MusicKioku/actions/runs/51978477752). Verified the author, stable tag and all four [downloads](PROGRESS.md#release-22).
 
 - [PR #25](https://github.com/Akai-Sin/MusicKioku/pull/25) merged at `005ef6ce2715287f0dd616fb35685eed60550ad1`. [CI #107](https://github.com/Akai-Sin/MusicKioku/actions/runs/51977875965) passed on all platforms. See [preview checks and limitations](PROGRESS.md#default-extension-verification).
 

@@ -1,6 +1,6 @@
 # MusicKioku development status
 
-> Historical archive. Jump to [Release #21](#release-21) or the [completed task index](#completed-tasks-through-release-21). Continue in [current progress](development/PROGRESS.md) and [tasks](development/TASKS.md). Instructions and next steps below describe their original checkpoints.
+> Historical archive. See [Release #22](development/PROGRESS.md#release-22) for the extension update. Jump to [Release #21](#release-21) or the [completed task index](#completed-tasks-through-release-21). Continue in [current progress](development/PROGRESS.md) and [tasks](development/TASKS.md). Instructions and next steps below describe their original checkpoints.
 
 ## Desktop maintenance
 
