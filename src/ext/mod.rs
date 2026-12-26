@@ -465,6 +465,13 @@ impl ExtManager {
         }
         let mut remaining: Vec<_> = discovered.into_values().collect();
         remaining.sort_by(|a, b| a.1.name.to_lowercase().cmp(&b.1.name.to_lowercase()));
+        // Windows installer and Portable discover the bundled pair without a saved index.
+        // Match the Unix starter order only on first launch. Never override a saved priority.
+        if !self.exts_file.exists() && remaining.len() == 2
+            && remaining[0].1.id == "aura.eclipse.tigro" && remaining[1].1.id == "audio.lossless.flac"
+        {
+            remaining.swap(0, 1);
+        }
         for (dir, manifest, script) in remaining {
             if seen.insert(manifest.id.clone()) {
                 let ext = self.build_loaded_ext(dir, manifest, script, true, HashMap::new());
@@ -2236,10 +2243,10 @@ myspoti.provide("audio.source", function(track) {
         std::fs::write(dir.join("manifest.json"), manifest.to_string()).unwrap();
         std::fs::write(dir.join("main.js"), r#"
             myspoti.provide("audio.source", function(track) {
-                if (track.id === "miss-aura" && IS_AURA) return null;
+                if (track.id === "miss-flac" && IS_FLAC) return null;
                 return {codec:"flac", lossless:true, url:"https://fixture.example.invalid/test.flac"};
             });
-        "#.replace("IS_AURA", if id == AURA { "true" } else { "false" })).unwrap();
+        "#.replace("IS_FLAC", if id == FLAC { "true" } else { "false" })).unwrap();
     }
 
     #[tokio::test]
@@ -2259,8 +2266,7 @@ myspoti.provide("audio.source", function(track) {
         let mgr = ExtManager::new(tmp.clone(), tokio::runtime::Handle::current(), http, catalog, Arc::new(|| {}));
         let check_defaults = || {
             let installed = mgr.snapshots();
-            // On a clean profile discovery sorts by display name, not catalog order.
-            assert_eq!(installed.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), [AURA, FLAC]);
+            assert_eq!(installed.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), [FLAC, AURA]);
             assert!(installed.iter().all(|s| s.enabled));
         };
         check_defaults();
@@ -2275,12 +2281,12 @@ myspoti.provide("audio.source", function(track) {
             mgr.health().set_prefs(health::SmartRoutingPrefs {
                 smart_priority: false, hedged_lookup, ..Default::default()
             });
-            let miss = ExtTrackInput { id: "miss-aura".into(), ..track.clone() };
+            let miss = ExtTrackInput { id: "miss-flac".into(), ..track.clone() };
             let (hit, trace) = mgr.resolve_audio_excluding(miss, PLAY_EXT_WAIT, &[]).await;
-            assert_eq!(hit.unwrap().ext_id, FLAC);
+            assert_eq!(hit.unwrap().ext_id, AURA);
             if !hedged_lookup {
                 // Hedged traces record completion order, which can differ from launch order.
-                assert_eq!(trace.iter().map(|s| s.ext_id.as_str()).collect::<Vec<_>>(), [AURA, FLAC]);
+                assert_eq!(trace.iter().map(|s| s.ext_id.as_str()).collect::<Vec<_>>(), [FLAC, AURA]);
             }
         }
         for (id, other) in [(AURA, FLAC), (FLAC, AURA)] {
@@ -2313,6 +2319,11 @@ myspoti.provide("audio.source", function(track) {
         }
         mgr.reload_from_disk();
         check_defaults();
+
+        mgr.move_priority(AURA, -1);
+        mgr.reload_from_disk();
+        let reordered = mgr.snapshots();
+        assert_eq!(reordered.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), [AURA, FLAC]);
         drop(mgr);
         let _ = std::fs::remove_dir_all(tmp);
     }
