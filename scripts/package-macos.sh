@@ -21,7 +21,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 if [[ -z "$VERSION" ]]; then
-  VERSION="$(cargo metadata --no-deps --format-version=1 --locked | python3 -c 'import sys,json; print(json.load(sys.stdin)["packages"][0]["version"])')"
+  VERSION="$(cargo xtask version)"
 fi
 
 if [[ ! -f "$BIN_PATH" ]]; then
@@ -57,7 +57,7 @@ iconutil -c icns "$ICONSET" -o "$APP_DIR/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
 
 if [[ -n "$EXT_DIR" ]]; then
-  python3 "$SCRIPT_DIR/package_extensions.py" "$EXT_DIR" "$APP_DIR/Contents/Resources/starter_extensions"
+  cargo xtask package-extensions "$EXT_DIR" "$APP_DIR/Contents/Resources/starter_extensions"
 fi
 
 cat > "$APP_DIR/Contents/Info.plist" <<PLIST

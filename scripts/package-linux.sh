@@ -21,7 +21,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 if [[ -z "$VERSION" ]]; then
-  VERSION="$(cargo metadata --no-deps --format-version=1 --locked | python3 -c 'import sys,json; print(json.load(sys.stdin)["packages"][0]["version"])')"
+  VERSION="$(cargo xtask version)"
 fi
 
 if [[ ! -f "$BIN_PATH" ]]; then
@@ -42,7 +42,7 @@ seed_exts() {
   local dest="$1"
   mkdir -p "$dest"
   if [[ -n "$EXT_DIR" ]]; then
-    python3 "$SCRIPT_DIR/package_extensions.py" "$EXT_DIR" "$dest"
+    cargo xtask package-extensions "$EXT_DIR" "$dest"
   fi
 }
 

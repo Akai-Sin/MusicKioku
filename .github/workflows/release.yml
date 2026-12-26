@@ -84,8 +84,11 @@ jobs:
         with:
           name: MusicKioku-Windows
           path: release-assets
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build publisher without release credentials
+        run: cargo build --locked --manifest-path xtask/Cargo.toml
       - name: Verify and publish release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_PUBLISH: 'true'
-        run: python3 scripts/publish-release.py release-assets
+        run: ./xtask/target/debug/xtask publish-release release-assets
