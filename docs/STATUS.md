@@ -468,3 +468,10 @@ These results apply to the listed revisions. [Tasks](development/TASKS.md) track
 ## Working guidelines
 
 On 26 December 2026 (Vietnam time), the owner requested direct documentation maintenance on main. [CI #99](https://github.com/Akai-Sin/MusicKioku/actions/runs/51863046179) passed on Windows, Ubuntu and macOS at `d07d5024d13bc406b6731fbcb9d101fa7920379f` after adoption of the four working guidelines. The preview installer was skipped. No application or release change was part of this checkpoint.
+
+## Documentation and CI checkpoints
+
+- [CI #100](https://github.com/Akai-Sin/MusicKioku/actions/runs/51865516614) verified the four documentation tiers and archive at `d823de4546706d8f1579b248438959c81d3c31cb`. Windows passed 949 tests, Ubuntu 948 and macOS 942. Each had zero failures and 48 ignored tests. Ubuntu passed 12 offline publisher tests.
+- [CI #101](https://github.com/Akai-Sin/MusicKioku/actions/runs/51866178659) passed the three platform jobs at `188c01275a4adf0532b74c563afef782693d068d` before CI integration. The checker was tested locally at this stage.
+- [CI #102](https://github.com/Akai-Sin/MusicKioku/actions/runs/51867239087) verified the checker and all three platforms on [PR #24](https://github.com/Akai-Sin/MusicKioku/pull/24) at `67b013c472907df2f6126992e23b8c7a56dd6338`. The owner authorized merge and workflow integration.
+- [CI #103](https://github.com/Akai-Sin/MusicKioku/actions/runs/51867725080) repeated these checks successfully on main at `ea772f75fd7715531bfa9682e3d713ee77dab8a5`. All four runs skipped the branch-specific preview. No application build was published.

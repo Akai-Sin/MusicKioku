@@ -49,6 +49,10 @@ Proposed manual verification, not a recorded pass. Use synthetic data and the [b
 
 ## Documentation checks
 
+Run `python3 scripts/check_docs.py` at the repository root with Python 3.10 or newer. The [checker](../../scripts/check_docs.py) uses the standard library and returns a nonzero status on errors. CI runs this offline check on every change. It covers the root guides and Markdown under `docs/`, including local inline links and HTML image paths.
+
+For handoff, fetch main in a full checkout and run `python3 scripts/check_docs.py --main origin/main`. The extra check flags diverged history or changes outside Markdown under `docs/` and the root README since the recorded SHA. Review the comparison and refresh the checkpoint after approved changes land. This extra step runs locally because a new merge precedes its documentation update.
+
 Check Markdown structure, code fences, relative links, images, target paths and heading fragments. Confirm the 4/7/8/6 routing inventory, required state fields and [PR handoff](../agent/WORKFLOW.md#pr-handoff). Run `git diff --check` and compare the recorded main SHA with the fetched main ref. Inspect any newer diff, Actions, tag and release author directly. Offline validation cannot establish live approval or CI status.
 
 Report automated tests, Linux UI captures, real Windows observations, preview packages and official downloads separately. Bind each result to its SHA and artifact where applicable.

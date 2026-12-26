@@ -1,9 +1,12 @@
 # GitHub Actions
 
-[CI](../../.github/workflows/ci.yml) runs on pull requests, pushes to main and manual dispatch. Push and PR filters ignore changes confined to `README.md` and `docs/**`. Changes to `docs/CONTRIBUTING.md` and `docs/development/CHANGELOG.md` fall under that filter. Changes to `AGENTS.md` at the repository root still trigger CI. A PR evaluates its full diff, so another progress commit can repeat the run.
+[CI](../../.github/workflows/ci.yml) runs on pull requests, pushes to main and manual dispatch. Every run starts with [documentation validation](TESTING.md#documentation-checks) on Linux. The workflow compares the PR head with its merge base or the push SHA with the previous main SHA. It treats renames as deletion and addition.
+
+Only a nonempty diff entirely made up of lowercase `.md` paths skips the platform matrix, including changes to `AGENTS.md` or either README. Images, code, scripts, workflow files and mixed changes run the matrix. A Markdown commit on a code PR still tests the full PR. Manual dispatch and unknown or empty diffs also run the matrix.
 
 | Job | Interpretation |
 | --- | --- |
+| Check documentation | Validate local links, headings, routing and required state fields. A failed check fails CI even when builds are skipped. |
 | Build & Test | Stable Rust on Windows, Ubuntu 22.04 and macOS. Ubuntu also runs the offline publication suite. |
 | Windows preview installer | Restricted to specific same-repository PR branch names in the workflow. Check the job condition when skipped. |
 | [Release](../../.github/workflows/release.yml) | Manual dispatch on `main`. The Windows job builds the `MusicKioku-Windows` artifact. The Ubuntu publisher runs only after the build succeeds and `publish=true` is selected. |
