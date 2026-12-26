@@ -41,25 +41,8 @@ mkdir -p "$DIST_DIR"
 seed_exts() {
   local dest="$1"
   mkdir -p "$dest"
-  if [[ -n "$EXT_DIR" && -d "$EXT_DIR" ]]; then
-    for d in "$EXT_DIR"/*; do
-      [[ -d "$d" ]] || continue
-      if [[ -f "$d/manifest.json" && -f "$d/main.js" ]]; then
-        local id
-        id="$(basename "$d")"
-        mkdir -p "$dest/$id"
-        cp -f "$d/manifest.json" "$dest/$id/manifest.json"
-        cp -f "$d/main.js" "$dest/$id/main.js"
-      fi
-    done
-    cat > "$dest/extensions.json" <<'JSON'
-[
-  {"id": "audio.lossless.flac", "enabled": true, "settings": {}},
-  {"id": "community.spotiflacbridge", "enabled": true, "settings": {}},
-  {"id": "aura.eclipse.tigro", "enabled": true, "settings": {}},
-  {"id": "codeberg.kotazi_dev.lossless", "enabled": true, "settings": {}}
-]
-JSON
+  if [[ -n "$EXT_DIR" ]]; then
+    python3 "$SCRIPT_DIR/package_extensions.py" "$EXT_DIR" "$dest"
   fi
 }
 

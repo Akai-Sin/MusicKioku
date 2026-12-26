@@ -56,26 +56,8 @@ done
 iconutil -c icns "$ICONSET" -o "$APP_DIR/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
 
-if [[ -n "$EXT_DIR" && -d "$EXT_DIR" ]]; then
-  STARTER="$APP_DIR/Contents/Resources/starter_extensions"
-  mkdir -p "$STARTER"
-  for d in "$EXT_DIR"/*; do
-    [[ -d "$d" ]] || continue
-    if [[ -f "$d/manifest.json" && -f "$d/main.js" ]]; then
-      id="$(basename "$d")"
-      mkdir -p "$STARTER/$id"
-      cp -f "$d/manifest.json" "$STARTER/$id/manifest.json"
-      cp -f "$d/main.js" "$STARTER/$id/main.js"
-    fi
-  done
-  cat > "$STARTER/extensions.json" <<'JSON'
-[
-  {"id": "audio.lossless.flac", "enabled": true, "settings": {}},
-  {"id": "community.spotiflacbridge", "enabled": true, "settings": {}},
-  {"id": "aura.eclipse.tigro", "enabled": true, "settings": {}},
-  {"id": "codeberg.kotazi_dev.lossless", "enabled": true, "settings": {}}
-]
-JSON
+if [[ -n "$EXT_DIR" ]]; then
+  python3 "$SCRIPT_DIR/package_extensions.py" "$EXT_DIR" "$APP_DIR/Contents/Resources/starter_extensions"
 fi
 
 cat > "$APP_DIR/Contents/Info.plist" <<PLIST

@@ -465,6 +465,13 @@ impl ExtManager {
         }
         let mut remaining: Vec<_> = discovered.into_values().collect();
         remaining.sort_by(|a, b| a.1.name.to_lowercase().cmp(&b.1.name.to_lowercase()));
+        // Windows installer and Portable discover the bundled pair without a saved index.
+        // Match the Unix starter order only on first launch. Never override a saved priority.
+        if !self.exts_file.exists() && remaining.len() == 2
+            && remaining[0].1.id == "aura.eclipse.tigro" && remaining[1].1.id == "audio.lossless.flac"
+        {
+            remaining.swap(0, 1);
+        }
         for (dir, manifest, script) in remaining {
             if seen.insert(manifest.id.clone()) {
                 let ext = self.build_loaded_ext(dir, manifest, script, true, HashMap::new());
@@ -745,7 +752,7 @@ impl ExtManager {
 
     pub fn install_path(self: &Arc<Self>, src: &Path) -> anyhow::Result<String> {
         let ext_id = if src.is_dir() {
-            install_from_folder(src, &self.exts_dir)?
+            install_from_folder(src, &self.exts_dir, None)?
         } else {
             install_from_zip(src, &self.exts_dir)?
         };
@@ -1408,7 +1415,15 @@ fn seed_starter_extensions_from(src: &Path, exts_dir: &Path, exts_file: &Path) {
             if !folder.is_dir() || !folder.join("manifest.json").is_file() {
                 continue;
             }
-            let Some(name) = folder.file_name() else { continue };
+            let Some(name) = folder.file_name().and_then(|s| s.to_str()) else { continue };
+            if !store::is_default_extension(name) {
+                continue;
+            }
+            let manifest = std::fs::read(folder.join("manifest.json")).ok()
+                .and_then(|data| serde_json::from_slice::<ExtManifest>(&data).ok());
+            if !manifest.is_some_and(|m| m.id == name) {
+                continue;
+            }
             let dst = exts_dir.join(name);
             if !dst.exists() && copy_dir_all(&folder, &dst).is_ok() {
                 copied_any = true;
@@ -1418,7 +1433,11 @@ fn seed_starter_extensions_from(src: &Path, exts_dir: &Path, exts_file: &Path) {
     if !exts_file.exists() {
         let starter_cfg = src.join("extensions.json");
         if starter_cfg.is_file() {
-            let _ = std::fs::copy(starter_cfg, exts_file);
+            let mut entries = load_saved_ext_entries(&starter_cfg);
+            entries.retain(|e| store::is_default_extension(&e.id));
+            if let Ok(json) = serde_json::to_vec_pretty(&entries) {
+                let _ = std::fs::write(exts_file, json);
+            }
         }
     }
     if copied_any {
@@ -1587,10 +1606,11 @@ fn safe_dir_segment(id: &str) -> String {
         .collect()
 }
 
-fn install_from_folder(src: &Path, exts_dir: &Path) -> anyhow::Result<String> {
+fn install_from_folder(src: &Path, exts_dir: &Path, expected_id: Option<&str>) -> anyhow::Result<String> {
     let manifest_raw = std::fs::read_to_string(src.join("manifest.json"))?;
     let manifest: ExtManifest = serde_json::from_str(&manifest_raw)?;
     anyhow_valid_id(&manifest.id)?;
+    anyhow::ensure!(expected_id.is_none_or(|id| id == manifest.id), "built-in Store manifest ID mismatch");
     let entry = src.join(&manifest.main);
     anyhow::ensure!(entry.exists(), "missing entry script {}", manifest.main);
 
@@ -1620,13 +1640,14 @@ fn copy_dir_preserving_storage(src: &Path, dst: &Path) -> anyhow::Result<()> {
 
 fn install_from_zip(zip_path: &Path, exts_dir: &Path) -> anyhow::Result<String> {
     let bytes = std::fs::read(zip_path)?;
-    install_from_zip_bytes(&bytes, exts_dir, None)
+    install_from_zip_bytes(&bytes, exts_dir, None, None)
 }
 
 pub(super) fn install_from_zip_bytes(
     bytes: &[u8],
     exts_dir: &Path,
     sub_hint: Option<&str>,
+    expected_id: Option<&str>,
 ) -> anyhow::Result<String> {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))?;
     let hint_norm = sub_hint.map(|s| s.trim_matches('/').to_owned());
@@ -1665,6 +1686,7 @@ pub(super) fn install_from_zip_bytes(
     archive.by_name(&m_str)?.read_to_string(&mut manifest_bytes)?;
     let manifest: ExtManifest = serde_json::from_str(&manifest_bytes)?;
     anyhow_valid_id(&manifest.id)?;
+    anyhow::ensure!(expected_id.is_none_or(|id| id == manifest.id), "built-in Store manifest ID mismatch");
 
     let dest = exts_dir.join(&manifest.id);
     std::fs::create_dir_all(&dest)?;
@@ -1907,6 +1929,11 @@ myspoti.provide('audio.source', function(track) {
         assert!(!fallback.lossless);
         assert_eq!(fallback.codec, "MP3");
         assert_eq!(fallback.bitrate_kbps, Some(320));
+        // Strict downloads must still reject that same pinned MP3.
+        let (download, trace) = rt.block_on(mgr.resolve_lossless_excluding(track.clone(), PLAY_EXT_WAIT, &[]));
+        assert!(download.is_none());
+        assert_eq!(trace.len(), 1);
+        assert_eq!(trace[0].ext_id, "test.lossy");
 
         // NativeOnly -> bypasses all extensions cleanly.
         mgr.set_source_mode(SourceMode::NativeOnly);
@@ -2203,29 +2230,127 @@ myspoti.provide("audio.source", function(track) {
         let _ = std::fs::remove_dir_all(&tmp);
     }
 
+    const AURA: &str = "aura.eclipse.tigro";
+    const FLAC: &str = "audio.lossless.flac";
+    const MANUAL: [&str; 3] = ["community.spotiflacbridge", "codeberg.kotazi_dev.lossless", "fixture.custom"];
+
+    fn write_audio_fixture(root: &Path, id: &str, name: &str) {
+        let dir = root.join(id);
+        std::fs::create_dir_all(&dir).unwrap();
+        let manifest = serde_json::json!({
+            "id": id, "name": name, "version": "6.0.9", "main": "main.js", "provides": ["audio.source"]
+        });
+        std::fs::write(dir.join("manifest.json"), manifest.to_string()).unwrap();
+        std::fs::write(dir.join("main.js"), r#"
+            myspoti.provide("audio.source", function(track) {
+                if (track.id === "miss-flac" && IS_FLAC) return null;
+                return {codec:"flac", lossless:true, url:"https://fixture.example.invalid/test.flac"};
+            });
+        "#.replace("IS_FLAC", if id == FLAC { "true" } else { "false" })).unwrap();
+    }
+
+    #[tokio::test]
+    async fn retained_sources_preserve_clean_order_auto_pins_and_manual_installs() {
+        let tmp = std::env::temp_dir().join(format!("musickioku-sources-{}", uuid::Uuid::new_v4()));
+        let src = tmp.join("starter_extensions");
+        let dir = tmp.join("extensions");
+        std::fs::create_dir_all(&dir).unwrap();
+        write_audio_fixture(&src, FLAC, "Lossless FLAC");
+        write_audio_fixture(&src, AURA, "Aura Eclipse · Nuvola");
+        for id in MANUAL {
+            write_audio_fixture(&src, id, id);
+        }
+        seed_starter_extensions_from(&src, &dir, &tmp.join("extensions.json"));
+        let http = reqwest::Client::new();
+        let catalog = Arc::new(crate::catalog::Client::new(http.clone(), &tmp));
+        let mgr = ExtManager::new(tmp.clone(), tokio::runtime::Handle::current(), http, catalog, Arc::new(|| {}));
+        let check_defaults = || {
+            let installed = mgr.snapshots();
+            assert_eq!(installed.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), [FLAC, AURA]);
+            assert!(installed.iter().all(|s| s.enabled));
+        };
+        check_defaults();
+        assert_eq!(mgr.source_mode(), SourceMode::Auto);
+        let track = ExtTrackInput {
+            id: "fixture".into(), title: "Fixture".into(), artist: "Test".into(), artists: vec!["Test".into()],
+            album: None, duration_ms: None, isrc: Some("TEST00000001".into()), explicit: None,
+            ahead: false, again: false, test: false, quality: None,
+        };
+        for hedged_lookup in [false, true] {
+            // Fix manual ordering so previous telemetry cannot affect the second run.
+            mgr.health().set_prefs(health::SmartRoutingPrefs {
+                smart_priority: false, hedged_lookup, ..Default::default()
+            });
+            let miss = ExtTrackInput { id: "miss-flac".into(), ..track.clone() };
+            let (hit, trace) = mgr.resolve_audio_excluding(miss, PLAY_EXT_WAIT, &[]).await;
+            assert_eq!(hit.unwrap().ext_id, AURA);
+            if !hedged_lookup {
+                // Hedged traces record completion order, which can differ from launch order.
+                assert_eq!(trace.iter().map(|s| s.ext_id.as_str()).collect::<Vec<_>>(), [FLAC, AURA]);
+            }
+        }
+        for (id, other) in [(AURA, FLAC), (FLAC, AURA)] {
+            mgr.set_source_mode(SourceMode::Pinned { id: id.into() });
+            assert_eq!(mgr.resolve_audio(track.clone(), PLAY_EXT_WAIT).await.unwrap().ext_id, id);
+            mgr.set_enabled(id, false);
+            assert!(mgr.resolve_audio(track.clone(), PLAY_EXT_WAIT).await.is_none());
+            mgr.set_source_mode(SourceMode::Auto);
+            assert_eq!(mgr.resolve_audio(track.clone(), PLAY_EXT_WAIT).await.unwrap().ext_id, other);
+            mgr.set_enabled(id, true);
+        }
+        mgr.set_enabled(AURA, false);
+        mgr.set_enabled(FLAC, false);
+        assert!(mgr.resolve_audio(track, PLAY_EXT_WAIT).await.is_none());
+        mgr.set_enabled(AURA, true);
+        mgr.set_enabled(FLAC, true);
+
+        for id in MANUAL {
+            assert!(!dir.join(id).exists());
+            assert_eq!(mgr.install_path(&src.join(id)).unwrap(), id);
+            mgr.set_source_mode(SourceMode::Pinned { id: id.into() });
+            for enabled in [false, true] {
+                mgr.set_enabled(id, enabled);
+                assert_eq!(mgr.has_audio_candidate(&[]), enabled);
+            }
+            mgr.remove_extension(id).unwrap();
+            assert_eq!(mgr.source_mode(), SourceMode::Auto);
+            assert!(!dir.join(id).exists());
+            assert!(src.join(id).join("main.js").is_file());
+        }
+        mgr.reload_from_disk();
+        check_defaults();
+
+        mgr.move_priority(AURA, -1);
+        mgr.reload_from_disk();
+        let reordered = mgr.snapshots();
+        assert_eq!(reordered.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), [AURA, FLAC]);
+        drop(mgr);
+        let _ = std::fs::remove_dir_all(tmp);
+    }
+
     #[test]
     fn seeds_starter_extensions_only_once() {
         let tmp = std::env::temp_dir().join(format!("ytm-ext-seed-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         let src = tmp.join("starter_extensions");
-        let ext = src.join("demo.ext");
+        let ext = src.join(FLAC);
         let exts_dir = tmp.join("data/extensions");
         let exts_file = tmp.join("data/extensions.json");
         std::fs::create_dir_all(&ext).unwrap();
         std::fs::create_dir_all(&exts_dir).unwrap();
-        std::fs::write(ext.join("manifest.json"), r#"{"id":"demo.ext","name":"Demo","version":"1.0","main":"main.js","provides":[]}"#).unwrap();
+        std::fs::write(ext.join("manifest.json"), r#"{"id":"audio.lossless.flac","name":"Demo","version":"1.0","main":"main.js","provides":[]}"#).unwrap();
         std::fs::write(ext.join("main.js"), "// demo").unwrap();
-        std::fs::write(src.join("extensions.json"), r#"[{"id":"demo.ext","enabled":true,"settings":{}}]"#).unwrap();
+        std::fs::write(src.join("extensions.json"), r#"[{"id":"audio.lossless.flac","enabled":true,"settings":{}}]"#).unwrap();
 
         super::seed_starter_extensions_from(&src, &exts_dir, &exts_file);
-        assert!(exts_dir.join("demo.ext/manifest.json").is_file());
+        assert!(exts_dir.join(FLAC).join("manifest.json").is_file());
         assert!(exts_file.is_file());
         assert!(exts_dir.join(".starter_seeded").is_file());
 
         // Removing the extension afterwards must not cause it to re-seed on next startup.
-        std::fs::remove_dir_all(exts_dir.join("demo.ext")).unwrap();
+        std::fs::remove_dir_all(exts_dir.join(FLAC)).unwrap();
         super::seed_starter_extensions_from(&src, &exts_dir, &exts_file);
-        assert!(!exts_dir.join("demo.ext").exists());
+        assert!(!exts_dir.join(FLAC).exists());
 
         let _ = std::fs::remove_dir_all(&tmp);
     }
