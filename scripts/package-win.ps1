@@ -55,22 +55,10 @@ foreach ($dll in @("libgcc_s_seh-1.dll", "libstdc++-6.dll", "libwinpthread-1.dll
 $portableNote = "MusicKioku portable: its data (settings, extensions, cache) lives in the data folder beside this file."
 [IO.File]::WriteAllText((Join-Path $StagePort "portable.txt"), $portableNote, (New-Object Text.UTF8Encoding($false)))
 
-if ($ExtensionsDir -and (Test-Path $ExtensionsDir)) {
-    Get-ChildItem $ExtensionsDir -Directory | Where-Object {
-        (Test-Path (Join-Path $_.FullName "manifest.json")) -or (Test-Path (Join-Path $_.FullName "main.js"))
-    } | ForEach-Object {
-        $id = $_.Name
-        $dstPort = Join-Path $StagePort "data\extensions\$id"
-        $dstPay  = Join-Path $StagePay "starter_extensions\$id"
-        New-Item -ItemType Directory -Path $dstPort, $dstPay -Force | Out-Null
-        foreach ($ef in @("main.js", "manifest.json")) {
-            $srcFile = Join-Path $_.FullName $ef
-            if (Test-Path $srcFile) {
-                Copy-Item $srcFile (Join-Path $dstPort $ef) -Force
-                Copy-Item $srcFile (Join-Path $dstPay $ef) -Force
-            }
-        }
-    }
+if ($ExtensionsDir) {
+    python (Join-Path $PSScriptRoot "package_extensions.py") --windows $ExtensionsDir `
+        (Join-Path $StagePort "data\extensions") (Join-Path $StagePay "starter_extensions")
+    if ($LASTEXITCODE -ne 0) { throw "Default extension staging failed ($LASTEXITCODE)" }
 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem

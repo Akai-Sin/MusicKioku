@@ -106,6 +106,14 @@ pub struct StoreEntry {
 pub const BUILTIN_STORE_REPO: &str = "https://github.com/vtungo7/ytm-rs-extensions";
 const BUILTIN_STORE_JSON: &str = include_str!("builtin_store.json");
 
+pub(super) fn is_default_extension(id: &str) -> bool {
+    static DEFAULTS: std::sync::LazyLock<serde_json::Map<String, Value>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!("../../scripts/default-extensions.json"))
+            .expect("invalid bundled extension allowlist")
+    });
+    DEFAULTS.contains_key(id)
+}
+
 pub fn is_builtin_repo(url: &str) -> bool {
     let norm = |s: &str| {
         s.trim()
@@ -141,22 +149,39 @@ pub fn builtin_catalog() -> Vec<StoreEntry> {
         .unwrap_or_default()
 }
 
+// Apply the packaged allowlist only to the hidden repository. Keep custom IDs and
+// metadata intact, including custom entries with IDs absent from the default set.
+fn filter_builtin_entries(entries: &mut Vec<StoreEntry>) -> usize {
+    let mut seen = HashSet::new();
+    entries.retain(|entry| {
+        !is_builtin_repo(&entry.repo_url) || (is_default_extension(&entry.id) && seen.insert(entry.id.clone()))
+    });
+    seen.len()
+}
+
 /// Ensures the built-in hidden Store repository and its offline fallback catalog are present.
 pub fn ensure_builtin_catalog(repos: &mut Vec<SavedStoreRepo>, entries: &mut Vec<StoreEntry>) -> bool {
-    let mut changed = false;
-    let builtin = builtin_catalog();
-    let count = builtin.len();
+    let previous_len = entries.len();
+    let mut count = filter_builtin_entries(entries);
+    let mut changed = entries.len() != previous_len;
+    for item in builtin_catalog() {
+        if !entries.iter().any(|e| e.id == item.id) {
+            entries.push(item);
+            count += 1;
+            changed = true;
+        }
+    }
 
     if let Some(existing) = repos.iter_mut().find(|r| is_builtin_repo(&r.url)) {
         if !existing.hidden {
             existing.hidden = true;
             changed = true;
         }
-        if existing.entry_count == 0 && count > 0 {
+        if existing.entry_count != count {
             existing.entry_count = count;
             changed = true;
         }
-    } else if count > 0 {
+    } else {
         repos.insert(
             0,
             SavedStoreRepo {
@@ -170,12 +195,6 @@ pub fn ensure_builtin_catalog(repos: &mut Vec<SavedStoreRepo>, entries: &mut Vec
         changed = true;
     }
 
-    for item in builtin {
-        if !entries.iter().any(|e| e.id == item.id) {
-            entries.push(item);
-            changed = true;
-        }
-    }
     changed
 }
 
@@ -192,10 +211,14 @@ pub fn load_store_state(path: &Path) -> (Vec<SavedStoreRepo>, Vec<StoreEntry>) {
 }
 
 pub fn save_store_state(path: &Path, repos: &[SavedStoreRepo], entries: &[StoreEntry]) {
-    let state = StoreDiskState {
+    let mut state = StoreDiskState {
         repos: repos.to_vec(),
         cached_entries: entries.to_vec(),
     };
+    let count = filter_builtin_entries(&mut state.cached_entries);
+    for repo in state.repos.iter_mut().filter(|r| is_builtin_repo(&r.url)) {
+        repo.entry_count = count;
+    }
     if let Ok(json) = serde_json::to_string_pretty(&state) {
         let _ = std::fs::write(path, json);
     }
@@ -319,7 +342,12 @@ pub async fn fetch_repo_catalog(http: &reqwest::Client, source: &RepoSource) -> 
         RepoSource::DirectZip(url) => fetch_direct_zip_entry(http, url).await.map(|e| vec![e]),
         RepoSource::DirectJson(url) => fetch_direct_json_entries(http, url).await,
         RepoSource::GitHub { owner, repo, branch, subpath } => {
-            fetch_github_catalog(http, owner, repo, branch.as_deref(), subpath.as_deref()).await
+            let mut entries = fetch_github_catalog(http, owner, repo, branch.as_deref(), subpath.as_deref()).await?;
+            if is_builtin_repo(&source.canonical_url()) {
+                // Also covers the manifest, tree scan and release fallback paths.
+                filter_builtin_entries(&mut entries);
+            }
+            Ok(entries)
         }
         RepoSource::Codeberg { host, owner, repo, branch, subpath } => {
             fetch_codeberg_catalog(http, host, owner, repo, branch.as_deref(), subpath.as_deref()).await
@@ -401,6 +429,11 @@ async fn fetch_direct_json_entries(http: &reqwest::Client, json_url: &str) -> Re
     parse_store_index_value(&val, RepoKind::Direct, json_url)
 }
 
+async fn fetch_github_index(http: &reqwest::Client, url: &str, repo_url: &str) -> Result<Vec<StoreEntry>> {
+    let val = serde_json::from_str(&http_text(http, url).await?)?;
+    parse_store_index_value(&val, RepoKind::GitHub, repo_url)
+}
+
 async fn fetch_github_catalog(
     http: &reqwest::Client,
     owner: &str,
@@ -408,7 +441,13 @@ async fn fetch_github_catalog(
     explicit_branch: Option<&str>,
     subpath: Option<&str>,
 ) -> Result<Vec<StoreEntry>> {
-    let repo_url = format!("https://github.com/{owner}/{repo}");
+    let mut repo_url = format!("https://github.com/{owner}/{repo}");
+    if let Some(branch) = explicit_branch
+        && is_builtin_repo(&repo_url)
+    {
+        // An explicitly added branch is a separate, user-managed Store.
+        repo_url.push_str(&format!("/tree/{branch}"));
+    }
     let meta = http_json(http, &format!("https://api.github.com/repos/{owner}/{repo}")).await.ok();
     let branch = explicit_branch
         .map(str::to_owned)
@@ -420,13 +459,10 @@ async fn fetch_github_catalog(
     // 1. Check store/registry index JSONs.
     for index_name in ["store.json", "registry.json", "extensions.json"] {
         let idx_url = format!("{raw_base}/{index_name}");
-        if let Ok(txt) = http_text(http, &idx_url).await
-            && let Ok(val) = serde_json::from_str::<Value>(&txt)
+        if let Ok(parsed) = fetch_github_index(http, &idx_url, &repo_url).await
+            && !parsed.is_empty()
         {
-            let parsed = parse_store_index_value(&val, RepoKind::GitHub, &repo_url)?;
-            if !parsed.is_empty() {
-                return Ok(parsed);
-            }
+            return Ok(parsed);
         }
     }
 
@@ -715,11 +751,12 @@ pub fn parse_store_index_value(val: &Value, kind: RepoKind, repo_url: &str) -> R
 
     let mut out = Vec::new();
     let mut seen = HashSet::new();
+    let builtin = is_builtin_repo(repo_url);
     for item in list {
         let Some(id) = item["id"].as_str().map(str::trim).filter(|s| !s.is_empty()) else {
             continue;
         };
-        if !seen.insert(id.to_owned()) {
+        if (builtin && !is_default_extension(id)) || !seen.insert(id.to_owned()) {
             continue;
         }
         let name = item["name"].as_str().unwrap_or(id).to_owned();
@@ -829,6 +866,10 @@ pub async fn download_and_install(
     entry: &StoreEntry,
     exts_dir: &Path,
 ) -> Result<String> {
+    let expected_id = is_builtin_repo(&entry.repo_url).then_some(entry.id.as_str());
+    if let Some(id) = expected_id {
+        ensure!(is_default_extension(id), "extension is not in the built-in Store");
+    }
     match &entry.download {
         StoreDownload::Zip { url, sub_hint } => {
             let bytes = http
@@ -840,7 +881,7 @@ pub async fn download_and_install(
                 .error_for_status()?
                 .bytes()
                 .await?;
-            super::install_from_zip_bytes(&bytes, exts_dir, sub_hint.as_deref())
+            super::install_from_zip_bytes(&bytes, exts_dir, sub_hint.as_deref(), expected_id)
         }
         StoreDownload::RawFiles { files } => {
             ensure!(!files.is_empty(), "store entry has no downloadable files");
@@ -868,7 +909,7 @@ pub async fn download_and_install(
                 }
                 std::fs::write(&dst, &data)?;
             }
-            let res = super::install_from_folder(&temp_dir, exts_dir);
+            let res = super::install_from_folder(&temp_dir, exts_dir, expected_id);
             let _ = std::fs::remove_dir_all(&temp_dir);
             res
         }
@@ -955,7 +996,7 @@ mod tests {
     }
 
     #[test]
-    fn builtin_hidden_store_catalog_seeds_all_four_extensions_cleanly() {
+    fn builtin_hidden_store_seeds_only_packaged_extensions() {
         assert!(is_builtin_repo(BUILTIN_STORE_REPO));
         assert!(is_builtin_repo("https://github.com/vtungo7/ytm-rs-extensions.git"));
         assert!(is_builtin_repo("vtungo7/ytm-rs-extensions"));
@@ -966,13 +1007,107 @@ mod tests {
         assert!(ensure_builtin_catalog(&mut repos, &mut entries));
         assert_eq!(repos.len(), 1);
         assert!(repos[0].hidden);
-        assert_eq!(entries.len(), 4);
-        let ids: Vec<&str> = entries.iter().map(|e| e.id.as_str()).collect();
-        assert!(ids.contains(&"audio.lossless.flac"));
-        assert!(ids.contains(&"community.spotiflacbridge"));
-        assert!(ids.contains(&"aura.eclipse.tigro"));
-        assert!(ids.contains(&"codeberg.kotazi_dev.lossless"));
+        assert_eq!(repos[0].entry_count, 2);
+        assert_eq!(entries.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), DEFAULT_IDS);
+        let raw: Value = serde_json::from_str(BUILTIN_STORE_JSON).unwrap();
+        assert_eq!(raw["extensions"].as_array().unwrap().len(), 2);
         assert!(!ensure_builtin_catalog(&mut repos, &mut entries));
+    }
+
+    const DEFAULT_IDS: [&str; 2] = ["audio.lossless.flac", "aura.eclipse.tigro"];
+    const OTHER_IDS: [&str; 3] = ["community.spotiflacbridge", "codeberg.kotazi_dev.lossless", "fixture.custom"];
+
+    #[tokio::test]
+    async fn builtin_refresh_cache_restart_and_reinstall_keep_custom_sources_independent() {
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+        let root = std::env::temp_dir().join(format!("musickioku-store-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join("ext_stores.json");
+        let (mut repos, _) = load_store_state(&path);
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let index = DEFAULT_IDS.into_iter().chain(OTHER_IDS).map(|id| serde_json::json!({
+            "id": id, "version": "fixture-online", "files": {
+                "main.js": format!("{base}/{id}/main.js"),
+                "manifest.json": format!("{base}/{id}/manifest.json")
+            }
+        })).collect::<Vec<_>>();
+        let server = tokio::spawn(async move {
+            loop {
+                let (socket, _) = listener.accept().await.unwrap();
+                let mut io = BufReader::new(socket);
+                let mut request = String::new();
+                io.read_line(&mut request).await.unwrap();
+                let route = request.split_whitespace().nth(1).unwrap();
+                let body = if route == "/store.json" {
+                    serde_json::to_string(&index).unwrap()
+                } else if let Some(id) = route.strip_suffix("/manifest.json") {
+                    serde_json::json!({"id":id.trim_start_matches('/'),"name":"Fixture"}).to_string()
+                } else {
+                    "// fixture".into()
+                };
+                let mut line = String::new();
+                while io.read_line(&mut line).await.unwrap() > 2 {
+                    line.clear();
+                }
+                let response = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                io.get_mut().write_all(response.as_bytes()).await.unwrap();
+            }
+        });
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let url = format!("{base}/store.json");
+        let mut refreshed = fetch_github_index(&http, &url, BUILTIN_STORE_REPO).await.unwrap();
+        assert_eq!(refreshed.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), DEFAULT_IDS);
+        let custom = fetch_repo_catalog(&http, &RepoSource::DirectJson(url)).await.unwrap();
+        assert_eq!(custom.len(), 5);
+        refreshed.extend_from_slice(&custom[2..]);
+        let mut stale = custom[2].clone();
+        stale.repo_url = BUILTIN_STORE_REPO.to_owned();
+        refreshed.push(stale.clone());
+        repos[0].entry_count = 5;
+        save_store_state(&path, &repos, &refreshed);
+        let mut state: StoreDiskState = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(state.repos[0].entry_count, 2);
+        assert_eq!(state.cached_entries.len(), 5);
+        state.cached_entries.push(stale.clone());
+        state.repos[0].entry_count = 3;
+        std::fs::write(&path, serde_json::to_vec(&state).unwrap()).unwrap();
+        let (loaded, entries) = load_store_state(&path);
+        assert_eq!(loaded[0].entry_count, 2);
+        assert_eq!(entries.len(), 5);
+        assert!(entries.iter().all(|e| e.version == "fixture-online"));
+        let dir = root.join("extensions");
+        assert!(download_and_install(&http, &stale, &dir).await.is_err());
+        stale.id = DEFAULT_IDS[0].to_owned();
+        assert!(download_and_install(&http, &stale, &dir).await.is_err());
+        assert!(!dir.join(OTHER_IDS[0]).exists());
+        for entry in &entries {
+            let installed = download_and_install(&http, entry, &dir).await.unwrap();
+            assert_eq!(installed, entry.id);
+            let storage = dir.join(&installed).join("storage.json");
+            std::fs::write(&storage, "{}").unwrap();
+            assert_eq!(download_and_install(&http, entry, &dir).await.unwrap(), installed);
+            assert_eq!(std::fs::read_to_string(storage).unwrap(), "{}");
+        }
+        server.abort();
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn builtin_zip_checks_the_selected_manifest_before_writing() {
+        use std::io::{Cursor, Write};
+        let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+        zip.start_file("manifest.json", options).unwrap();
+        zip.write_all(br#"{"id":"community.spotiflacbridge","name":"Fixture"}"#).unwrap();
+        zip.start_file("main.js", options).unwrap();
+        zip.write_all(b"// fixture").unwrap();
+        let bytes = zip.finish().unwrap().into_inner();
+        let dir = std::env::temp_dir().join(format!("musickioku-store-zip-{}", uuid::Uuid::new_v4()));
+        assert!(super::super::install_from_zip_bytes(&bytes, &dir, None, Some(DEFAULT_IDS[0])).is_err());
+        assert!(!dir.exists());
+        assert_eq!(super::super::install_from_zip_bytes(&bytes, &dir, None, None).unwrap(), OTHER_IDS[0]);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[tokio::test]
@@ -981,7 +1116,7 @@ mod tests {
         let http = reqwest::Client::new();
         let src = parse_repo_input(BUILTIN_STORE_REPO).unwrap();
         let entries = fetch_repo_catalog(&http, &src).await.expect("live fetch store catalog failed");
-        assert_eq!(entries.len(), 4);
+        assert_eq!(entries.len(), 2);
 
         let tmp = std::env::temp_dir().join(format!("ytm-store-live-{}", crate::unix_secs()));
         let _ = std::fs::remove_dir_all(&tmp);
