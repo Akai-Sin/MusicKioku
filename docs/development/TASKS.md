@@ -2,7 +2,7 @@
 
 ## Open and pending
 
-Verify the authorized publication after [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27). Full manual Windows coverage of the official build and provider latency measurements remain unverified.
+No publication pending. Manual Windows playback, provider latency and a live Lossless FLAC capture showing both buffers at 100% remain unverified.
 
 ## On request
 
@@ -10,9 +10,11 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 ## Completed
 
-- [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) merged Full Buffer, search selection and five screenshots. See [verification](PROGRESS.md#full-buffer-verification).
+- [Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) published `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b` after [CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879). Verified author, stable tag and all four [downloads](PROGRESS.md#release-23).
 
-- [PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) merged at `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed on all three platforms. See [Rust tooling verification](PROGRESS.md#rust-tooling-verification) for the preview and remaining checks. The public release is unchanged.
+- [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) merged Full Buffer, search selection and five screenshots at `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed on all three platforms. See [verification](PROGRESS.md#full-buffer-verification).
+
+- [PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) merged at `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed on all three platforms. See [Rust tooling verification](PROGRESS.md#rust-tooling-verification) for the preview and remaining checks. The tooling first shipped in Release #23.
 
 - [Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) shipped `0a777a441498b00608d53913180bd7838e00572a` after [CI #108](https://github.com/Akai-Sin/MusicKioku/actions/runs/51978477752). Verified the author, stable tag and all four [downloads](PROGRESS.md#release-22).
 

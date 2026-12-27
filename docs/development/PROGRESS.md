@@ -2,13 +2,26 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified after merge: `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/7463c0c4b07a34d4d4b37e11bb8d03c026c625d5...main).
-- **Release** [Release #22](#release-22) remains public pending publication.
-- **CI** [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed on all three platforms after merge.
+- **Main SHA** verified before this record: `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/b1cb9be01f50bb139c7704c2fc96e51a1b0b046b...main).
+- **Release** [Release #23](#release-23) is public under Akai-Sin.
+- **CI** [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed Windows, Ubuntu and macOS for merge `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879) passed on the documentation-only build revision.
 - **Completed** [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) delivered Full Buffer, cover-aware search selection and five J-pop screenshots.
 - **Missing checks** Manual Windows playback and live provider telemetry for both buffers.
 - **Blockers** None reported.
-- **Next action** Verify the authorized Windows publication and record its checksums.
+- **Next action** See [tasks](TASKS.md) for manual checks.
+
+## Release 23
+
+[Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place on 27 December 2026 UTC. Latest release ID `494790812` retained author `Akai-Sin` (199075679) and its public description. The stable tag, source and BUILD.txt match `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b`. Bundle `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 961 tests with 48 ignored. All four installer tests passed. The Rust publisher verified all four assets.
+
+[Actions archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909/artifacts/17951740864) SHA-256 `c94403b1ceea923bb535f86a97c28aada625385e0d43568ac5556e4595d9dca1`. Independent checks covered the x64 executables, ZIP CRCs, 1,181 source files after line-ending normalization, nine installer files against Portable and both extension versions with four file digests. Each public download matched the build byte for byte.
+
+| Public file | SHA-256 |
+| --- | --- |
+| `MusicKioku-Portable.zip` | `185cd2fc184c96c76c1620fa022ec0f96917e95dcf169d6bc445c552ed14d8cd` |
+| `MusicKioku-Setup.exe` | `36eeb7489cee7c6c8ba6a0fdd50c41c97465542d7db40f21684b7213ebf7cff0` |
+| `MusicKioku-Source.zip` | `e7d2fdb9b312550991efc926a58f78315cb68fba03fe614d778d501dee33f5d7` |
+| `SHA256SUMS.txt` | `4c9bc6a0442fffa2e7b15744e37a5e8a3e1519125337e46c0b0b98a4c940f103` |
 
 ## Full Buffer verification
 
