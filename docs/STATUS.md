@@ -194,12 +194,12 @@ The [Windows preview archive](https://github.com/Akai-Sin/MusicKioku/actions/run
 
 | Capture | Native view | SHA-256 |
 | --- | --- | --- |
-| [hero-demo.png](screenshots/hero-demo.png) | JANE DOE, Now Playing and Japanese display sample | `b2bd0f8451d027a63d97355e42501a7e1a1c0e1fbede1278458eba590c969642` |
-| [youtube-music-home.png](screenshots/youtube-music-home.png) | YouTube Music Home | `0a5c9932d48d7c75169f6dc0f6f6e71e475691d5e43ce973ed5d68a363facb9c` |
-| [queue-mix-modes.png](screenshots/queue-mix-modes.png) | Up Next and queue mix modes | `e8d1d91b12468041a9dbfea3f28db217b73721827e5edbe4be18d6dd248024cf` |
-| [audio-bitperfect-automix.png](screenshots/audio-bitperfect-automix.png) | Playback settings | `ad0ac513c4ebf45cac4aacf837e6789d4f64f7609793421006212e1cec5695d2` |
-| [song-info-stream.png](screenshots/song-info-stream.png) | fragrance by Mahiru, live local stream telemetry | `c4d53aa4f3b6105184a53b88d331d4b2e56451f052d29fa606296f0b3fc18813` |
-| [extension-store.png](screenshots/extension-store.png) | Installed extensions | `9bf5649cf14135d56d070ffb05f7c7d0969f85832f47f294174df8fb67ec87b0` |
+| [hero-demo.png](https://github.com/Akai-Sin/MusicKioku/blob/313147e1ab420d72e46b45b06af593e48e150f69/docs/screenshots/hero-demo.png) | JANE DOE, Now Playing and Japanese display sample | `b2bd0f8451d027a63d97355e42501a7e1a1c0e1fbede1278458eba590c969642` |
+| [youtube-music-home.png](https://github.com/Akai-Sin/MusicKioku/blob/313147e1ab420d72e46b45b06af593e48e150f69/docs/screenshots/youtube-music-home.png) | YouTube Music Home | `0a5c9932d48d7c75169f6dc0f6f6e71e475691d5e43ce973ed5d68a363facb9c` |
+| [queue-mix-modes.png](https://github.com/Akai-Sin/MusicKioku/blob/313147e1ab420d72e46b45b06af593e48e150f69/docs/screenshots/queue-mix-modes.png) | Up Next and queue mix modes | `e8d1d91b12468041a9dbfea3f28db217b73721827e5edbe4be18d6dd248024cf` |
+| [audio-bitperfect-automix.png](https://github.com/Akai-Sin/MusicKioku/blob/313147e1ab420d72e46b45b06af593e48e150f69/docs/screenshots/audio-bitperfect-automix.png) | Playback settings | `ad0ac513c4ebf45cac4aacf837e6789d4f64f7609793421006212e1cec5695d2` |
+| [song-info-stream.png](https://github.com/Akai-Sin/MusicKioku/blob/313147e1ab420d72e46b45b06af593e48e150f69/docs/screenshots/song-info-stream.png) | fragrance by Mahiru, live local stream telemetry | `c4d53aa4f3b6105184a53b88d331d4b2e56451f052d29fa606296f0b3fc18813` |
+| [extension-store.png](https://github.com/Akai-Sin/MusicKioku/blob/313147e1ab420d72e46b45b06af593e48e150f69/docs/screenshots/extension-store.png) | Installed extensions | `9bf5649cf14135d56d070ffb05f7c7d0969f85832f47f294174df8fb67ec87b0` |
 
 The five views other than Song Info use offline image-only metadata and paused sample sessions. The actual Song Info was captured using an owner-authorized FLAC file served from a local compatible HTTPS fixture through the unchanged bundled Lossless FLAC extension pinned at `c349ad06f6fbdfb402e5714dcc324d4505924387`. The application reports 24-bit/48 kHz stereo, 1855 kbps, Pinned Balanced (~576 KiB), and 100% downloaded (183/183, 45.6 MB). The local endpoint served 52 real ranges spanning the entire 47,772,854 bytes. Host and latency describe this local test, not a live provider. Only the approved screenshot was committed; no audio file or private runtime data was included. See [capture details](architecture/UI_UX.md#readme-screenshots).
 

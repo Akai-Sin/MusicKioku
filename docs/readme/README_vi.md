@@ -23,13 +23,13 @@
   <p>
     <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/T%E1%BA%A2I_V%E1%BB%80-C%C3%A0i_%C4%91%E1%BA%B7t-2563eb?style=for-the-badge" alt="Tải về"></a>
     <a href="#tính-năng-nổi-bật"><img src="https://img.shields.io/badge/T%C3%8DNH_N%C4%82NG-Kh%C3%A1m_ph%C3%A1-16a34a?style=for-the-badge" alt="Tính năng"></a>
-    <a href="#hình-ảnh-demo"><img src="https://img.shields.io/badge/DEMO-%E1%BA%A2nh_giao_di%E1%BB%87n-7c3aed?style=for-the-badge" alt="Ảnh demo"></a>
+    <a href="#ảnh-chụp-màn-hình"><img src="https://img.shields.io/badge/SCREENSHOTS-%E1%BA%A2nh_giao_di%E1%BB%87n-7c3aed?style=for-the-badge" alt="Ảnh chụp màn hình"></a>
     <a href="#tự-biên-dịch-từ-mã-nguồn"><img src="https://img.shields.io/badge/BUILD-M%C3%A3_ngu%E1%BB%93n-ea580c?style=for-the-badge" alt="Build từ mã nguồn"></a>
   </p>
 </div>
 
 <p align="center">
-  <img src="../screenshots/hero-demo.png" alt="Màn hình đang phát JANE DOE của Kenshi Yonezu và Hikaru Utada với văn bản hiển thị mẫu tiếng Nhật" width="100%">
+  <img src="../screenshots/jane-doe.png" alt="JANE DOE với lời bài hát tiếng Nhật và phiên âm" width="100%">
 </p>
 
 ---
@@ -38,7 +38,7 @@
 
 - [Tổng quan tính năng](#tổng-quan-tính-năng)
 - [Tính năng nổi bật](#tính-năng-nổi-bật)
-- [Hình ảnh Demo](#hình-ảnh-demo)
+- [Ảnh chụp màn hình](#ảnh-chụp-màn-hình)
 - [Cài đặt](#cài-đặt)
 - [Cài đặt và cập nhật trên Windows](#cài-đặt-và-cập-nhật-trên-windows)
 - [Tự biên dịch từ mã nguồn](#tự-biên-dịch-từ-mã-nguồn)
@@ -118,29 +118,40 @@ Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và
 
 ---
 
-## Hình ảnh Demo
+## Ảnh chụp màn hình
 
-**Trang chủ YouTube Music · Đề xuất J-Pop**
-
-![Trang chủ YouTube Music · Đề xuất J-Pop](../screenshots/youtube-music-home.png)
-
-**Hàng chờ và chế độ mix · アイドル (YOASOBI)**
-
-![Hàng chờ và chế độ mix · アイドル (YOASOBI)](../screenshots/queue-mix-modes.png)
-
-**Cài đặt phát nhạc · AutoMix và chuyển tiếp giữa các bài**
-
-![Cài đặt phát nhạc · AutoMix và chuyển tiếp giữa các bài](../screenshots/audio-bitperfect-automix.png)
-
-**Thông tin bài hát · fragrance (Mahiru) · FLAC 24-bit/48 kHz**
-
-![Thông tin bài hát · fragrance (Mahiru) · FLAC 24-bit/48 kHz](../screenshots/song-info-stream.png)
-
-**Kho tiện ích · Các tiện ích đã cài đặt**
-
-![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store-pair.png)
-
-*Năm ảnh chụp trên Linux dùng ảnh bìa J-Pop có sẵn và văn bản mẫu. Ảnh Song Info được giữ lại từ lần kiểm thử FLAC cục bộ qua Lossless FLAC. Bộ đệm và độ trễ chỉ phản ánh phiên thử đó. Không kèm tệp âm thanh. [Chi tiết ảnh chụp](../architecture/UI_UX.md#readme-screenshots).*
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../screenshots/youtube-music-home.png"><img src="../screenshots/youtube-music-home.png" alt="Trang chủ YouTube Music" width="100%"></a><br>
+      <strong>Trang chủ YouTube Music</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="../screenshots/queue-mix-modes.png"><img src="../screenshots/queue-mix-modes.png" alt="Hàng chờ và chế độ mix" width="100%"></a><br>
+      <strong>Hàng chờ và chế độ mix</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../screenshots/sound-bit-perfect.png"><img src="../screenshots/sound-bit-perfect.png" alt="Cài đặt âm thanh Bit-Perfect" width="100%"></a><br>
+      <strong>Cài đặt âm thanh Bit-Perfect</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="../screenshots/song-info-stream.png"><img src="../screenshots/song-info-stream.png" alt="Thông tin bài hát · Lossless FLAC" width="100%"></a><br>
+      <strong>Thông tin bài hát · Lossless FLAC</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../screenshots/j-pop-playlist.png"><img src="../screenshots/j-pop-playlist.png" alt="Danh sách phát J-Pop" width="100%"></a><br>
+      <strong>Danh sách phát J-Pop</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="../screenshots/extension-store-pair.png"><img src="../screenshots/extension-store-pair.png" alt="Kho tiện ích" width="100%"></a><br>
+      <strong>Kho tiện ích</strong>
+    </td>
+  </tr>
+</table>
 
 ---
 

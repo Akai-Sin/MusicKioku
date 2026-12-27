@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero-demo.png" alt="Now Playing screen for JANE DOE by Kenshi Yonezu and Hikaru Utada with Japanese display sample" width="100%">
+  <img src="docs/screenshots/jane-doe.png" alt="JANE DOE with synchronized Japanese lyrics and romanization" width="100%">
 </p>
 
 ---
@@ -123,27 +123,38 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 
 ## Screenshots
 
-**YouTube Music Home · J-Pop recommendations**
-
-![YouTube Music Home · J-Pop recommendations](docs/screenshots/youtube-music-home.png)
-
-**Up Next and queue mix modes · アイドル by YOASOBI**
-
-![Up Next and queue mix modes · アイドル by YOASOBI](docs/screenshots/queue-mix-modes.png)
-
-**Playback settings · AutoMix and crossfade**
-
-![Playback settings · AutoMix and crossfade](docs/screenshots/audio-bitperfect-automix.png)
-
-**Song Info · fragrance by Mahiru · 24-bit/48 kHz FLAC**
-
-![Song Info · fragrance by Mahiru · 24-bit/48 kHz FLAC](docs/screenshots/song-info-stream.png)
-
-**Extension Store · Installed extensions**
-
-![Extension Store · Installed extensions](docs/screenshots/extension-store-pair.png)
-
-*Five Linux screenshots use cached J-pop artwork and sample text. The existing Song Info screenshot shows a local FLAC test through Lossless FLAC. Its buffer and latency describe that session only. The audio file is excluded. [Capture details](docs/architecture/UI_UX.md#readme-screenshots).*
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/youtube-music-home.png"><img src="docs/screenshots/youtube-music-home.png" alt="YouTube Music Home" width="100%"></a><br>
+      <strong>YouTube Music Home</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/queue-mix-modes.png"><img src="docs/screenshots/queue-mix-modes.png" alt="Up Next &amp; Mix Modes" width="100%"></a><br>
+      <strong>Up Next &amp; Mix Modes</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/sound-bit-perfect.png"><img src="docs/screenshots/sound-bit-perfect.png" alt="Bit-Perfect Audio Settings" width="100%"></a><br>
+      <strong>Bit-Perfect Audio Settings</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/song-info-stream.png"><img src="docs/screenshots/song-info-stream.png" alt="Song Info · Lossless FLAC" width="100%"></a><br>
+      <strong>Song Info · Lossless FLAC</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/j-pop-playlist.png"><img src="docs/screenshots/j-pop-playlist.png" alt="J-Pop Playlist" width="100%"></a><br>
+      <strong>J-Pop Playlist</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/extension-store-pair.png"><img src="docs/screenshots/extension-store-pair.png" alt="Extension Store" width="100%"></a><br>
+      <strong>Extension Store</strong>
+    </td>
+  </tr>
+</table>
 
 ---
 

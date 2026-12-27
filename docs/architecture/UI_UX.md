@@ -23,9 +23,9 @@ Only the top search field tints its selection using the current cover accent and
 
 ## README screenshots
 
-The [English](../../README.md#screenshots) and [Vietnamese](../readme/README_vi.md#hình-ảnh-demo) READMEs share six native Linux screenshots. [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) refreshed the lead image, YouTube Music Home, queue, playback settings and extensions using paused sessions with cached J-pop artwork and sample text. Song Info retains the [PR #23](https://github.com/Akai-Sin/MusicKioku/pull/23) capture of fragrance by Mahiru.
+The [English](../../README.md#screenshots) and [Vietnamese](../readme/README_vi.md#ảnh-chụp-màn-hình) READMEs use seven original 1200 × 780 PNGs captured by the owner. JANE DOE leads both pages. The gallery pairs Home with the queue, sound settings with Song Info, and the J-Pop playlist with the Extension Store. Keep the same order in both languages.
 
-The Song Info capture shows actual telemetry for a user-authorized local FLAC served by a compatible local HTTPS fixture through the unchanged bundled Lossless FLAC extension. The application reports FLAC 24-bit/48 kHz stereo, 1855 kbps, Pinned Balanced (~576 KiB), and a completed 100% buffer (183/183, 45.6 MB). Its host and resolution latency are local test results, not live Tidal or another provider's performance. No live account or external provider access was used. Only the screenshot image, including the displayed album artwork, is committed; the audio file, private source path and runtime profile are not part of the repository.
+[Song Info](../screenshots/song-info-stream.png) shows Uru’s 「君の幸せを」 through Lossless FLAC at 24-bit/48 kHz. Both buffers show 100% (207/207 for the current track and 191/191 for the next). These values describe one session. The [previous local FLAC test](../STATUS.md#2026-12-24--sidebar-mascot-alignment-refinement-and-native-readme-captures) used a different source.
 
 The separate [sidebar close-up](../screenshots/sidebar-brand.png), retained as historical PR #22 evidence rather than a README screenshot, is an unscaled crop of the actual Linux framebuffer of the earlier one-point adjustment, not the current three-point layout. See [manual Windows checks](../operations/TESTING.md#manual-windows-checks) for the separate owner-confirmed Windows review.
 
