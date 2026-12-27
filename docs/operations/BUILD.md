@@ -22,6 +22,7 @@ Check the installer tests, the x64 PE header and all three packages in `dist/`. 
 
 Run commands at the repository root so Cargo loads the [xtask alias](../../.cargo/config.toml). The [tool crate](../../xtask/Cargo.toml) has its own [lockfile](../../xtask/Cargo.lock). The alias uses `--locked`. The first build needs the crate dependencies in the Cargo cache or network access. No separate Python installation is required for these tasks.
 
+- `cargo xtask check-docs` validates [documentation and architecture claims](TESTING.md#documentation-checks). Use the [handoff procedure](TESTING.md#resolving-a-discrepancy) to check the main checkpoint.
 - `cargo xtask version` reads the desktop version from Cargo metadata for Linux and macOS packaging.
 - `cargo xtask package-extensions [--windows] SOURCE DEST...` stages the pinned pair. Use the platform scripts for normal builds. Windows prepares separate Portable and installer folders. Unix packages also receive the initial priority file.
 - See [verification](TESTING.md#release-verification) for the read-only archive checks and [publication](RELEASE.md) for the guarded write step.

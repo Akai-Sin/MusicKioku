@@ -10,6 +10,10 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 ## Completed
 
+- [PR #30](https://github.com/Akai-Sin/MusicKioku/pull/30) merged at `371f02af0f040974b1bc8117600968793a9dfc71`. [CI #123](https://github.com/Akai-Sin/MusicKioku/actions/runs/52129431773) passed documentation checks and all three platform jobs. Use the [strict handoff check](../operations/TESTING.md#resolving-a-discrepancy) after architecture updates. No publication was requested.
+
+- [CI #121](https://github.com/Akai-Sin/MusicKioku/actions/runs/52080492270) passed at `15f564382a4d784ee5c88a9ef57092d370f675a5` for the [Full Buffer review](../agent/WORKFLOW.md#architecture-consistency-review) and [seven skills](../agent/SKILLS.md). The four core reads remain unchanged.
+
 - [Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) published `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b` after [CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879). Verified author, stable tag and all four [downloads](PROGRESS.md#release-23).
 
 - [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) merged Full Buffer, search selection and five screenshots at `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed on all three platforms. See [verification](PROGRESS.md#full-buffer-verification).

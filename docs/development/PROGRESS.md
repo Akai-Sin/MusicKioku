@@ -2,16 +2,18 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `0a0974ee9b5b7c18e218ab98ff5fcb02f4ea9564`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/0a0974ee9b5b7c18e218ab98ff5fcb02f4ea9564...main).
+- **Main SHA** verified before this record: `371f02af0f040974b1bc8117600968793a9dfc71`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/371f02af0f040974b1bc8117600968793a9dfc71...main).
 - **Release** [Release #23](#release-23) is public under Akai-Sin.
-- **CI** [CI #118](https://github.com/Akai-Sin/MusicKioku/actions/runs/52049141343) passed the Markdown check on the recorded revision. [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed Windows, Ubuntu and macOS for merge `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879) passed on the documentation-only build revision.
-- **Completed** [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) delivered Full Buffer, cover-aware search selection and five J-pop screenshots.
-- **Review** [Transfer policy and dependencies](../agent/WORKFLOW.md#architecture-consistency-review) aligned with [stream behavior](../../src/stream.rs) and prior CI evidence. The [skill index](../agent/SKILLS.md) routes seven specialist guides after the four core reads.
+- **CI** [CI #123](https://github.com/Akai-Sin/MusicKioku/actions/runs/52129431773) passed the documentation job and both test suites on Windows, Ubuntu and macOS at the recorded SHA. Main skips PR previews.
+- **Completed** [PR #30](https://github.com/Akai-Sin/MusicKioku/pull/30) extended [documentation checks](../operations/TESTING.md#documentation-checks) to current claims and skills. [CI #122](https://github.com/Akai-Sin/MusicKioku/actions/runs/52081060955) passed on `91a13b6b44fc61f2034eccd2c78c03729ef73da0`.
+- **Review** [Source and guidance](../agent/WORKFLOW.md#architecture-consistency-review) reconciled. Updated build, CI and testing guidance. Both READMEs, product behavior and release instructions remain valid because the merge only changed the checker and its tests.
 - **Missing checks** Manual Windows playback and live provider telemetry for both buffers.
 - **Blockers** None reported.
 - **Next action** See [tasks](TASKS.md) for manual checks.
 
 ## Release 23
+
+[CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879) passed on the build revision. [CI #118](https://github.com/Akai-Sin/MusicKioku/actions/runs/52049141343) passed on the release record `0a0974ee9b5b7c18e218ab98ff5fcb02f4ea9564`.
 
 [Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place on 27 December 2026 UTC. Latest release ID `494790812` retained author `Akai-Sin` (199075679) and its public description. The stable tag, source and BUILD.txt match `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b`. Bundle `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 961 tests with 48 ignored. All four installer tests passed. The Rust publisher verified all four assets.
 
@@ -25,6 +27,8 @@
 | `SHA256SUMS.txt` | `4c9bc6a0442fffa2e7b15744e37a5e8a3e1519125337e46c0b0b98a4c940f103` |
 
 ## Full Buffer verification
+
+[PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) delivered Full Buffer, cover-aware search selection and five J-pop screenshots. [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed on all three platforms at `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`.
 
 [CI #115](https://github.com/Akai-Sin/MusicKioku/actions/runs/52038660522) passed all five jobs at `c26d18f3f08ec30a474468b29fbae386ad394df1`. Windows passed 961 tests, Ubuntu 960 and macOS 954 with 48 ignored each. All four installer tests passed. The local socket test lacked permission and passed on Ubuntu CI. The paused 42.2 MiB regression covers both buffers and seeking without downloading again. Linux UI checks used cached artwork without playback.
 

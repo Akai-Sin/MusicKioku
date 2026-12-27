@@ -11,7 +11,7 @@ Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [
 | `cargo test --locked all_extension_notices_are_log_only` | Extension notices remain in logs |
 | `cargo test --locked gtk_variant_string_iteration` | Linux GTK3 iterator backport |
 | `cargo test --locked i18n` | Localization consistency |
-| `cargo test --locked --manifest-path xtask/Cargo.toml` | Offline checks for owner identity, release state, tag movement, package integrity and safe retries |
+| `cargo test --locked --manifest-path xtask/Cargo.toml` | Documentation regressions, owner identity, release state, tag movement, package integrity and safe retries |
 
 ## Release verification
 
@@ -64,10 +64,22 @@ For [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27), trace `TrackDecode
 
 ## Documentation checks
 
-Run `cargo xtask check-docs` at the repository root. The [checker](../../xtask/src/docs.rs) returns a nonzero status on errors. CI runs this offline check on every change. It covers the root guides and Markdown under `docs/`, including local inline links and HTML image paths.
+Run `cargo xtask check-docs` at the repository root. The [checker](../../xtask/src/docs.rs) reads both root guides and Markdown under `docs/` and `.agents/skills/`. It checks headings, fences, local links, image paths, the 4/7/8/6 routing inventory and required progress fields. Check the [PR handoff](../agent/WORKFLOW.md#pr-handoff) separately.
 
-For handoff, fetch main in a full checkout and run `cargo xtask check-docs --main origin/main`. The extra check flags diverged history or changes outside Markdown under `docs/` and the root README since the recorded SHA. Review the comparison and refresh the checkpoint after approved changes land. This extra step runs locally because a new merge precedes its documentation update.
+The [consistency checks](../../xtask/src/docs/consistency.rs) compare selected current claims. Use the following evidence when resolving a diagnostic.
 
-Check Markdown structure, code fences, relative links, images, target paths and heading fragments. Confirm the 4/7/8/6 routing inventory, required state fields and [PR handoff](../agent/WORKFLOW.md#pr-handoff). Run `git diff --check` and compare the recorded main SHA with the fetched main ref. Inspect any newer diff, Actions, tag and release author directly. Offline validation cannot establish live approval or CI status.
+| Area | Compare |
+| --- | --- |
+| [Transfer policy](../architecture/AUDIO_ENGINE.md#transfer-policy) | Per-track and combined limits, both README languages, format scope, pause, preload and oversize behavior. Check block sizes, workers, reserve, retention and batching against [stream constants](../../src/stream.rs). |
+| [Bundled extensions](../architecture/EXTENSIONS.md#bundled-pair) | Default order and enablement across product guidance and both READMEs. Compare [build versions](BUILD.md) with the [pinned pair](../../scripts/default-extensions.json). |
+| [Search selection](../architecture/UI_UX.md#search-selection) | Top search field, cover color and missing-art fallback against [expected behavior](../product/BEHAVIOR.md). |
+| [Skill index](../agent/SKILLS.md) | Folder and front matter names, one-line descriptions, index entries and five nonempty sections. |
+
+### Resolving a discrepancy
+
+1. Compare the reported paths with the approved change and its tests. The checker recognizes specific wording and numeric expressions. Review equivalent rewordings and untested claims manually. Keep historical measurements tied to their original revisions.
+2. Follow the [architecture review](../agent/WORKFLOW.md#architecture-consistency-review). Use the suggested review areas from the recorded SHA to HEAD. Inspect the actual diff too, including uncommitted edits. If the diff is unavailable, review the full matrix. Record why related guidance changed or stayed valid.
+3. Resolve document conflicts before handoff. For [pending source warnings](CI_CD.md#documentation-warnings), keep proposed behavior in the PR. After an approved merge, reconcile the affected documents and record the reviewed main SHA in [progress](../development/PROGRESS.md). For changes to the checker, run the [regressions](../../xtask/src/docs/consistency/tests.rs) with `cargo test --locked --manifest-path xtask/Cargo.toml`.
+4. Run `git diff --check` and `cargo xtask check-docs`. For handoff, fetch main and run `cargo xtask check-docs --main origin/main` with the reviewed files checked out. This also rejects source discrepancies, missing or diverged history and changes since the checkpoint outside `AGENTS.md`, `README.md` and Markdown under `docs/` or `.agents/skills/`. Investigate the diff before advancing the checkpoint. Verify live approvals, CI, tag and release author on GitHub.
 
 Report automated tests, Linux UI captures, real Windows observations, preview packages and official downloads separately. Bind each result to its SHA and artifact where applicable.
