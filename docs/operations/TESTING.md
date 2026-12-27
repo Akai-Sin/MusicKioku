@@ -28,6 +28,10 @@ For an authorized publication, check the [release author](RELEASE.md#release-aut
 
 Run `cargo test --locked appicon::tests` for icon decoding, transparent corners and asset consistency. Run `cargo test --locked badge_can_be_the_picked_app_icon` for the Discord selection. The asset test compares the 256 px README image, 128 px default badge and 32 px favicon with the matching default icon frames. It checks only the dimensions of the sidebar PNG. Run `cargo test --locked sidebar_mascot_paint_shifts_up_without_resizing_or_moving_horizontally` for the three-point paint offset while preserving dimensions and horizontal position.
 
+## README capture verification
+
+For [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31), compare the [English gallery](../../README.md#screenshots) and [Vietnamese gallery](../readme/README_vi.md#ảnh-chụp-màn-hình) with the [capture record](../architecture/UI_UX.md#readme-screenshots). Check the lead image, row order, full-size links and original PNG bytes. The owner’s Song Info image confirms both buffers reached 100% in one session. Assess pause, seek and provider latency separately.
+
 ## Manual Windows checks
 
 The owner confirmed full Windows UI testing for [Release #19](../development/PROGRESS.md#release-19) on 23 December 2026 and successful real Windows testing of the [sidebar alignment preview](../development/PROGRESS.md#2026-12-24--sidebar-mascot-optical-alignment) on 24 December 2026. These owner confirmations are independent of CI and Linux screenshots. The owner approved the PR #23 preview captures, merge and release; this is not a separately reported manual Windows runtime test of PR #23. The checklist below also covers playback, upgrades and extension behavior. Track those results separately from the visual review.

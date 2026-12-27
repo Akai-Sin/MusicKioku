@@ -2,13 +2,15 @@
 
 ## Open and pending
 
-No publication pending. Manual Windows playback, provider latency and a live Lossless FLAC capture showing both buffers at 100% remain unverified.
+No publication pending. Manual Windows playback and repeatable provider latency measurements remain open. See [manual checks](../operations/TESTING.md#manual-windows-checks).
 
 ## On request
 
 During authorized dependency and GTK3 backport maintenance, record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md).
 
 ## Completed
+
+- [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31) merged at `00ecbad8fb4e4be2e9161e5f08eeedba251d294b`. [CI #126](https://github.com/Akai-Sin/MusicKioku/actions/runs/52142505899) passed documentation checks and the Windows, Ubuntu and macOS jobs. Both galleries now include the requested [Lossless FLAC capture](../architecture/UI_UX.md#readme-screenshots).
 
 - [PR #30](https://github.com/Akai-Sin/MusicKioku/pull/30) merged at `371f02af0f040974b1bc8117600968793a9dfc71`. [CI #123](https://github.com/Akai-Sin/MusicKioku/actions/runs/52129431773) passed documentation checks and all three platform jobs. Use the [strict handoff check](../operations/TESTING.md#resolving-a-discrepancy) after architecture updates. No publication was requested.
 

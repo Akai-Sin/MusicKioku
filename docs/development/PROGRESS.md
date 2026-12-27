@@ -2,12 +2,12 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `371f02af0f040974b1bc8117600968793a9dfc71`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/371f02af0f040974b1bc8117600968793a9dfc71...main).
+- **Main SHA** verified before this record: `00ecbad8fb4e4be2e9161e5f08eeedba251d294b`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/00ecbad8fb4e4be2e9161e5f08eeedba251d294b...main).
 - **Release** [Release #23](#release-23) is public under Akai-Sin.
-- **CI** [CI #123](https://github.com/Akai-Sin/MusicKioku/actions/runs/52129431773) passed the documentation job and both test suites on Windows, Ubuntu and macOS at the recorded SHA. Main skips PR previews.
-- **Completed** [PR #30](https://github.com/Akai-Sin/MusicKioku/pull/30) extended [documentation checks](../operations/TESTING.md#documentation-checks) to current claims and skills. [CI #122](https://github.com/Akai-Sin/MusicKioku/actions/runs/52081060955) passed on `91a13b6b44fc61f2034eccd2c78c03729ef73da0`.
-- **Review** [Source and guidance](../agent/WORKFLOW.md#architecture-consistency-review) reconciled. Updated build, CI and testing guidance. Both READMEs, product behavior and release instructions remain valid because the merge only changed the checker and its tests.
-- **Missing checks** Manual Windows playback and live provider telemetry for both buffers.
+- **CI** [CI #126](https://github.com/Akai-Sin/MusicKioku/actions/runs/52142505899) passed documentation checks and all three platform jobs at the recorded merge. Main skips PR previews.
+- **Completed** [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31) updated both READMEs. [CI #125](https://github.com/Akai-Sin/MusicKioku/actions/runs/52141268042) passed at `374e8d464aa0ecd406d60ee5440621807c677c55`.
+- **Review** All seven [captures](../architecture/UI_UX.md#readme-screenshots) match the originals. JANE DOE leads both pages. Six linked images follow in three rows. Song Info shows both buffers at 100%.
+- **Missing checks** Manual Windows playback and repeatable provider latency measurements.
 - **Blockers** None reported.
 - **Next action** See [tasks](TASKS.md) for manual checks.
 
