@@ -1329,12 +1329,11 @@ impl Backend {
             && self.ext.health().prefs().preload_queue
     }
 
-    /// A background transfer yields whenever the current track has less than 30 seconds
+    /// A background transfer yields whenever the current track has less than 10 seconds
     /// of contiguous audio ahead of the playhead. Unknown/windowed heads are conservative.
     fn playback_needs_bandwidth(&self) -> Option<Arc<Shared>> {
         let current = self.current.lock().unwrap().as_ref().map(|(_, s)| s.clone())?;
-        let headroom = current.head_in_memory().saturating_sub(self.audio.status.position());
-        (current.filling() && headroom < std::time::Duration::from_secs(30)).then_some(current)
+        current.needs_bandwidth(self.audio.status.position()).then_some(current)
     }
 
     fn prefetch_ahead(&self, buffer: &Arc<Shared>) -> stream::Ahead {
@@ -2721,7 +2720,7 @@ impl Backend {
             if seek {
                 rodio::Source::try_seek(&mut d, at).map_err(|e| anyhow::anyhow!("seek: {e}"))?;
             }
-            Ok(d)
+            Ok(if shared.is_complete() { d } else { d.prime() })
         };
         tokio::task::spawn_blocking(move || match open() {
             Ok(decoder) => {
@@ -2832,11 +2831,11 @@ impl Backend {
                         drop_if_stale();
                         return;
                     }
-                    // Pre-decode the first Tempo block and warm head blocks off the audio thread
+                    // Prepare a second of playable audio off the audio thread
                     // so the real-time callback never stalls on the network at handoff.
                     let song_ms = Arc::new(std::sync::atomic::AtomicU64::new(0));
+                    let decoder = if shared2.is_complete() { decoder } else { decoder.prime() };
                     let tempo = Box::new(crate::audio::tempo::Tempo::new(decoder, this.audio.status.speed_arc(), std::time::Duration::ZERO, song_ms.clone()));
-                    shared2.warm_head(std::time::Duration::from_secs(1));
                     if valid() {
                         this.audio.send(AudioCmd::QueueNext { after, generation, tempo, song_ms, shared: shared2, fallback_duration_ms });
                     } else {
@@ -3343,11 +3342,6 @@ impl Backend {
                 self.rt.spawn(async move {
                     stream::stream_200_into_shared(feeder, initial, resp, priority).await;
                 });
-                let wait_buf = shared.clone();
-                let _ = tokio::task::spawn_blocking(move || {
-                    wait_buf.warm_head(std::time::Duration::from_millis(450));
-                })
-                .await;
                 log::info!(
                     "stream {video_id}: {} bytes streaming {} from {} ({})",
                     total,

@@ -773,21 +773,43 @@ pub fn on_fill(fill: Color32) -> Color32 {
     if contrast(dark, fill) > contrast(Color32::WHITE, fill) { dark } else { Color32::WHITE }
 }
 
+/// Tint only the search selection, keeping the existing selected text legible.
+pub fn search_selection(cover: Option<Color32>, light: bool, ink: Color32) -> Color32 {
+    let Some(accent) = cover else {
+        return Color32::from_gray(if light { 190 } else { 96 });
+    };
+    let fill = if accent.r() == accent.g() && accent.g() == accent.b() {
+        Color32::from_gray(if light { 180 } else { 78 })
+    } else {
+        lerp_color(accent, if light { Color32::WHITE } else { Color32::BLACK }, 0.48)
+    };
+    let target = if contrast(ink, Color32::BLACK) > contrast(ink, Color32::WHITE) {
+        Color32::BLACK
+    } else {
+        Color32::WHITE
+    };
+    mix_for_contrast(fill, ink, 4.5, target)
+}
+
 /// `c`, with only as much black mixed in as it takes to reach this contrast on a light `bg`.
 pub fn deepen(c: Color32, bg: Color32, ratio: f32) -> Color32 {
+    mix_for_contrast(c, bg, ratio, Color32::BLACK)
+}
+
+fn mix_for_contrast(c: Color32, bg: Color32, ratio: f32, target: Color32) -> Color32 {
     if contrast(c, bg) >= ratio {
         return c;
     }
     let (mut lo, mut hi) = (0.0, 1.0);
     for _ in 0..8 {
         let mid = (lo + hi) / 2.0;
-        if contrast(lerp_color(c, Color32::BLACK, mid), bg) >= ratio {
+        if contrast(lerp_color(c, target, mid), bg) >= ratio {
             hi = mid;
         } else {
             lo = mid;
         }
     }
-    lerp_color(c, Color32::BLACK, hi)
+    lerp_color(c, target, hi)
 }
 
 // ------------------------------------------------------------------ motion
@@ -1883,6 +1905,27 @@ mod tests {
         assert_eq!(scheme(Some(0), true), 2);
         assert_eq!(scheme(Some(0), false), 0);
         assert_eq!(scheme(None, true), 0);
+    }
+
+    #[test]
+    fn search_selection_uses_charcoal_for_neutral_covers_and_gray_without_art() {
+        assert_eq!(search_selection(None, false, TEXT), Color32::from_gray(96));
+        assert_eq!(search_selection(None, true, TEXT_LIGHT), Color32::from_gray(190));
+        assert_eq!(search_selection(Some(Color32::from_gray(210)), false, TEXT), Color32::from_gray(78));
+    }
+
+    #[test]
+    fn search_selection_preserves_hue_and_text_contrast() {
+        let dark = egui::Visuals::dark().selection.stroke.color;
+        let bright = egui::Visuals::light().selection.stroke.color;
+        for (light, ink) in [(false, dark), (true, bright)] {
+            let accent = Color32::from_rgb(172, 70, 246);
+            let purple = search_selection(Some(accent), light, ink);
+            assert!(purple.b() > purple.r() && purple.r() > purple.g());
+            for cover in [Color32::RED, Color32::BLUE, Color32::YELLOW, Color32::GREEN, Color32::BLACK, Color32::WHITE, accent] {
+                assert!(contrast(ink, search_selection(Some(cover), light, ink)) >= 4.5);
+            }
+        }
     }
 
     #[test]
