@@ -2,10 +2,11 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/b1cb9be01f50bb139c7704c2fc96e51a1b0b046b...main).
+- **Main SHA** verified before this record: `0a0974ee9b5b7c18e218ab98ff5fcb02f4ea9564`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/0a0974ee9b5b7c18e218ab98ff5fcb02f4ea9564...main).
 - **Release** [Release #23](#release-23) is public under Akai-Sin.
-- **CI** [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed Windows, Ubuntu and macOS for merge `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879) passed on the documentation-only build revision.
+- **CI** [CI #118](https://github.com/Akai-Sin/MusicKioku/actions/runs/52049141343) passed the Markdown check on the recorded revision. [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed Windows, Ubuntu and macOS for merge `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879) passed on the documentation-only build revision.
 - **Completed** [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) delivered Full Buffer, cover-aware search selection and five J-pop screenshots.
+- **Review** [Transfer policy and dependencies](../agent/WORKFLOW.md#architecture-consistency-review) aligned with [stream behavior](../../src/stream.rs) and prior CI evidence. The [skill index](../agent/SKILLS.md) routes seven specialist guides after the four core reads.
 - **Missing checks** Manual Windows playback and live provider telemetry for both buffers.
 - **Blockers** None reported.
 - **Next action** See [tasks](TASKS.md) for manual checks.

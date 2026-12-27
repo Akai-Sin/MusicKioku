@@ -1,5 +1,9 @@
 # Research evidence
 
+## Full Buffer evidence
+
+[PR #27 verification](PROGRESS.md#full-buffer-verification) includes paused fill and retained seeks for current and next tracks. The tests establish behavior under controlled conditions. They do not establish provider throughput, live availability or Windows device latency. Compare with the [current policy](../architecture/AUDIO_ENGINE.md#transfer-policy).
+
 ## Direct Hi-Res transfer
 
 [CI #53](https://github.com/Akai-Sin/MusicKioku/actions/runs/49140233286) covered the preview and [CI #54](https://github.com/Akai-Sin/MusicKioku/actions/runs/49144989440) covered the merge. The owner found real-world performance satisfactory. No raw throughput values were supplied. The result supports the [bounded implementation](../architecture/AUDIO_ENGINE.md) for eligible direct streams only.

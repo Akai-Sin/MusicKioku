@@ -25,6 +25,31 @@
 | Build, packaging or publisher changes | Check [build](../operations/BUILD.md), [CI](../operations/CI_CD.md), [release](../operations/RELEASE.md) and [verification](../operations/TESTING.md). Distinguish changes on `main` from the published build. |
 | Research and unapproved proposals | [Research](../development/RESEARCH.md) |
 
+## Architecture consistency review
+
+Review every change to a component boundary, data flow, default, limit, failure path or trust decision, even if no architecture file changed. Also review corrections made only in prose. The person handling the change owns this check through handoff.
+
+1. **Before merge** compare the base and proposed head. Identify old and new behavior, units, scope, exceptions and affected users. Record the impact and test evidence in the PR. Do not describe proposals as current behavior in project documents.
+2. **After approval and merge** compare the actual merge with its first parent. Recheck partial merges and reverts. For direct Markdown corrections compare with current main. Use the update matrix in both directions, starting from the implementation and from the claims exposed to users.
+3. **Trace each claim** to its owning section and test. Search for old numbers, synonyms, translated terms, defaults and negative claims throughout the repository, including skills. Review each affected area below. Mark it changed or unchanged with a reason. Keep historical measurements tied to their original revision.
+4. **Resolve discrepancies** in the same documentation update. If code violates an approved requirement, record the mismatch and seek a decision instead of silently relaxing the requirement. Run [documentation and regression checks](../operations/TESTING.md#documentation-checks), inspect both rendered README descriptions and verify the committed diff and CI.
+5. **Close the review** in [progress](../development/PROGRESS.md) after merge. Link supporting detail once. Put unresolved checks and ownership in [tasks](../development/TASKS.md). Keep the review open while a contradiction remains. A later documentation-only evidence commit need not restart the architecture review.
+
+| Claim owner | Check against |
+| --- | --- |
+| Requirements and behavior define expected outcomes | Module architecture, real defaults, error paths, both READMEs and regression tests |
+| Architecture defines implementation boundaries and limits | Source, decisions, performance, known issues, security and relevant skills |
+| Decisions explain the approved trade-off | Superseded decisions, PR evidence, research scope and roadmap |
+| Operations define verification and distribution | Scripts, manifests, workflows, release guide and public security policy |
+| Rules define authority, workflow defines sequence, skill index defines selection | Entry guide, every affected skill, branch and publication permissions |
+| Progress records observed results, tasks track remaining work | Live refs and CI, changelog only after publication, archive for historical evidence |
+
+Use one row per affected claim in the PR or review record. Include unchanged dependencies when a reader might reasonably expect a change.
+
+| Change and revision | Previous → current, scope and exceptions | Source and test | Documents changed or retained with reason | Result and remaining work |
+| --- | --- | --- | --- | --- |
+| [Full Buffer #27](../architecture/DECISIONS.md) | Hi-Res retention → eligible tracks across formats. Coalescing remains restricted. | [Boundary cases](../operations/TESTING.md#architecture-review-example) | Audio, behavior, requirements, performance, limitations and both guides aligned. Device presets unchanged because output is separate. | [CI and missing manual checks](../development/PROGRESS.md#full-buffer-verification) |
+
 ## PR handoff
 
 Before handing off unmerged work, update the PR body with a dated checkpoint. Use explicit “unknown” or “not run” values for missing evidence.
@@ -43,7 +68,7 @@ On resumption fetch both refs, compare the PR diff, implementation, documents an
 
 For [direct Markdown work](RULES.md#authority-and-coordination), verify the requested scope and current main, inspect the diff and run the [documentation checks](../operations/TESTING.md#documentation-checks). Push only the reviewed paths against the expected SHA. Re-read the result on GitHub. If CI runs, wait for completion before any follow-up.
 
-Keep the four core files short. Move superseded progress and completed task rows into the [archive](../STATUS.md), retaining IDs, hashes, links and results. Rebase relative paths and check incoming anchors. Record the last inspected main SHA before the status commit and compare later commits on handoff. A snapshot cannot contain its own commit hash.
+Keep the four core files short. Review size at roughly 4 KB for AGENTS, 10 KB for RULES, 8 KB for PROGRESS and 5 KB for TASKS. These are prompts to remove duplication, not CI limits. Move superseded progress and completed task rows into the [archive](../STATUS.md), retaining IDs, hashes, links and results. Rebase relative paths and check incoming anchors. Record the last inspected main SHA before the status commit and compare later commits on handoff. A snapshot cannot contain its own commit hash.
 
 ## Definition of done
 

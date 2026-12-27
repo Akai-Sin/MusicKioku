@@ -9,7 +9,9 @@
 | Change the app icon | The window and tray use the selected icon. The sidebar and embedded Windows executable icons retain Pixel Midnight Memory. |
 | Portable launch | The application keeps its local `data` folder. |
 | Queue preload enabled | Fetch audio for one upcoming track. A changed queue invalidates obsolete work. |
-| Pause during direct Hi-Res FLAC playback | Eligible streams continue filling under the [bounded policy](../architecture/AUDIO_ENGINE.md). |
+| Pause during playback | Full Buffer continues filling eligible tracks across formats while paused. A healthy source can reach 100% within the [transfer limit](../architecture/AUDIO_ENGINE.md#transfer-policy). |
+| Seek or exceed the budget | Reuse retained data. Oversized seekable tracks use a sliding window. Over-budget sequential responses fail. |
+| Select text in the top search field | The [selection](../architecture/UI_UX.md#search-selection) follows the current cover. Missing artwork restores gray. Other inputs retain their styles. |
 | New bundled profile or built-in Store refresh | Start with Lossless FLAC #1 and Aura Eclipse · Nuvola #2. Refresh keeps the built-in catalog limited to this pair without resetting saved priorities or restricting custom sources. |
 | Extension verification, settings, playback or background activity | Send every extension notice to its log. Keep interactive sign-in and native application messages available. |
 | Distribution | Publish under [Akai-Sin](../operations/RELEASE.md#release-author) with MusicKioku branding and [version-free asset names](../operations/RELEASE.md). Keep release presentation free of a “What’s new” section. Preserve technical identifiers needed for compatibility. |

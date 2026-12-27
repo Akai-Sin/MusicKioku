@@ -94,8 +94,8 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 - **Live Song Info Dialog:** Inspect active **Codec / Format** (`FLAC`, `Opus`, `AAC`, bit depth, kHz, channels), **Routing Mode & Buffer Mode**, real-time **download buffer bar**, **CDN host**, **resolve latency**, and active **Bit-Perfect / AutoMix** telemetry.
 - **Mid-Playback Stream Switching:** Switch active lossless sources without restarting your session.
 - **True `.flac` Downloads:** Saves resolved lossless audio as verified `.flac` containers with cover art, metadata tags, and synced `.lrc` lyrics embedded (no accidental `.m4a` wrapping when lossless audio is active).
-- **Full Buffer** keeps up to 256 MiB per track across formats. Downloads continue while paused. Six workers handle independent ranges or segments. Seeking within retained data avoids another download.
-- **Adaptive Next-Track Preloading:** With queue preloading enabled, downloads the next track in the background when sufficient playback buffer is available, retaining up to 256 MiB of speculative audio; resolves the following track's extension source in advance. Obsolete preloads are invalidated when the queue or source changes.
+- **Full Buffer** keeps up to 256 MiB per track across formats. Downloads continue while paused. Up to 6 workers handle independent ranges or segments. A sequential HTTP 200 transfer uses one response. Seeking within retained data avoids another download.
+- **Adaptive Next-Track Preloading:** With queue preloading enabled, MusicKioku downloads the next track in the background when sufficient playback buffer is available, using the same per-track retention limit. It resolves the following track's extension source in advance. Obsolete preloads are invalidated when the queue or source changes.
 - **Next Track Buffer:** Song Info displays the upcoming track's buffer progress and size when available.
 - **Multi-Source Lyrics Priority:** Multi-provider lyric fallback (synced karaoke, romanization, translation).
 

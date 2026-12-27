@@ -11,4 +11,6 @@ Use these boundaries to interpret measurements from authorized work. For [Extens
 
 Compare the same build mode, track, provider, network and output device. Separate cold and warm attempts. Record failures alongside timings, CPU load, peak memory and bytes transferred. A cache hit can hide source latency. A full transfer buffer does not measure decoder latency.
 
-The [Hi-Res policy](AUDIO_ENGINE.md) passed the owner’s benchmark. No numeric throughput target was supplied. Keep the existing worker count, request bounds and single-track prefetch. Adaptive ranges and higher concurrency are outside the authorized baseline. See [research evidence](../development/RESEARCH.md).
+For [Full Buffer](AUDIO_ENGINE.md#transfer-policy), record peak retained bytes per track separately from total process memory. Compare paused fill and backward seeks with and without preload. Test independent ranges, segmented streams and a single sequential response separately. Measure decoder priming apart from network wait. A reserve target is not a throughput guarantee.
+
+The [earlier benchmark](../development/RESEARCH.md#direct-hi-res-transfer) covered eligible direct Hi-Res streams only. No numeric throughput target was supplied. Recheck other formats under comparable conditions before generalizing. Preserve the approved concurrency and request bounds.

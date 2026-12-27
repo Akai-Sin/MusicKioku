@@ -2,7 +2,7 @@
 
 | State | Symptom or constraint | Diagnostic step |
 | --- | --- | --- |
-| Current limitation | A sequential, unknown-size or oversized stream may fill differently from direct Hi-Res FLAC. | Check response status, length and [eligibility](../architecture/AUDIO_ENGINE.md) before reporting a regression. |
+| Current limitation | Full Buffer has a per-track limit across formats. Larger seekable streams can discard data, and sequential transfers exceeding the budget fail. | Check HTTP status, declared and observed size, retained ranges and cancellation against the [transfer policy](../architecture/AUDIO_ENGINE.md#transfer-policy). Distinguish missing duration from missing byte length. |
 | Maintenance | GTK3 constrains the GLib version. Historical audits recorded unmaintained packages. | Compare the [backport](../architecture/SECURITY.md) and refresh audit results during authorized maintenance. |
 | Expected behavior | A Windows preview is skipped on main or an unlisted PR branch. | Inspect the [CI condition](../operations/CI_CD.md) before treating it as a packaging failure. |
 | Expected behavior | Publication stops because the release is missing, still a draft or attributed to a different account. | Verify the [release author](../operations/RELEASE.md#release-author) and stable tag. Use build-only mode for testing. |

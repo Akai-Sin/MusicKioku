@@ -70,6 +70,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - The latest confirmed owner instruction sets scope. Use the [entry guide](../../AGENTS.md) to find the authoritative document for each question and the [workflow](WORKFLOW.md) for procedure. Code and tests establish observed behavior. Record any mismatch against approved requirements with evidence. Do not redefine the requirement to match a defect.
 - Use live GitHub refs, PRs, runs and releases for repository state. Never infer authorization from a roadmap, passing test or previous session. Keep unapproved ideas in [research](../development/RESEARCH.md) as proposals only, separate from decisions and commitments.
+- Delegate only on an explicit owner request. Skills confer no permissions. Obtain owner approval before adopting, changing, combining or retiring a skill. Use the [skill lifecycle](SKILLS.md#skill-lifecycle).
 - For parallel work, appoint one coordinator and identify each agent's files, branch and deliverable. Coordinate before sharing a path or branch. Recheck base and head SHAs, worktree and workflow state before push, merge or dispatch. Stop on conflicts or unexpected revisions.
 - Owner-requested Markdown maintenance and synchronization can go directly to `main` without a branch. This does not waive approval and merge of the underlying change. Use a separate branch and reviewed PR for code, scripts and workflows. Never merge, publish, delete a branch or change a tag without the corresponding authorization.
 
@@ -81,6 +82,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## Documentation after merge
 
 - Before documenting a branch change, verify both explicit owner approval and the merge into `main`. Once both are confirmed, update all affected documentation against the merged revision as part of completing the work. Follow the [update matrix](WORKFLOW.md#update-matrix). Do not wait for publication.
+- For every architecture change complete the [consistency review](WORKFLOW.md#architecture-consistency-review). A green link check alone cannot establish agreement.
 - While approval or merge is pending, keep findings in the PR, CI logs or conversation. A passing CI run, preview build or approval alone does not trigger documentation changes.
 - For rejected, skipped or abandoned updates, leave project documentation unchanged, including README files, progress, tasks, decisions, roadmaps and changelogs. If only part of an update was approved and merged, document only that part.
 - Every official MusicKioku desktop release must show `Akai-Sin` as its GitHub author. Actions can build and update that release in place. If the release is missing, still a draft or attributed to another account, stop and follow the [owner publication procedure](../operations/RELEASE.md#release-author).
@@ -105,6 +107,6 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Follow the [public security policy](../SECURITY.md) and [attribution notice](../legal/NOTICE.md). Keep private credentials/runtime data out of Git and preserve licenses and attribution.
 
 ## Development priorities
-- Hi-Res optimization and current security maintenance are complete. Preserve the existing [range configuration](../architecture/AUDIO_ENGINE.md#transfer-policy). No adaptive range or increased concurrency changes are authorized.
+- Preserve the [Full Buffer baseline](../architecture/AUDIO_ENGINE.md#transfer-policy) approved in PR #27. Adaptive ranges and further concurrency increases require explicit authorization.
 - Preserve the [extension resolution behavior](../architecture/EXTENSIONS.md) approved in PR #17, including pinned source selection, strict FLAC downloads and cancellation.
 - Do not publish official release assets without a separate owner request. Keep stable main unchanged except for authorized maintenance and documentation synchronization.

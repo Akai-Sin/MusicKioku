@@ -4,7 +4,7 @@ Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [
 
 | Command | Expected coverage |
 | --- | --- |
-| `cargo test --locked stream::tests` | One-second startup, ten-second reserve, six workers, paused fill, retained seeks and sequential limits |
+| `cargo test --locked stream::tests` | [Full Buffer](../architecture/AUDIO_ENGINE.md#transfer-policy) startup, reserve, worker count, paused fill, retained seeks and sequential limits |
 | `cargo test --locked search_selection` | Neutral and missing covers, hue and text contrast in both themes |
 | `cargo test --locked hires_` | Eligibility, paused fill, coordinates, coalescing, concurrency and fallback |
 | `cargo test --locked http_200_` | Short tails, pause and seek, speculative retention, truncation, cancellation |
@@ -34,7 +34,7 @@ The owner confirmed full Windows UI testing for [Release #19](../development/PRO
 
 1. Record the app SHA, extension SHA and installer digest. Use a fresh profile to check default volume before playing audio. Start at a safe listening level.
 2. Back up an existing profile, upgrade and verify folder casing, saved volume and library data. Check portable mode separately.
-3. Play an eligible FLAC, pause, seek, resume and skip. Change the queue while preload is active. Check the next song and output mode.
+3. Test a lossy track and FLAC below the retention limit. Pause before completion, check current and next progress, seek within retained data, resume and skip. Check oversized ranges and sequential rejection separately. Change the queue while preload is active. Check the next song and output mode.
 4. Trigger extension verification in settings and playback. Check logs, requested sign-in and native messages against [behavior](../product/BEHAVIOR.md).
 5. On a fresh profile, compare the installer, executable, shortcut, taskbar and tray against the [default icon](../../assets/icon/icon.png). Select another icon and restart. Check the window and tray retain the choice while the EXE files keep their embedded icons.
 6. Switch services with the sidebar expanded at normal and minimum widths. Check the name fits beside the optically centered mascot, the service logos stay distinct and clicking the header opens the active home page. Collapse and reopen the sidebar.
@@ -57,6 +57,10 @@ Proposed manual verification, not a recorded pass. Use synthetic data and the [b
 2. Test upgrade on a second copy. Inspect schema readers, defaults and migrations for both revisions. Check restart, missing fields and sign-in requirements. Keep fresh-install and existing-profile results separate.
 3. For rollback pair the prior verified binary with another copy of its pre-upgrade backup. Never open the only migrated profile with older software. Stop on data loss, schema errors or missing settings. Keep both snapshots intact and report the mismatch.
 4. Exit the isolated process. Confirm the original is unchanged. Repeat separately for installed and portable modes before claiming support.
+
+## Architecture review example
+
+For [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27), trace `TrackDecoder::prime`, `needs_bandwidth` and `FULL_BUFFER_MAX` in [stream.rs](../../src/stream.rs) through [backend scheduling](../../src/backend.rs). Check the exact limit and the first byte over it. Test a seek that leaves a gap, a short track and a paused current track plus one preload. Confirm both READMEs distinguish independent work from sequential HTTP. Keep the original Hi-Res measurements scoped to their tested conditions. Device buffer presets stay unchanged because they govern output, not network retention. Record untested live cases in [tasks](../development/TASKS.md).
 
 ## Documentation checks
 

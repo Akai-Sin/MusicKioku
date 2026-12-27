@@ -92,8 +92,8 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 ### 4. Lossless FLAC, Đổi luồng tức thì & Kiểm tra thông số
 - **Thông tin bài hát (Song Info):** Xem rõ Codec (`FLAC`, `Opus`, `AAC`), bit depth, tần số kHz, chế độ định tuyến, host CDN, thời gian phân giải, tiến độ đệm buffer và trạng thái Bit-Perfect / AutoMix; cho phép đổi luồng phát ngay cả khi nhạc đang chạy.
 - **Tải nhạc FLAC chuẩn:** Khi tải từ nguồn lossless, lưu ra đúng file `.flac` kèm ảnh bìa, metadata và lời bài hát LRC nhúng sẵn.
-- **Full Buffer** giữ tối đa 256 MiB mỗi bài cho mọi định dạng. Ứng dụng tiếp tục tải khi tạm dừng và dùng sáu luồng cho các đoạn có thể tải độc lập. Khi tua trong phần đã lưu, ứng dụng dùng lại dữ liệu trong RAM.
-- **Tải trước thích ứng bài kế tiếp:** Khi bật tải trước hàng chờ, ứng dụng tải bài kế tiếp trong nền nếu bài đang phát có đủ bộ đệm, giữ tối đa 256 MiB dữ liệu tải trước và tìm trước nguồn Extension của bài sau nữa. Tác vụ không còn phù hợp bị vô hiệu hóa khi hàng chờ hoặc nguồn thay đổi.
+- **Full Buffer** giữ tối đa 256 MiB mỗi bài cho mọi định dạng. Ứng dụng tiếp tục tải khi tạm dừng và dùng tối đa 6 luồng cho các đoạn có thể tải độc lập. Khi tải tuần tự qua HTTP 200, ứng dụng chỉ dùng một phản hồi. Khi tua trong phần đã lưu, ứng dụng dùng lại dữ liệu trong RAM.
+- **Tải trước thích ứng bài kế tiếp:** Khi bật tải trước hàng chờ, ứng dụng tải bài kế tiếp trong nền nếu bài đang phát có đủ bộ đệm, áp dụng cùng giới hạn dung lượng cho từng bài và tìm trước nguồn Extension của bài sau nữa. Tác vụ không còn phù hợp bị vô hiệu hóa khi hàng chờ hoặc nguồn thay đổi.
 - **Bộ đệm bài kế tiếp:** Thông tin bài hát hiển thị tiến độ và dung lượng bộ đệm bài sắp phát khi có dữ liệu.
 
 - **Tìm nguồn phát qua tiện ích (Extension Resolution).** Các yêu cầu tra cứu giống nhau chạy đồng thời dùng chung một kết quả. MusicKioku kiểm tra nguồn đủ điều kiện trước khi tra cứu thêm thông tin. Khi tải FLAC, ứng dụng không tự chuyển sang định dạng nén mất dữ liệu. [Cơ chế chọn nguồn](../architecture/EXTENSIONS.md#source-selection).

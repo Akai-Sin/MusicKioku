@@ -13,7 +13,7 @@ Read in order on every handoff. Open the other tiers only as needed.
 
 ## 2. Operational context (7)
 
-- Plan or synchronize documents with the [workflow and update matrix](docs/agent/WORKFLOW.md). Select [skills](docs/agent/SKILLS.md) by task.
+- Plan or synchronize documents with the [workflow and update matrix](docs/agent/WORKFLOW.md). Select [skills](docs/agent/SKILLS.md) by task. For architecture changes follow the [consistency review](docs/agent/WORKFLOW.md#architecture-consistency-review) through post-merge verification. A skill never grants authority to delegate or publish.
 - Prepare an [environment or profile](docs/operations/ENVIRONMENT.md), [build](docs/operations/BUILD.md), [test](docs/operations/TESTING.md) or inspect [CI](docs/operations/CI_CD.md).
 - For authorized publication or recovery, follow the [release procedure](docs/operations/RELEASE.md).
 
