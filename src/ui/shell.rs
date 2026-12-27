@@ -190,7 +190,7 @@ pub fn background(app: &mut App, ui: &mut Ui, screen: Rect, now: f64) {
     painter.rect_filled(screen, 0.0, base_color(app));
     let art = matches!(mode, BgMode::Kawarp | BgMode::CoverStatic | BgMode::CoverFullbleed);
     if let Some(bg) = app.bg.as_ref().filter(|_| art) {
-        let blend = theme::ease_in_out(((now - app.art_changed - b.crossfade_delay as f64) / b.crossfade_secs.max(0.05) as f64) as f32);
+        let blend = cover_blend(app, now);
         if blend < 1.0 {
             // The crossfade to new art finishes even while paused.
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
@@ -1113,6 +1113,33 @@ fn search_box_layout(
     (box_left - left_edge, width)
 }
 
+fn cover_blend(app: &App, now: f64) -> f32 {
+    let b = &app.look().background;
+    theme::ease_in_out(((now - app.art_changed - b.crossfade_delay as f64) / b.crossfade_secs.max(0.05) as f64) as f32)
+}
+
+fn search_selection(app: &App, ui: &Ui) -> Color32 {
+    let cover = app.cover_colours().filter(|_| !app.art_uncovered).map(|art| art.accent);
+    let light = theme::light();
+    let ink = ui.visuals().selection.stroke.color;
+    let target = theme::search_selection(cover, light, ink);
+    let blend = cover_blend(app, ui.input(|i| i.time));
+    // Start each transition at the colour actually displayed, even on a rapid skip.
+    ui.data_mut(|data| {
+        let id = egui::Id::unique(("search-selection", light));
+        let (changed, from, shown) = data.get_temp_mut_or_insert_with(id, || {
+            let gray = theme::search_selection(None, light, ink);
+            (app.art_changed, gray, gray)
+        });
+        if *changed != app.art_changed {
+            *changed = app.art_changed;
+            *from = *shown;
+        }
+        *shown = if cover.is_some() { theme::lerp_color(*from, target, blend) } else { target };
+        *shown
+    })
+}
+
 pub fn top_bar(app: &mut App, ui: &mut Ui) {
     // With the app's own title bar the account button sits in the window buttons' notch,
     // before the row works out its room. While now playing is up, or on its way, the notch
@@ -1317,7 +1344,7 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) {
             crate::tr!("nav-search-music")
         };
         let edit = ui.put(inner, |ui: &mut Ui| {
-            ui.visuals_mut().selection.bg_fill = Color32::from_gray(if theme::light() { 190 } else { 96 });
+            ui.visuals_mut().selection.bg_fill = search_selection(app, ui);
             ui.add(
                 egui::TextEdit::singleline(&mut app.search_text)
                     .hint_text(egui::RichText::new(hint).color(theme::text_faint()))
