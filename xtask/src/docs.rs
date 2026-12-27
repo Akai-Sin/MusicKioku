@@ -1,3 +1,5 @@
+mod consistency;
+
 use crate::run;
 use anyhow::{Context, Result, ensure};
 use percent_encoding::percent_decode_str;
@@ -43,8 +45,7 @@ fn freshness(sha: &str, reference: &str) -> Result<()> {
         .context("snapshot absent or diverged")?;
     let diff = run("git", &["diff", "--no-renames", "--name-only", sha, &head])?;
     ensure!(
-        diff.lines()
-            .all(|p| p == "README.md" || (p.starts_with("docs/") && p.ends_with(".md"))),
+        diff.lines().all(consistency::documentation),
         "changes outside documentation since snapshot"
     );
     Ok(())
@@ -61,6 +62,10 @@ pub fn check(reference: Option<&str>) -> Result<()> {
 fn check_root(root: PathBuf, reference: Option<&str>) -> Result<()> {
     let mut paths = vec![root.join("AGENTS.md"), root.join("README.md")];
     collect(&root.join("docs"), &mut paths)?;
+    if root.join(".agents/skills").is_dir() {
+        collect(&root.join(".agents/skills"), &mut paths)?;
+    }
+    let mut content = consistency::Pages::new();
     paths.sort();
     let mut pages = HashMap::new();
     let mut links = vec![];
@@ -75,6 +80,13 @@ fn check_root(root: PathBuf, reference: Option<&str>) -> Result<()> {
     let link = Regex::new(r#"(?:\]\(|(?:src|href)=["'])([^)"'\s]+)"#)?;
     let external = Regex::new(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//)")?;
     for path in &paths {
+        let page = content
+            .entry(
+                path.strip_prefix(&root)?
+                    .to_string_lossy()
+                    .replace('\\', "/"),
+            )
+            .or_default();
         let mut anchors = HashSet::new();
         let mut block: Option<String> = None;
         for (n, line) in fs::read_to_string(path)?.lines().enumerate() {
@@ -92,6 +104,8 @@ fn check_root(root: PathBuf, reference: Option<&str>) -> Result<()> {
                 block = Some(m[1].to_owned());
                 continue;
             }
+            page.push_str(line.trim_end());
+            page.push('\n');
             if malformed.is_match(line)
                 || line.starts_with("<<<<<<< ")
                 || line.starts_with(">>>>>>> ")
@@ -177,7 +191,7 @@ fn check_root(root: PathBuf, reference: Option<&str>) -> Result<()> {
         ),
         (
             "agent/WORKFLOW",
-            "update-matrix pr-handoff definition-of-done",
+            "update-matrix architecture-consistency-review pr-handoff definition-of-done",
         ),
         ("development/PROGRESS", "current-state--next-action"),
         ("development/TASKS", "open-and-pending completed"),
@@ -210,6 +224,7 @@ fn check_root(root: PathBuf, reference: Option<&str>) -> Result<()> {
         if !state.contains(&format!("/compare/{}...main", &m[1])) {
             errors.push("comparison SHA mismatch".into());
         }
+        consistency::check(&root, &content, &m[1], reference.is_some(), &mut errors)?;
         if let Some(r) = reference {
             freshness(&m[1], r)?;
         }
