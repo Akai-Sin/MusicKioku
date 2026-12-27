@@ -2,13 +2,15 @@
 
 ## Open and pending
 
-No pending publication. Full manual Windows coverage of the official build and provider latency measurements remain unverified.
+Verify the authorized publication after [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27). Full manual Windows coverage of the official build and provider latency measurements remain unverified.
 
 ## On request
 
 During authorized dependency and GTK3 backport maintenance, record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md).
 
 ## Completed
+
+- [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) merged Full Buffer, search selection and five screenshots. See [verification](PROGRESS.md#full-buffer-verification).
 
 - [PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) merged at `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed on all three platforms. See [Rust tooling verification](PROGRESS.md#rust-tooling-verification) for the preview and remaining checks. The public release is unchanged.
 

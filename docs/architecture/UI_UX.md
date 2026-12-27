@@ -17,11 +17,13 @@ The [sidebar](../../src/ui/shell.rs) allocates a 32-point square for the [96 px 
 
 [App icon settings](../../src/appicon.rs) keep the saved ID in the profile’s `app_icon` file. The `classic` ID selects Pixel Midnight Memory. The nine alternatives can change the window, tray and supported shortcuts. They leave the sidebar, [embedded Windows icon](../../assets/icon/icon.ico) and [README image](../../assets/icon/icon.png) unchanged. When [Discord](../../src/discord.rs) uses the app icon as its badge, it follows the selected variant.
 
+## Search selection
+
+Only the top search field tints its selection using the current cover accent and background crossfade. Neutral artwork uses charcoal in dark mode. Missing artwork restores gray. The field, border, cursor and other inputs retain their styles.
+
 ## README screenshots
 
-The [English](../../README.md#screenshots) and [Vietnamese](../readme/README_vi.md#hình-ảnh-demo) READMEs share six freshly captured native desktop PNGs from [PR #23](https://github.com/Akai-Sin/MusicKioku/pull/23) at [`0d77ba68ea5c02449ce788ae02fe707fa52474a7`](https://github.com/Akai-Sin/MusicKioku/commit/0d77ba68ea5c02449ce788ae02fe707fa52474a7). The lead image shows JANE DOE. The five feature views show YouTube Music Home, queue mixes, playback settings, Song Info for fragrance by Mahiru, and installed extensions. All were captured directly with the existing `YTM_SCRIPT` framebuffer hook from the locked native build on Debian 13 Linux (Rust 1.100.1, Xvfb, Mesa llvmpipe, default theme, 125% scale), at 1570 × 1110 pixels each. No screenshot pixels were edited or composited. The lead image is byte-identical to its previous capture because its Now Playing overlay hides the sidebar; it was independently recaptured.
-
-The five views other than Song Info use disposable signed-out profiles, cached J-pop metadata, image-only album art and paused local sample sessions. The Japanese display sample is not the song's lyrics. Installed extension files match the pinned revision `c349ad06f6fbdfb402e5714dcc324d4505924387`.
+The [English](../../README.md#screenshots) and [Vietnamese](../readme/README_vi.md#hình-ảnh-demo) READMEs share six native Linux screenshots. [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) refreshed the lead image, YouTube Music Home, queue, playback settings and extensions using paused sessions with cached J-pop artwork and sample text. Song Info retains the [PR #23](https://github.com/Akai-Sin/MusicKioku/pull/23) capture of fragrance by Mahiru.
 
 The Song Info capture shows actual telemetry for a user-authorized local FLAC served by a compatible local HTTPS fixture through the unchanged bundled Lossless FLAC extension. The application reports FLAC 24-bit/48 kHz stereo, 1855 kbps, Pinned Balanced (~576 KiB), and a completed 100% buffer (183/183, 45.6 MB). Its host and resolution latency are local test results, not live Tidal or another provider's performance. No live account or external provider access was used. Only the screenshot image, including the displayed album artwork, is committed; the audio file, private source path and runtime profile are not part of the repository.
 

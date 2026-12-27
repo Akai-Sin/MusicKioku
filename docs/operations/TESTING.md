@@ -4,6 +4,8 @@ Run `cargo test --locked` from the [prepared checkout](ENVIRONMENT.md). Follow [
 
 | Command | Expected coverage |
 | --- | --- |
+| `cargo test --locked stream::tests` | One-second startup, ten-second reserve, six workers, paused fill, retained seeks and sequential limits |
+| `cargo test --locked search_selection` | Neutral and missing covers, hue and text contrast in both themes |
 | `cargo test --locked hires_` | Eligibility, paused fill, coordinates, coalescing, concurrency and fallback |
 | `cargo test --locked http_200_` | Short tails, pause and seek, speculative retention, truncation, cancellation |
 | `cargo test --locked all_extension_notices_are_log_only` | Extension notices remain in logs |

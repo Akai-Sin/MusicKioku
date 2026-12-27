@@ -94,6 +94,7 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 - **Live Song Info Dialog:** Inspect active **Codec / Format** (`FLAC`, `Opus`, `AAC`, bit depth, kHz, channels), **Routing Mode & Buffer Mode**, real-time **download buffer bar**, **CDN host**, **resolve latency**, and active **Bit-Perfect / AutoMix** telemetry.
 - **Mid-Playback Stream Switching:** Switch active lossless sources without restarting your session.
 - **True `.flac` Downloads:** Saves resolved lossless audio as verified `.flac` containers with cover art, metadata tags, and synced `.lrc` lyrics embedded (no accidental `.m4a` wrapping when lossless audio is active).
+- **Full Buffer** keeps up to 256 MiB per track across formats. Downloads continue while paused. Six workers handle independent ranges or segments. Seeking within retained data avoids another download.
 - **Adaptive Next-Track Preloading:** With queue preloading enabled, downloads the next track in the background when sufficient playback buffer is available, retaining up to 256 MiB of speculative audio; resolves the following track's extension source in advance. Obsolete preloads are invalidated when the queue or source changes.
 - **Next Track Buffer:** Song Info displays the upcoming track's buffer progress and size when available.
 - **Multi-Source Lyrics Priority:** Multi-provider lyric fallback (synced karaoke, romanization, translation).
@@ -142,7 +143,7 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 
 ![Extension Store · Installed extensions](docs/screenshots/extension-store-pair.png)
 
-*All six images are fresh native Linux screenshots. The Song Info view uses an authorized FLAC through the unchanged Lossless FLAC extension and a local compatible test endpoint; its buffer, host and latency are real local measurements, not evidence of a live provider connection. The audio file is not included. [Capture details](docs/architecture/UI_UX.md#readme-screenshots).*
+*Five Linux screenshots use cached J-pop artwork and sample text. The existing Song Info screenshot shows a local FLAC test through Lossless FLAC. Its buffer and latency describe that session only. The audio file is excluded. [Capture details](docs/architecture/UI_UX.md#readme-screenshots).*
 
 ---
 

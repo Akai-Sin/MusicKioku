@@ -2,13 +2,19 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified after merge: `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/f07de6a12724bbce35d1d7a28ef6d90246836fe8...main).
-- **Release** [Release #22](#release-22) remains at `0a777a441498b00608d53913180bd7838e00572a`. Its source archive predates the Rust tooling migration.
-- **CI** [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed documentation, Windows, Ubuntu and macOS on the merge. The PR-only installer preview was skipped.
-- **Completed** [PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) replaced four Python scripts and inline Python checks with [Rust tools](../operations/BUILD.md#rust-maintenance-tools). The application and its lockfile are unchanged.
-- **Missing checks** Native macOS packaging, manual Windows testing of this preview and a live publication using the Rust publisher remain unverified.
+- **Main SHA** verified after merge: `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/7463c0c4b07a34d4d4b37e11bb8d03c026c625d5...main).
+- **Release** [Release #22](#release-22) remains public pending publication.
+- **CI** [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed on all three platforms after merge.
+- **Completed** [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) delivered Full Buffer, cover-aware search selection and five J-pop screenshots.
+- **Missing checks** Manual Windows playback and live provider telemetry for both buffers.
 - **Blockers** None reported.
-- **Next action** Keep publication separate from the merge. Review [tasks](TASKS.md) before starting further work.
+- **Next action** Verify the authorized Windows publication and record its checksums.
+
+## Full Buffer verification
+
+[CI #115](https://github.com/Akai-Sin/MusicKioku/actions/runs/52038660522) passed all five jobs at `c26d18f3f08ec30a474468b29fbae386ad394df1`. Windows passed 961 tests, Ubuntu 960 and macOS 954 with 48 ignored each. All four installer tests passed. The local socket test lacked permission and passed on Ubuntu CI. The paused 42.2 MiB regression covers both buffers and seeking without downloading again. Linux UI checks used cached artwork without playback.
+
+[PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) merged at `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed after the Rust tooling migration.
 
 ## Rust tooling verification
 

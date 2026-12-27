@@ -2,7 +2,7 @@
 
 ## Delivered
 
-The player supports bounded Hi-Res buffering, sequential HTTP 200 playback, Windows profile upgrades and log-only extension notices. [Release history](../development/CHANGELOG.md) links these changes to their verification records.
+The player supports [Full Buffer across formats](../architecture/AUDIO_ENGINE.md#transfer-policy), sequential HTTP 200 playback, Windows profile upgrades and log-only extension notices. [Release history](../development/CHANGELOG.md) links these changes to their verification records.
 
 - [Release #16](https://github.com/Akai-Sin/MusicKioku/actions/runs/51131585283) shipped Extension Resolution.
 - [Release #17](https://github.com/Akai-Sin/MusicKioku/actions/runs/51198570482) kept the MusicKioku header visible when switching services.

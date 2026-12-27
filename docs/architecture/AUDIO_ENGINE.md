@@ -9,9 +9,11 @@
 
 ## Transfer policy
 
-For direct 24-bit FLAC at 48–96 kHz with a known size up to 256 MiB, playback can fill and retain the whole track while paused. Six workers fetch ranges. Startup and seek use small blocks. Coalesced requests reach 1 MiB. Validate Content-Range coordinates, total size and returned length. Fall back to single blocks when large requests fail.
+For incomplete transfers, queue one second of decoded audio before playback or the remaining frames for a shorter track. Prioritize ten seconds of contiguous audio before giving bandwidth to the next track. Use segment timings or estimate from duration and bytes. Downloads continue while paused.
 
-Sequential HTTP 200 uses `stream_200_into_shared`. Unknown sizes and oversized streams do not carry the same acceleration guarantee. See [stream regressions](../operations/TESTING.md).
+Across formats, retain a whole track up to 256 MiB. The current and next tracks together can hold 512 MiB of compressed data plus working memory. Larger seekable tracks use a sliding window. Six workers handle independent ranges or segments per stream. Use a 64 KiB first block and 256 KiB subsequent blocks. Only eligible direct 24-bit FLAC at 48–96 kHz uses coalesced requests up to 1 MiB. Validate range coordinates, total size and returned length. Retry single blocks if larger requests fail.
+
+Sequential HTTP 200 uses a single response through `stream_200_into_shared` and rejects transfers over the limit. See [stream regressions](../operations/TESTING.md).
 
 ## Queue lifetime
 

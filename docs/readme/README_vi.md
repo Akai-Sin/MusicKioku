@@ -92,6 +92,7 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 ### 4. Lossless FLAC, Đổi luồng tức thì & Kiểm tra thông số
 - **Thông tin bài hát (Song Info):** Xem rõ Codec (`FLAC`, `Opus`, `AAC`), bit depth, tần số kHz, chế độ định tuyến, host CDN, thời gian phân giải, tiến độ đệm buffer và trạng thái Bit-Perfect / AutoMix; cho phép đổi luồng phát ngay cả khi nhạc đang chạy.
 - **Tải nhạc FLAC chuẩn:** Khi tải từ nguồn lossless, lưu ra đúng file `.flac` kèm ảnh bìa, metadata và lời bài hát LRC nhúng sẵn.
+- **Full Buffer** giữ tối đa 256 MiB mỗi bài cho mọi định dạng. Ứng dụng tiếp tục tải khi tạm dừng và dùng sáu luồng cho các đoạn có thể tải độc lập. Khi tua trong phần đã lưu, ứng dụng dùng lại dữ liệu trong RAM.
 - **Tải trước thích ứng bài kế tiếp:** Khi bật tải trước hàng chờ, ứng dụng tải bài kế tiếp trong nền nếu bài đang phát có đủ bộ đệm, giữ tối đa 256 MiB dữ liệu tải trước và tìm trước nguồn Extension của bài sau nữa. Tác vụ không còn phù hợp bị vô hiệu hóa khi hàng chờ hoặc nguồn thay đổi.
 - **Bộ đệm bài kế tiếp:** Thông tin bài hát hiển thị tiến độ và dung lượng bộ đệm bài sắp phát khi có dữ liệu.
 
@@ -139,7 +140,7 @@ Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và
 
 ![Kho tiện ích · Các tiện ích đã cài đặt](../screenshots/extension-store-pair.png)
 
-*Cả sáu ảnh được chụp lại trực tiếp từ ứng dụng trên Linux. Màn hình Song Info dùng tệp FLAC được chủ sở hữu cho phép, qua tiện ích Lossless FLAC không thay đổi và endpoint thử nghiệm tương thích cục bộ; buffer, host và độ trễ là số đo thật tại môi trường thử nghiệm, không phải bằng chứng kết nối nhà cung cấp trực tuyến. Không kèm tệp âm thanh. [Chi tiết ảnh chụp](../architecture/UI_UX.md#readme-screenshots).*
+*Năm ảnh chụp trên Linux dùng ảnh bìa J-Pop có sẵn và văn bản mẫu. Ảnh Song Info được giữ lại từ lần kiểm thử FLAC cục bộ qua Lossless FLAC. Bộ đệm và độ trễ chỉ phản ánh phiên thử đó. Không kèm tệp âm thanh. [Chi tiết ảnh chụp](../architecture/UI_UX.md#readme-screenshots).*
 
 ---
 
