@@ -2,10 +2,10 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `00ecbad8fb4e4be2e9161e5f08eeedba251d294b`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/00ecbad8fb4e4be2e9161e5f08eeedba251d294b...main).
+- **Main SHA** verified before this record: `074d55fa58859a2c02ff0f4e4321292c11fd545b`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/074d55fa58859a2c02ff0f4e4321292c11fd545b...main).
 - **Release** [Release #23](#release-23) is public under Akai-Sin.
-- **CI** [CI #126](https://github.com/Akai-Sin/MusicKioku/actions/runs/52142505899) passed documentation checks and all three platform jobs at the recorded merge. Main skips PR previews.
-- **Completed** [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31) updated both READMEs. [CI #125](https://github.com/Akai-Sin/MusicKioku/actions/runs/52141268042) passed at `374e8d464aa0ecd406d60ee5440621807c677c55`.
+- **CI** [CI #129](https://github.com/Akai-Sin/MusicKioku/actions/runs/52147954977) passed documentation checks and all three platform jobs at the recorded merge. Main skips PR previews.
+- **Completed** [PR #32](https://github.com/Akai-Sin/MusicKioku/pull/32) replaced all seven PNGs to remove visible pointers. [CI #128](https://github.com/Akai-Sin/MusicKioku/actions/runs/52146614462) passed at `79486b3d9369e5e56ed3e6e30edc3639545f115d`.
 - **Review** All seven [captures](../architecture/UI_UX.md#readme-screenshots) match the originals. JANE DOE leads both pages. Six linked images follow in three rows. Song Info shows both buffers at 100%.
 - **Missing checks** Manual Windows playback and repeatable provider latency measurements.
 - **Blockers** None reported.

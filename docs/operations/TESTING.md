@@ -30,7 +30,7 @@ Run `cargo test --locked appicon::tests` for icon decoding, transparent corners 
 
 ## README capture verification
 
-For [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31), compare the [English gallery](../../README.md#screenshots) and [Vietnamese gallery](../readme/README_vi.md#ảnh-chụp-màn-hình) with the [capture record](../architecture/UI_UX.md#readme-screenshots). Check the lead image, row order, full-size links and original PNG bytes. The owner’s Song Info image confirms both buffers reached 100% in one session. Assess pause, seek and provider latency separately.
+[PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31) established the layout. [PR #32](https://github.com/Akai-Sin/MusicKioku/pull/32) replaced the images. Compare the [English gallery](../../README.md#screenshots) and [Vietnamese gallery](../readme/README_vi.md#ảnh-chụp-màn-hình) with the [capture record](../architecture/UI_UX.md#readme-screenshots). Check the lead image, row order, full-size links and original PNG bytes. Inspect each full-size capture for stray mouse pointers, especially over controls and text. The owner’s Song Info image confirms both buffers reached 100% in one session. Assess pause, seek and provider latency separately.
 
 ## Manual Windows checks
 

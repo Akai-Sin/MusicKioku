@@ -10,7 +10,9 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 ## Completed
 
-- [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31) merged at `00ecbad8fb4e4be2e9161e5f08eeedba251d294b`. [CI #126](https://github.com/Akai-Sin/MusicKioku/actions/runs/52142505899) passed documentation checks and the Windows, Ubuntu and macOS jobs. Both galleries now include the requested [Lossless FLAC capture](../architecture/UI_UX.md#readme-screenshots).
+- [PR #32](https://github.com/Akai-Sin/MusicKioku/pull/32) replaced the seven preview images at `074d55fa58859a2c02ff0f4e4321292c11fd545b`. [CI #129](https://github.com/Akai-Sin/MusicKioku/actions/runs/52147954977) passed documentation checks and all three platform jobs. Both READMEs retain the same layout and captions.
+
+- [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31) merged at `00ecbad8fb4e4be2e9161e5f08eeedba251d294b`. [CI #126](https://github.com/Akai-Sin/MusicKioku/actions/runs/52142505899) passed documentation checks and the Windows, Ubuntu and macOS jobs. Both galleries included the requested [Lossless FLAC capture](../architecture/UI_UX.md#readme-screenshots).
 
 - [PR #30](https://github.com/Akai-Sin/MusicKioku/pull/30) merged at `371f02af0f040974b1bc8117600968793a9dfc71`. [CI #123](https://github.com/Akai-Sin/MusicKioku/actions/runs/52129431773) passed documentation checks and all three platform jobs. Use the [strict handoff check](../operations/TESTING.md#resolving-a-discrepancy) after architecture updates. No publication was requested.
 
