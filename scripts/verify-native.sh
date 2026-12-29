@@ -22,23 +22,22 @@ if [[ $(uname) == Linux ]]; then
   if grep 'not found' "$tmp/libs"; then exit 1; fi
   launch=(xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 "$bin")
 else
-  platform=macos
-  files=("MusicKioku-macos-$arch.app.zip" "MusicKioku-macos-$arch.dmg")
-  ditto -x -k "${files[0]}" "$tmp"
-  app="$tmp/MusicKioku.app"
-  plutil -lint "$app/Contents/Info.plist"
-  codesign --verify --deep --strict "$app"
-  bin="$app/Contents/MacOS/musickioku"
-  lipo "$bin" -verify_arch "$arch"
-  otool -L "$bin" > "$tmp/libs"
-  if grep -E '^[[:space:]]+/(opt|usr/local|Users)/' "$tmp/libs"; then exit 1; fi
-  diff -r "$tmp/expected" "$app/Contents/Resources/starter_extensions"
-  hdiutil verify "${files[1]}"
-  hdiutil attach -readonly -nobrowse -mountpoint "$tmp/disk" "${files[1]}"
+  dmg=MusicKioku-macOS.dmg
+  hdiutil verify "$dmg"
+  hdiutil attach -readonly -nobrowse -mountpoint "$tmp/disk" "$dmg"
   trap 'hdiutil detach "$tmp/disk" && rm -rf "$tmp"' EXIT
-  diff -r "$app" "$tmp/disk/MusicKioku.app"
+  test "$(readlink "$tmp/disk/Applications")" = /Applications
+  ditto "$tmp/disk/MusicKioku.app" "$tmp/MusicKioku.app"
   hdiutil detach "$tmp/disk"
   trap 'rm -rf "$tmp"' EXIT
+  app="$tmp/MusicKioku.app"
+  plutil -lint "$app/Contents/Info.plist"
+  codesign --verify --all-architectures --deep --strict "$app"
+  bin="$app/Contents/MacOS/musickioku"
+  lipo "$bin" -verify_arch x86_64 arm64
+  otool -arch all -L "$bin" > "$tmp/libs"
+  if grep -E '^[[:space:]]+/(opt|usr/local|Users)/' "$tmp/libs"; then exit 1; fi
+  diff -r "$tmp/expected" "$app/Contents/Resources/starter_extensions"
   launch=("$bin")
 fi
 # Exercise the packaged executable with an isolated profile and require a rendered frame.
@@ -52,6 +51,7 @@ if kill -0 "$pid" 2>/dev/null; then kill "$pid"; exit 1; fi
 wait "$pid"
 file "$tmp/smoke.png"
 file -b "$tmp/smoke.png" | grep -q "PNG image data"
+if [[ $(uname) == Darwin ]]; then exit 0; fi
 mkdir ../verified
 cp "${files[@]}" ../verified/
 shasum -a 256 "${files[@]}" > "../verified/$platform-$arch.sha256"

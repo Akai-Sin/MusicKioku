@@ -56,6 +56,14 @@ impl Remote for Fake {
         }
         Ok(())
     }
+    fn remove_legacy(&mut self, id: u64) -> Result<()> {
+        self.calls.push(format!("remove {id}"));
+        self.r["assets"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|a| a["id"] != id);
+        Ok(())
+    }
     fn move_tag(&mut self, old: &str, sha: &str) -> Result<()> {
         assert_eq!(old, self.tag);
         assert_eq!(assets(&self.r)?, expected());
@@ -187,4 +195,24 @@ fn keeps_public_sections_and_repairs_notice() {
             assert_eq!(release_notes(&custom), custom);
         }
     }
+}
+
+#[test]
+fn retires_only_pinned_assets_after_verified_publication() {
+    let mut f = fake();
+    let (id, name, hash) = LEGACY[0];
+    f.r["assets"] = json!([{"id":id,"name":name,"digest":"wrong"}]);
+    assert!(attempt(&mut f).is_err() && f.calls.is_empty());
+    f.r["assets"] = json!([{"id":id,"name":name,"digest":hash}]);
+    f.fault = "checksum";
+    assert!(attempt(&mut f).is_err());
+    assert_eq!(f.calls, ASSETS);
+    f.calls.clear();
+    f.fault = "";
+    attempt(&mut f).unwrap();
+    assert_eq!(f.calls.last().unwrap(), &format!("remove {id}"));
+    assert_eq!(f.calls[f.calls.len() - 2], "finalize");
+    let notes = f.r["body"].as_str().unwrap();
+    assert!(!notes.contains(name));
+    assert_eq!(notes.matches("Universal DMG](").count(), 1);
 }
