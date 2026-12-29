@@ -214,5 +214,32 @@ fn retires_only_pinned_assets_after_verified_publication() {
     assert_eq!(f.calls[f.calls.len() - 2], "finalize");
     let notes = f.r["body"].as_str().unwrap();
     assert!(!notes.contains(name));
-    assert_eq!(notes.matches("Universal DMG](").count(), 1);
+    assert_eq!(notes.matches("Universal Dmg](").count(), 1);
+}
+
+#[test]
+fn downloads_keep_format_and_cpu_mapping_on_republication() {
+    let old = "## Features\n- Keep me\n\n## Downloads\n\n| File | Description |\n\n## License\nGPL";
+    let notes = release_notes(old);
+    let base = format!("https://github.com/{REPO}/releases/download/{TAG}/");
+    let downloads = notes
+        .split_once("## Downloads\n\n")
+        .unwrap()
+        .1
+        .split_once("\n\n## Installation")
+        .unwrap()
+        .0
+        .replace(&base, "");
+    assert_eq!(
+        downloads,
+        r#"| Platform | Processor | Install | Portable |
+| --- | --- | --- | --- |
+| Windows | x64 | [Exe](MusicKioku-Setup.exe) | [Zip](MusicKioku-Portable.zip) |
+| Linux | x64 | [Deb](MusicKioku_amd64.deb) | [Tar.gz](MusicKioku-Portable-linux-x86_64.tar.gz) |
+| Linux | ARM64 | [Deb](MusicKioku_arm64.deb) | [Tar.gz](MusicKioku-Portable-linux-aarch64.tar.gz) |
+| macOS | Apple Silicon & Intel | [Universal Dmg](MusicKioku-macOS.dmg) | — |
+
+[Source code](MusicKioku-Source.zip) · [SHA-256 checksums](SHA256SUMS.txt)"#
+    );
+    assert_eq!(release_notes(&notes), notes);
 }

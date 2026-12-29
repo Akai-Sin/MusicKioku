@@ -71,10 +71,10 @@ Remove-Item $PortZip, $PayZip -Force -ErrorAction SilentlyContinue
 Write-Host "==> Building Windows Installer..." -ForegroundColor Cyan
 Push-Location (Join-Path $RepoRoot "installer_win")
 $ErrorActionPreference = "Continue"
-cargo test --offline
+cargo test --locked --offline
 $testEc = $LASTEXITCODE
 if ($testEc -eq 0) {
-    cargo build --release --offline
+    cargo build --release --locked --offline
     $instEc = $LASTEXITCODE
 } else {
     $instEc = $testEc

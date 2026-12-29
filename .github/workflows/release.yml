@@ -58,7 +58,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $extHead -ne "c349ad06f6fbdfb402e5714dcc324d4505924387") { throw "Unexpected bundled extension revision" }
           cargo test --locked
           if ($LASTEXITCODE -ne 0) { throw "Application tests failed" }
-          cargo fetch --manifest-path installer_win/Cargo.toml
+          cargo fetch --locked --manifest-path installer_win/Cargo.toml
           if ($LASTEXITCODE -ne 0) { throw "Installer dependencies unavailable" }
           .\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN -ExtensionsDir "_exts\extensions"
           New-Item -ItemType Directory -Force release-assets | Out-Null

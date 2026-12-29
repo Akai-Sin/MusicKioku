@@ -110,7 +110,7 @@ impl Remote for Github {
     }
 }
 
-fn release_notes(previous: &str) -> String {
+pub(crate) fn release_notes(previous: &str) -> String {
     let intro = "MusicKioku is a lightweight, native YouTube Music and Spotify desktop client built in Rust, focused on high-quality audio, smooth playback, and extensibility.";
     let root = format!("https://github.com/{REPO}");
     let text = previous.replace("\r\n", "\n");
@@ -147,10 +147,10 @@ fn release_notes(previous: &str) -> String {
 
 | Platform | Processor | Install | Portable |
 | --- | --- | --- | --- |
-| Windows | x64 | [EXE]({url}/MusicKioku-Setup.exe) | [ZIP]({url}/MusicKioku-Portable.zip) |
-| Linux | x64 | [DEB]({url}/MusicKioku_amd64.deb) | [TAR.GZ]({url}/MusicKioku-Portable-linux-x86_64.tar.gz) |
-| Linux | ARM64 | [DEB]({url}/MusicKioku_arm64.deb) | [TAR.GZ]({url}/MusicKioku-Portable-linux-aarch64.tar.gz) |
-| macOS | Apple Silicon & Intel | [Universal DMG]({url}/MusicKioku-macOS.dmg) | — |
+| Windows | x64 | [Exe]({url}/MusicKioku-Setup.exe) | [Zip]({url}/MusicKioku-Portable.zip) |
+| Linux | x64 | [Deb]({url}/MusicKioku_amd64.deb) | [Tar.gz]({url}/MusicKioku-Portable-linux-x86_64.tar.gz) |
+| Linux | ARM64 | [Deb]({url}/MusicKioku_arm64.deb) | [Tar.gz]({url}/MusicKioku-Portable-linux-aarch64.tar.gz) |
+| macOS | Apple Silicon & Intel | [Universal Dmg]({url}/MusicKioku-macOS.dmg) | — |
 
 [Source code]({url}/MusicKioku-Source.zip) · [SHA-256 checksums]({url}/SHA256SUMS.txt)
 
