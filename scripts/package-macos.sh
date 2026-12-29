@@ -43,6 +43,7 @@ mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 
 cp -f "$BIN_PATH" "$APP_DIR/Contents/MacOS/musickioku"
 chmod 0755 "$APP_DIR/Contents/MacOS/musickioku"
+cp LICENSE docs/legal/NOTICE.md "$APP_DIR/Contents/Resources/"
 
 # Generate AppIcon.icns cleanly from assets/icon/icon.png using native macOS tools.
 ICONSET="$STAGE/AppIcon.iconset"

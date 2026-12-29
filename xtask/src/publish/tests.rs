@@ -81,8 +81,8 @@ fn attempt(f: &mut Fake) -> Result<()> {
 fn verifies_uploads_before_tag_and_retries_without_reupload() {
     let mut f = fake();
     attempt(&mut f).unwrap();
-    assert_eq!(&f.calls[..4], ASSETS);
-    assert_eq!(&f.calls[4..], ["tag", "finalize"]);
+    assert_eq!(&f.calls[..ASSETS.len()], ASSETS);
+    assert_eq!(&f.calls[ASSETS.len()..], ["tag", "finalize"]);
     let old = f.r.clone();
     f.calls.clear();
     attempt(&mut f).unwrap();
