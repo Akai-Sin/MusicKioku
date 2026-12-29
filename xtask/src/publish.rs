@@ -137,6 +137,33 @@ Run the installer or extract the portable ZIP and launch MusicKioku.exe. Back up
 MusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify."#
         );
     }
+    let mut rows = String::new();
+    for name in &ASSETS[3..ASSETS.len() - 1] {
+        if !tail.contains(&format!("[{name}]")) {
+            let platform = if name.contains("macos") {
+                "macOS"
+            } else {
+                "Linux"
+            };
+            let arch = if name.contains("arm64") || name.contains("aarch64") {
+                "ARM64"
+            } else {
+                "x64"
+            };
+            rows.push_str(&format!(
+                "| [{name}]({root}/releases/download/{TAG}/{name}) | {platform} {arch} |\n"
+            ));
+        }
+    }
+    tail = tail.replacen(
+        "| [MusicKioku-Source.zip]",
+        &format!("{rows}| [MusicKioku-Source.zip]"),
+        1,
+    );
+    if !tail.contains("**Linux**") {
+        tail = tail.replacen("## Installation\n", "## Installation\n- **Linux** (Ubuntu 24.04) — install the matching .deb with apt or extract the tar.gz and follow README.txt.\n- **macOS** — choose arm64 for Apple Silicon or x86_64 for Intel. Copy MusicKioku.app from the disk image or ZIP into Applications. Ad-hoc signed only, without Apple notarization. Gatekeeper may block launch.\n", 1);
+    }
+    let tail = tail.replace("Prebuilt packages target Windows x64. ", "");
     let tail = tail.trim_end().replace(
         &format!("({root}/blob/main/NOTICE.md)"),
         &format!("({root}/blob/main/docs/legal/NOTICE.md)"),
@@ -213,7 +240,10 @@ fn publish(remote: &mut impl Remote, dir: &Path, sha: &str, expected: &Hashes) -
             && remote.revision(TAG_REF)? == sha,
         "final verification failed"
     );
-    println!("Verified published {TAG}: {sha}, all four assets match");
+    println!(
+        "Verified published {TAG}: {sha}, all {} assets match",
+        ASSETS.len()
+    );
     Ok(())
 }
 fn context(event: &str, r: &str, enabled: &str, repo: &str, sha: &str) -> Result<()> {

@@ -8,11 +8,20 @@ use std::{
 };
 use zip::ZipArchive;
 
-pub const ASSETS: [&str; 4] = [
+const CHECKSUMS: &str = "SHA256SUMS.txt";
+pub const ASSETS: [&str; 12] = [
     "MusicKioku-Setup.exe",
     "MusicKioku-Portable.zip",
     "MusicKioku-Source.zip",
-    "SHA256SUMS.txt",
+    "MusicKioku_amd64.deb",
+    "MusicKioku_arm64.deb",
+    "MusicKioku-Portable-linux-x86_64.tar.gz",
+    "MusicKioku-Portable-linux-aarch64.tar.gz",
+    "MusicKioku-macos-arm64.app.zip",
+    "MusicKioku-macos-arm64.dmg",
+    "MusicKioku-macos-x86_64.app.zip",
+    "MusicKioku-macos-x86_64.dmg",
+    CHECKSUMS,
 ];
 pub type Hashes = BTreeMap<String, String>;
 
@@ -39,7 +48,7 @@ fn pe(data: &[u8]) -> Result<()> {
 }
 fn checksums(root: &Path, expected: &[&str]) -> Result<Hashes> {
     let mut hashes = Hashes::new();
-    for line in fs::read_to_string(root.join(ASSETS[3]))?.lines() {
+    for line in fs::read_to_string(root.join(CHECKSUMS))?.lines() {
         let (sum, name) = line.split_once("  ").context("invalid checksum line")?;
         ensure!(
             expected.contains(&name) && !hashes.contains_key(name),
@@ -57,7 +66,7 @@ fn checksums(root: &Path, expected: &[&str]) -> Result<Hashes> {
 
 pub fn release(root: &Path, sha: &str) -> Result<Hashes> {
     ensure!(
-        fs::read_dir(root)?.count() == 5,
+        fs::read_dir(root)?.count() == ASSETS.len() + 1,
         "unexpected artifact contents"
     );
     for name in ASSETS.into_iter().chain(["BUILD.txt"]) {
@@ -67,18 +76,34 @@ pub fn release(root: &Path, sha: &str) -> Result<Hashes> {
         );
     }
     let build = fs::read_to_string(root.join("BUILD.txt"))?;
+    let origin = "Windows x64 release build from b1cb9be01f50bb139c7704c2fc96e51a1b0b046b";
+    let reused = build.lines().last() == Some(origin);
     ensure!(
         build.lines().eq([
             format!("MusicKioku commit: {sha}"),
             "Bundled extensions commit: c349ad06f6fbdfb402e5714dcc324d4505924387".into(),
-            "Windows x64 release build".into()
+            if reused {
+                origin
+            } else {
+                "Windows x64 release build"
+            }
+            .into()
         ]),
         "build provenance mismatch"
     );
-    let mut sums = checksums(root, &ASSETS[..3])?;
+    let mut sums = checksums(root, &ASSETS[..ASSETS.len() - 1])?;
+    if reused {
+        ensure!(
+            sums[ASSETS[0]]
+                == "sha256:36eeb7489cee7c6c8ba6a0fdd50c41c97465542d7db40f21684b7213ebf7cff0"
+                && sums[ASSETS[1]]
+                    == "sha256:185cd2fc184c96c76c1620fa022ec0f96917e95dcf169d6bc445c552ed14d8cd",
+            "unexpected reused Windows binaries"
+        );
+    }
     sums.insert(
-        ASSETS[3].into(),
-        format!("sha256:{}", hash_file(&root.join(ASSETS[3]))?),
+        CHECKSUMS.into(),
+        format!("sha256:{}", hash_file(&root.join(CHECKSUMS))?),
     );
     pe(&fs::read(root.join(ASSETS[0]))?)?;
     for name in &ASSETS[1..3] {
@@ -176,13 +201,13 @@ mod tests {
     }
     fn sums(root: &Path) {
         let mut s = String::new();
-        for name in &ASSETS[..3] {
+        for name in &ASSETS[..ASSETS.len() - 1] {
             s.push_str(&format!(
                 "{}  {name}\r\n",
                 hash_file(&root.join(name)).unwrap()
             ));
         }
-        fs::write(root.join(ASSETS[3]), s).unwrap();
+        fs::write(root.join(CHECKSUMS), s).unwrap();
     }
     fn fixture() -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();
@@ -195,16 +220,28 @@ mod tests {
         archive(&root.join(ASSETS[1]), "MusicKioku.exe", "");
         archive(&root.join(ASSETS[2]), "src/main.rs", SHA);
         fs::write(root.join("BUILD.txt"),format!("MusicKioku commit: {SHA}\r\nBundled extensions commit: c349ad06f6fbdfb402e5714dcc324d4505924387\r\nWindows x64 release build\r\n")).unwrap();
+        for name in &ASSETS[3..ASSETS.len() - 1] {
+            fs::write(root.join(name), name).unwrap();
+        }
         sums(root);
         dir
+    }
+    #[test]
+    fn rejects_incomplete_or_changed_native_packages() {
+        let d = fixture();
+        let file = d.path().join(ASSETS[3]);
+        fs::write(&file, "changed").unwrap();
+        assert!(release(d.path(), SHA).is_err());
+        fs::remove_file(file).unwrap();
+        assert!(release(d.path(), SHA).is_err());
     }
     #[test]
     fn checks_provenance_paths_and_digests() {
         let d = fixture();
         let root = d.path();
-        assert_eq!(release(root, SHA).unwrap().len(), 4);
+        assert_eq!(release(root, SHA).unwrap().len(), ASSETS.len());
         assert!(release(root, "different").is_err());
-        let path = root.join(ASSETS[3]);
+        let path = root.join(CHECKSUMS);
         let s = fs::read_to_string(&path).unwrap();
         for invalid in [
             s.repeat(2),

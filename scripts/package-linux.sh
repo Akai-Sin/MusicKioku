@@ -55,6 +55,7 @@ mkdir -p "$PORT_ROOT/data/extensions"
 cp -f "$BIN_PATH" "$PORT_ROOT/musickioku"
 chmod 0755 "$PORT_ROOT/musickioku"
 cp -f "$REPO_ROOT/assets/icon/icon.png" "$PORT_ROOT/icon.png"
+cp LICENSE docs/legal/NOTICE.md "$PORT_ROOT/"
 printf "MusicKioku portable: settings, cache and extensions live in ./data beside this executable.\n" > "$PORT_ROOT/portable.txt"
 
 cat > "$PORT_ROOT/README.txt" <<TXT
@@ -64,7 +65,7 @@ Run:
   ./musickioku
 
 Runtime libraries required on Debian/Ubuntu:
-  sudo apt install -y libgtk-3-0 libwebkit2gtk-4.1-0 libasound2 libdbus-1-3 libayatana-appindicator3-1
+  sudo apt install -y libgtk-3-0 libwebkit2gtk-4.1-0 libasound2 libdbus-1-3 libxdo3 libxkbcommon-x11-0 libssl3 libayatana-appindicator3-1
   (Ubuntu 24.04+: use libgtk-3-0t64 libasound2t64 if package names transitioned)
 TXT
 
@@ -92,6 +93,7 @@ if command -v dpkg-deb >/dev/null 2>&1; then
 
   cp -f "$BIN_PATH" "$DEB_STAGE/usr/lib/musickioku/musickioku"
   chmod 0755 "$DEB_STAGE/usr/lib/musickioku/musickioku"
+  cp LICENSE docs/legal/NOTICE.md "$DEB_STAGE/usr/lib/musickioku/"
   printf "deb\n" > "$DEB_STAGE/usr/lib/musickioku/deb.txt"
   ln -sf ../lib/musickioku/musickioku "$DEB_STAGE/usr/bin/musickioku"
 
@@ -120,9 +122,9 @@ Section: sound
 Priority: optional
 Architecture: ${DEB_ARCH}
 Installed-Size: ${INSTALLED_KB}
-Maintainer: vtungo7
+Maintainer: Akai-Sin <199075679+Akai-Sin@users.noreply.github.com>
 Homepage: https://github.com/Akai-Sin/MusicKioku
-Depends: libc6, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libasound2t64 | libasound2, libdbus-1-3
+Depends: libc6, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libasound2t64 | libasound2, libdbus-1-3, libxdo3, libxkbcommon-x11-0, libssl3t64 | libssl3
 Recommends: libayatana-appindicator3-1 | libappindicator3-1
 Description: Native YouTube Music & Spotify client with Lossless FLAC extensions
  Native music client with Spotify integration, Queue Mix modes,
