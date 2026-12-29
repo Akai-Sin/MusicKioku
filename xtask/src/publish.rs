@@ -240,7 +240,10 @@ fn publish(remote: &mut impl Remote, dir: &Path, sha: &str, expected: &Hashes) -
             && remote.revision(TAG_REF)? == sha,
         "final verification failed"
     );
-    println!("Verified published {TAG}: {sha}, all four assets match");
+    println!(
+        "Verified published {TAG}: {sha}, all {} assets match",
+        ASSETS.len()
+    );
     Ok(())
 }
 fn context(event: &str, r: &str, enabled: &str, repo: &str, sha: &str) -> Result<()> {

@@ -42,15 +42,16 @@ else
   launch=("$bin")
 fi
 # Exercise the packaged executable with an isolated profile and require a rendered frame.
-YTM_DATA_DIR="$tmp/profile" YTM_MUTE=1 YTM_SCRIPT_DIR="$tmp" YTM_SCRIPT='3:s:smoke;7:q' "${launch[@]}" &
+YTM_DATA_DIR="$tmp/profile" YTM_MUTE=1 YTM_SCRIPT_DIR="$tmp" YTM_SCRIPT='4:s:smoke;16:s:smoke;40:q' "${launch[@]}" &
 pid=$!
-for ((i=0; i<60; i++)); do
+for ((i=0; i<100; i++)); do
   if ! kill -0 "$pid" 2>/dev/null; then break; fi
   sleep 1
 done
 if kill -0 "$pid" 2>/dev/null; then kill "$pid"; exit 1; fi
 wait "$pid"
-file "$tmp/smoke.png" | grep 'PNG image data'
+file "$tmp/smoke.png"
+file -b "$tmp/smoke.png" | grep -q "PNG image data"
 mkdir ../verified
 cp "${files[@]}" ../verified/
 shasum -a 256 "${files[@]}" > "../verified/$platform-$arch.sha256"

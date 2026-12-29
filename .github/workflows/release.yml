@@ -100,7 +100,7 @@ jobs:
         run: |
           old=b1cb9be01f50bb139c7704c2fc96e51a1b0b046b
           test "$(git rev-parse 'refs/tags/MusicKioku^{commit}')" = "$old"
-          git diff --exit-code "$old" HEAD -- src assets vendor Cargo.toml Cargo.lock build.rs .cargo installer_win scripts/package-win.ps1 scripts/default-extensions.json xtask/src/extensions.rs
+          git diff --exit-code "$old" HEAD -- src assets vendor Cargo.toml Cargo.lock build.rs .cargo installer_win scripts/package-win.ps1 scripts/default-extensions.json xtask/src/bundle.rs
           cd release-assets
           gh release download MusicKioku -p MusicKioku-Setup.exe -p MusicKioku-Portable.zip
           echo '36eeb7489cee7c6c8ba6a0fdd50c41c97465542d7db40f21684b7213ebf7cff0  MusicKioku-Setup.exe' > SHA256SUMS.txt

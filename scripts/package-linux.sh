@@ -65,7 +65,7 @@ Run:
   ./musickioku
 
 Runtime libraries required on Debian/Ubuntu:
-  sudo apt install -y libgtk-3-0 libwebkit2gtk-4.1-0 libasound2 libdbus-1-3 libxdo3 libssl3 libayatana-appindicator3-1
+  sudo apt install -y libgtk-3-0 libwebkit2gtk-4.1-0 libasound2 libdbus-1-3 libxdo3 libxkbcommon-x11-0 libssl3 libayatana-appindicator3-1
   (Ubuntu 24.04+: use libgtk-3-0t64 libasound2t64 if package names transitioned)
 TXT
 
@@ -124,7 +124,7 @@ Architecture: ${DEB_ARCH}
 Installed-Size: ${INSTALLED_KB}
 Maintainer: Akai-Sin <199075679+Akai-Sin@users.noreply.github.com>
 Homepage: https://github.com/Akai-Sin/MusicKioku
-Depends: libc6, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libasound2t64 | libasound2, libdbus-1-3, libxdo3, libssl3t64 | libssl3
+Depends: libc6, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libasound2t64 | libasound2, libdbus-1-3, libxdo3, libxkbcommon-x11-0, libssl3t64 | libssl3
 Recommends: libayatana-appindicator3-1 | libappindicator3-1
 Description: Native YouTube Music & Spotify client with Lossless FLAC extensions
  Native music client with Spotify integration, Queue Mix modes,
