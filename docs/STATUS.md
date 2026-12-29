@@ -1,6 +1,6 @@
 # MusicKioku development status
 
-> Historical archive. See [Release #22](development/PROGRESS.md#release-22) for the extension update. Jump to [Release #21](#release-21) or the [completed task index](#completed-tasks-through-release-21). Continue in [current progress](development/PROGRESS.md) and [tasks](development/TASKS.md). Instructions and next steps below describe their original checkpoints.
+> Historical archive. See [Release #22](#release-22) for the extension update. Jump to [Release #21](#release-21) or the [completed task index](#completed-tasks-through-release-21). Continue in [current progress](development/PROGRESS.md) and [tasks](development/TASKS.md). Instructions and next steps below describe their original checkpoints.
 
 ## Desktop maintenance
 
@@ -477,3 +477,20 @@ On 26 December 2026 (Vietnam time), the owner requested direct documentation mai
 - [CI #103](https://github.com/Akai-Sin/MusicKioku/actions/runs/51867725080) repeated these checks successfully on main at `ea772f75fd7715531bfa9682e3d713ee77dab8a5`. All four runs skipped the branch-specific preview. No application build was published.
 - [CI #122](https://github.com/Akai-Sin/MusicKioku/actions/runs/52081060955) passed at `91a13b6b44fc61f2034eccd2c78c03729ef73da0` for [PR #30](https://github.com/Akai-Sin/MusicKioku/pull/30), which extended documentation checks to current claims and skills. [CI #123](https://github.com/Akai-Sin/MusicKioku/actions/runs/52129431773) passed on all three platforms at merge `371f02af0f040974b1bc8117600968793a9dfc71`. [CI #124](https://github.com/Akai-Sin/MusicKioku/actions/runs/52130233938) verified the updated build, CI and testing guidance at `4b625b702539d50049b951be2b05fdbfe28004e4`.
 - [CI #125](https://github.com/Akai-Sin/MusicKioku/actions/runs/52141268042) passed at `374e8d464aa0ecd406d60ee5440621807c677c55` for [PR #31](https://github.com/Akai-Sin/MusicKioku/pull/31). [CI #126](https://github.com/Akai-Sin/MusicKioku/actions/runs/52142505899) verified the [original gallery](https://github.com/Akai-Sin/MusicKioku/tree/00ecbad8fb4e4be2e9161e5f08eeedba251d294b/docs/screenshots) merge. [CI #127](https://github.com/Akai-Sin/MusicKioku/actions/runs/52143246028) passed for its handoff at `ef9ce62ae27958e3aaa5d885b1f09e64c6888e44`.
+
+## Release 22
+
+[Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place on 26 December 2026 UTC. Latest release ID `494790812` retained author `Akai-Sin` (199075679). The tag and source archive resolve to `0a777a441498b00608d53913180bd7838e00572a`. BUILD.txt confirms bundle `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows tests passed 952 with 48 ignored, installer tests passed 4/4. No failures.
+
+The [Actions archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097/artifacts/17926240780) SHA-256 was `d11354074ebe412d5dbd9de06faf62fcf64de5bbc1a5646a287c057f5872473b`. Verification covered ZIP CRCs, x64 PE headers, 1,176 source files, nine embedded files against Portable and all four retained extension files against the original Windows bundle. Each public download matched the artifact byte for byte.
+
+| Public file | SHA-256 |
+| --- | --- |
+| `MusicKioku-Portable.zip` | `77a8a1711ce9deb225c2428473cabef426793d7d2c0f4c669d26525b5be67f72` |
+| `MusicKioku-Setup.exe` | `7deaec971a66d72c34f8c3e94b262339f4207859a5b528120647065dce585f44` |
+| `MusicKioku-Source.zip` | `f34f512837691bb82204609598c727ad0d7f93ddf3b2b668ce6234970fd9def7` |
+| `SHA256SUMS.txt` | `98bd8db1eb4c3d56fc2999eac4865310e6cf7d7cefc237ad36d0caa966b057e3` |
+
+## Default extension verification
+
+[CI #105](https://github.com/Akai-Sin/MusicKioku/actions/runs/51929111934) passed at `495b3bead19c340312948c19dd083ec8ffa07ebb`. The synthetic Linux benchmark predates the priority change. [CI #106](https://github.com/Akai-Sin/MusicKioku/actions/runs/51968240564) passed at `2a664f5bf954c0d34222c377b3a8a7561fe56e57` with Windows 952, Ubuntu 951 and macOS 945 passes, zero failures and 48 ignored per platform. Installer tests passed 4/4. The local sandbox denied Unix socket creation, but Ubuntu passed the same test. Linux launch and restart confirmed the new order. The owner approved merge and publication after preview testing.

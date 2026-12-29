@@ -1,9 +1,10 @@
 # MusicKioku desktop release history
 
-Release numbers identify the original GitHub Actions builds. Reissuing the same files under a different author does not create another build number. The [public downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) reuse the `MusicKioku` tag. For commit IDs and SHA-256 checksums, see [Release #23](PROGRESS.md#release-23) and the [earlier release archive](../STATUS.md).
+Release numbers identify the original GitHub Actions builds. Reissuing the same files under a different author does not create another build number. The [public downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) reuse the `MusicKioku` tag. For commit IDs and SHA-256 checksums, see [Release #24](PROGRESS.md#release-24) and the [earlier release archive](../STATUS.md).
 
 | Publication | Verified scope |
 | --- | --- |
+| [Release #24](https://github.com/Akai-Sin/MusicKioku/actions/runs/52444509738) | Linux x64 and ARM64 deb and portable archives, plus macOS Intel and Apple Silicon DMG and app ZIP. Ad-hoc signed without notarization. Windows binaries retained from #23. |
 | [Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) | Full Buffer retains up to 256 MiB per track across formats and continues while paused. Six workers handle independent ranges or segments. The search selection follows cover colors. Five J-pop screenshots were refreshed and Rust tools handle verification and publication. [Checksums](PROGRESS.md#release-23). |
 | [Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) | New installations start with Lossless FLAC first and Aura Eclipse · Nuvola second. The built-in Store keeps only these two after refresh and restart. Saved priorities, manual installs and custom repositories remain available. [Checksums](PROGRESS.md#release-22). |
 | [Release #21](https://github.com/Akai-Sin/MusicKioku/actions/runs/51533446613) | Refined the sidebar mascot's optical alignment to three logical points above its original layout position (two more than #20). Preserved artwork, size, layout, interactions and both service selections. Refreshed all six native README captures, with actual local FLAC telemetry for Song Info. Published under `Akai-Sin`. [Verification and checksums](../STATUS.md#release-21). |

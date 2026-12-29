@@ -10,7 +10,7 @@
     <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-MusicKioku-2563eb?style=flat-square" alt="Phát hành mới nhất"></a>
     <img src="https://img.shields.io/badge/Spotify-T%C3%ADch%20h%E1%BB%A3p%20Native-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native">
     <img src="https://img.shields.io/badge/%C3%82m%20thanh-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect, AutoMix, FLAC">
-    <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
+    <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Windows%20%7C%20Linux%20%7C%20macOS-0078d4?style=flat-square" alt="Windows, Linux, macOS">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/Gi%E1%BA%A5y%20ph%C3%A9p-GPL--3.0-f59e0b?style=flat-square" alt="GPL-3.0"></a>
     <img src="https://img.shields.io/badge/Rust-2024%20Edition-dea584?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   </p>
@@ -157,14 +157,16 @@ Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và
 
 ## Cài đặt
 
-Tải bản Windows x64 tại **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Kiểm tra tên người phát hành `Akai-Sin` và nhãn **Latest** trước khi tải.
+Tải gói tương ứng với hệ điều hành tại **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Kiểm tra tên người phát hành `Akai-Sin` và nhãn **Latest** trước khi tải.
 
 - **Bộ cài Windows (`MusicKioku-Setup.exe`):** Cài cho người dùng hiện tại mà không cần quyền quản trị. Bộ cài tạo lối tắt trong Start Menu và có tùy chọn tạo lối tắt trên màn hình nền. Hỗ trợ `--silent` và `--uninstall`. Dữ liệu nằm tại `%APPDATA%\MusicKioku\data`.
 - **Bản Portable Windows (`MusicKioku-Portable.zip`):** Giải nén và chạy `MusicKioku.exe`. Tệp `portable.txt` cho phép ứng dụng lưu cài đặt và bộ nhớ đệm trong thư mục `data/` bên cạnh tệp EXE.
 - **Mã nguồn (`MusicKioku-Source.zip`):** Mã nguồn tại thời điểm đóng gói. Các cập nhật tài liệu sau đó nằm trên `main`.
-- **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Mã SHA-256 của bộ cài và hai gói ZIP.
+- **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Mã SHA-256 của tất cả gói ứng dụng và mã nguồn.
 
-Linux và macOS được kiểm thử trên CI. Hiện chưa có gói cài đặt sẵn cho hai nền tảng này.
+**Linux** (đã kiểm tra trên Ubuntu 24.04) — chạy `sudo apt install ./MusicKioku_amd64.deb` trên x64 hoặc thay tên tệp bằng `MusicKioku_arm64.deb` trên ARM64. Với bản portable, giải nén gói tar.gz tương ứng `x86_64` hoặc `aarch64`, cài các thư viện trong README.txt rồi chạy `./musickioku` trong thư mục vừa giải nén.
+
+**macOS** — chọn `arm64` cho Apple Silicon hoặc `x86_64` cho Intel. Mở DMG hoặc giải nén ZIP rồi kéo MusicKioku.app vào Applications. Ứng dụng dùng chữ ký cục bộ và chưa được Apple công chứng. Gatekeeper có thể chặn khi mở. [Kiểm tra tệp tải về](../SECURITY.md#checking-linux-and-macos-downloads).
 
 ---
 

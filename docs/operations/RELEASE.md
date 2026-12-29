@@ -1,10 +1,12 @@
-# Windows release procedure
+# Desktop release procedure
 
 1. Check [CI](CI_CD.md), the intended main SHA, the [bundled extension pin](BUILD.md) and owner authorization. Merge approval alone does not authorize publication.
 2. [Release MusicKioku](../../.github/workflows/release.yml) runs manually on main. The default `publish=false` builds an artifact. Only use `publish=true` for a separately authorized publication. The workflow rebuilds, so verify the resulting artifact independently of the preview.
-3. Inspect `BUILD.txt` for both commits. Verify the x64 installer, ZIP contents and checksums. The public set is `MusicKioku-Setup.exe`, `MusicKioku-Portable.zip`, `MusicKioku-Source.zip` and `SHA256SUMS.txt`. Keep names version-free.
-4. For a published build, confirm the [publisher](../../xtask/src/publish.rs) completed, the stable tag resolves to the intended commit and all four public assets match the build. Follow [download verification](../SECURITY.md#checking-windows-downloads). An artifact archive digest differs in scope from an individual installer digest.
+3. Inspect `BUILD.txt` for both commits. Verify the x64 installer, ZIP contents and checksums. The public set includes Linux deb and tar.gz for x64 and ARM64, macOS app ZIP and DMG for Intel and Apple Silicon, plus `MusicKioku-Setup.exe`, `MusicKioku-Portable.zip`, `MusicKioku-Source.zip` and `SHA256SUMS.txt`. Keep names version-free.
+4. For a published build, confirm the [publisher](../../xtask/src/publish.rs) completed, the stable tag resolves to the intended commit and all twelve public assets match the build. Follow [download verification](../SECURITY.md#checking-windows-downloads). An artifact archive digest differs in scope from an individual installer digest.
 5. After publication, record the run, commits, verification results and checksums in [progress](../development/PROGRESS.md). Summarize what shipped in the [changelog](../development/CHANGELOG.md). Update [tasks](../development/TASKS.md) and list any unverified manual checks separately. If publication fails, record the failure and inspect the public state before retrying.
+
+Verify the [native package checks](TESTING.md#release-verification) and all eleven entries in SHA256SUMS.txt. The [asset list](../../xtask/src/verify.rs) defines the exact public filenames. Keep the ad-hoc signature and missing Apple notarization disclosed. Leave `reuse_windows=false` for normal releases. Only the initial transition from Release #23 allows reuse with its original tag target, unchanged Windows inputs and both pinned hashes. The consolidated artifact records that origin in BUILD.txt.
 
 Compare Portable `data/extensions` with embedded `starter_extensions`. Verify both IDs, versions and all four file digests against the [bundle baseline](../../scripts/default-extensions.json). Check the application and bundle commits in the artifact before recording publication.
 
@@ -16,7 +18,7 @@ Before dispatching a publication, check the [stable release](https://github.com/
 
 The publisher updates the existing release in place. It requires the stable tag and the current `main` commit. If `main` advances before publication, review the new revision and rebuild before retrying. It verifies the author before uploading, after upload and after finalization. A missing release, draft or different author stops publication. A build-only run remains available.
 
-If creation or replacement is necessary, obtain explicit publication approval and use the signed-in `Akai-Sin` account on GitHub. Preserve the intended tag and verified files. For replacement, stage and verify the draft, notes and all four digests before removing the old release. Keep the Git tag. Publish as Latest and verify the author, commit and download links. Do not create a replacement with the Actions bot.
+If creation or replacement is necessary, obtain explicit publication approval and use the signed-in `Akai-Sin` account on GitHub. Preserve the intended tag and verified files. For replacement, stage and verify the draft, notes and all twelve digests before removing the old release. Keep the Git tag. Publish as Latest and verify the author, commit and download links. Do not create a replacement with the Actions bot.
 
 ## Comparing a release with main
 
@@ -30,7 +32,7 @@ Compare the icon resources in both Windows executables with the [default ICO](..
 
 ## Public description
 
-Keep the introduction and the Features, Downloads, Installation and License sections on first publication, updates and retries. Omit the “What’s new” section and comparison links. Check that all four downloads work and the attribution link points to [NOTICE.md](../legal/NOTICE.md). Keep build references in [progress](../development/PROGRESS.md).
+Keep the introduction and the Features, Downloads, Installation and License sections on first publication, updates and retries. Omit the “What’s new” section and comparison links. Check that all twelve downloads work and the attribution link points to [NOTICE.md](../legal/NOTICE.md). Keep build references in [progress](../development/PROGRESS.md).
 
 ## Recovery and rollback
 

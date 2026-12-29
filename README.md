@@ -10,7 +10,7 @@
     <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/Release-MusicKioku-2563eb?style=flat-square" alt="Latest Release"></a>
     <img src="https://img.shields.io/badge/Spotify-Native%20Integration-1db954?style=flat-square&logo=spotify&logoColor=white" alt="Spotify Native Integration">
     <img src="https://img.shields.io/badge/Audio-Bit--Perfect%20%C2%B7%20AutoMix%20%C2%B7%20FLAC-7c3aed?style=flat-square" alt="Bit-Perfect Audio, AutoMix, FLAC">
-    <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4?style=flat-square" alt="Windows x64">
+    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-0078d4?style=flat-square" alt="Windows, Linux, macOS">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-f59e0b?style=flat-square" alt="License: GPL-3.0"></a>
     <img src="https://img.shields.io/badge/Rust-2024%20Edition-dea584?style=flat-square&logo=rust&logoColor=white" alt="Built with Rust">
   </p>
@@ -160,14 +160,16 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 
 ## Installation
 
-Download the Windows x64 build from **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Check that the release shows `Akai-Sin` as the author and carries the **Latest** label.
+Download the package for your platform from **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Check that the release shows `Akai-Sin` as the author and carries the **Latest** label.
 
 - **Windows Installer (`MusicKioku-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\MusicKioku\data`.
 - **Windows Portable (`MusicKioku-Portable.zip`):** Extract anywhere and run `MusicKioku.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
 - **Source Code (`MusicKioku-Source.zip`):** Source snapshot at build time. Later documentation changes appear on `main`.
-- **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for the installer and both ZIP files.
+- **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for all packages and the source ZIP.
 
-CI also tests Linux and macOS. Prebuilt packages are currently available only for Windows x64.
+**Linux** (tested on Ubuntu 24.04) — install with `sudo apt install ./MusicKioku_amd64.deb` on x64 or use `MusicKioku_arm64.deb` on ARM64. For portable use, extract the matching `x86_64` or `aarch64` tar.gz, install the dependencies in README.txt and run `./musickioku` from the extracted folder.
+
+**macOS** — choose `arm64` for Apple Silicon or `x86_64` for Intel. Open the DMG or extract the app ZIP, then copy MusicKioku.app to Applications. The app has an ad-hoc signature without Apple notarization. Gatekeeper may block launch. [Verify your download](docs/SECURITY.md#checking-linux-and-macos-downloads).
 
 ---
 

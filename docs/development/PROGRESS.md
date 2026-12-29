@@ -2,14 +2,37 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `074d55fa58859a2c02ff0f4e4321292c11fd545b`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/074d55fa58859a2c02ff0f4e4321292c11fd545b...main).
-- **Release** [Release #23](#release-23) is public under Akai-Sin.
-- **CI** [CI #129](https://github.com/Akai-Sin/MusicKioku/actions/runs/52147954977) passed documentation checks and all three platform jobs at the recorded merge. Main skips PR previews.
-- **Completed** [PR #32](https://github.com/Akai-Sin/MusicKioku/pull/32) replaced all seven PNGs to remove visible pointers. [CI #128](https://github.com/Akai-Sin/MusicKioku/actions/runs/52146614462) passed at `79486b3d9369e5e56ed3e6e30edc3639545f115d`.
-- **Review** All seven [captures](../architecture/UI_UX.md#readme-screenshots) match the originals. JANE DOE leads both pages. Six linked images follow in three rows. Song Info shows both buffers at 100%.
-- **Missing checks** Manual Windows playback and repeatable provider latency measurements.
-- **Blockers** None reported.
+- **Main SHA** verified before this record: `72388963e09e62afe84d0ca355b273767d7ef82a`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/72388963e09e62afe84d0ca355b273767d7ef82a...main).
+- **Release** [Release #24](#release-24) is public under Akai-Sin.
+- **CI** [CI #133](https://github.com/Akai-Sin/MusicKioku/actions/runs/52443717601) passed documentation and all three desktop platform jobs. Main skips PR previews.
+- **Completed** [PR #33](https://github.com/Akai-Sin/MusicKioku/pull/33) added native Linux and macOS packaging and launch tests.
+- **Review** The release, build, test and download guides reflect the native matrix. Windows binaries are unchanged.
+- **Missing checks** Physical playback, account flows and repeatable provider latency measurements.
+- **Blockers** macOS builds are ad-hoc signed. Gatekeeper may block launch without notarization.
 - **Next action** See [tasks](TASKS.md) for manual checks.
+
+## Release 24
+
+[CI #131](https://github.com/Akai-Sin/MusicKioku/actions/runs/52435695667) at `fcfd6074446b5e93b250f9f865690341b5e15122` exposed missing X11 keyboard support and an Intel render timeout. [CI #132](https://github.com/Akai-Sin/MusicKioku/actions/runs/52440858417) passed all nine jobs at `d68eae6946f3f0dfe9df18e50555a214d190ce2d` after adding libxkbcommon-x11-0 and extending capture time.
+
+[Release #24](https://github.com/Akai-Sin/MusicKioku/actions/runs/52444509738) updated [Latest](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place on 29 December 2026. Tag and source revision `72388963e09e62afe84d0ca355b273767d7ef82a`, extension pin `c349ad06f6fbdfb402e5714dcc324d4505924387`. Release ID `494790812` retained author Akai-Sin. All four native runners rendered a frame. All twelve public digests matched. Windows retained both asset IDs from #23.
+
+[Consolidated archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/52444509738/artifacts/18113887170) SHA-256 `b16db973070393a9afe5631d614f290abbe89e2ae58eb62f4dfcc3248d9294b5`.
+
+| Public file | SHA-256 |
+| --- | --- |
+| `MusicKioku-macos-arm64.app.zip` | `7f2b3918110e2ba65af234c747aef1fe97597db602dff1695fc25c69df37519b` |
+| `MusicKioku-macos-arm64.dmg` | `75839e2d825fe128aa9b75f987edddf1c3187e2090913900c3df687088711c8c` |
+| `MusicKioku-macos-x86_64.app.zip` | `8136c66fff67214d12765162ab41e84afeeb7fbf8a8c699be2f1576dc576d1d5` |
+| `MusicKioku-macos-x86_64.dmg` | `7b340cacec9de6bd37fb5290a34aac6dce0600d343791860bb72a8843aa0817d` |
+| `MusicKioku-Portable-linux-aarch64.tar.gz` | `2cfc5b649da6afd04aa86f7636aa81154308454845c8c8f9cbe477cc0a641087` |
+| `MusicKioku-Portable-linux-x86_64.tar.gz` | `121559c33a3a9b3c436dba95e68ee409ae8c81a101c76852fa32d75462ecb492` |
+| `MusicKioku-Portable.zip` | `185cd2fc184c96c76c1620fa022ec0f96917e95dcf169d6bc445c552ed14d8cd` |
+| `MusicKioku-Setup.exe` | `36eeb7489cee7c6c8ba6a0fdd50c41c97465542d7db40f21684b7213ebf7cff0` |
+| `MusicKioku-Source.zip` | `f3ef3ed56fc51cb626c93f784e299fc829e6af2425acfd1034e1dd84ba881d16` |
+| `MusicKioku_amd64.deb` | `c067fec024056a34eead464b54c6d92dbaadd00be518b18e4bebcc69d491cb20` |
+| `MusicKioku_arm64.deb` | `6ffd7cace9a8b15cab9ccca53f84579842e82bf60d0f6eebadaec978bd4e5ab1` |
+| `SHA256SUMS.txt` | `c7564c41fb51d5c7a960e6eef6fcf9768b51684fa63190c7755bee25d9847736` |
 
 ## Release 23
 
@@ -42,20 +65,7 @@ Local checks included 17 negative cases, Linux tar and deb staging with a placeh
 
 ## Release 22
 
-[Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place on 26 December 2026 UTC. Latest release ID `494790812` retained author `Akai-Sin` (199075679). The tag and source archive resolve to `0a777a441498b00608d53913180bd7838e00572a`. BUILD.txt confirms bundle `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows tests passed 952 with 48 ignored, installer tests passed 4/4. No failures.
-
-The [Actions archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097/artifacts/17926240780) SHA-256 was `d11354074ebe412d5dbd9de06faf62fcf64de5bbc1a5646a287c057f5872473b`. Verification covered ZIP CRCs, x64 PE headers, 1,176 source files, nine embedded files against Portable and all four retained extension files against the original Windows bundle. Each public download matched the artifact byte for byte.
-
-| Public file | SHA-256 |
-| --- | --- |
-| `MusicKioku-Portable.zip` | `77a8a1711ce9deb225c2428473cabef426793d7d2c0f4c669d26525b5be67f72` |
-| `MusicKioku-Setup.exe` | `7deaec971a66d72c34f8c3e94b262339f4207859a5b528120647065dce585f44` |
-| `MusicKioku-Source.zip` | `f34f512837691bb82204609598c727ad0d7f93ddf3b2b668ce6234970fd9def7` |
-| `SHA256SUMS.txt` | `98bd8db1eb4c3d56fc2999eac4865310e6cf7d7cefc237ad36d0caa966b057e3` |
-
-## Default extension verification
-
-[CI #105](https://github.com/Akai-Sin/MusicKioku/actions/runs/51929111934) passed at `495b3bead19c340312948c19dd083ec8ffa07ebb`. The synthetic Linux benchmark predates the priority change. [CI #106](https://github.com/Akai-Sin/MusicKioku/actions/runs/51968240564) passed at `2a664f5bf954c0d34222c377b3a8a7561fe56e57` with Windows 952, Ubuntu 951 and macOS 945 passes, zero failures and 48 ignored per platform. Installer tests passed 4/4. The local sandbox denied Unix socket creation, but Ubuntu passed the same test. Linux launch and restart confirmed the new order. The owner approved merge and publication after preview testing.
+[Archived checkpoint](../STATUS.md#release-22)
 
 ## Evidence
 

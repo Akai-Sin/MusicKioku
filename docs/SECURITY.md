@@ -7,6 +7,10 @@
 - **Third-party extensions**: Community audio/lossless extensions are installed dynamically via the Extension Repo Store or release packages. Never hardcode personal account tokens, API secrets, or private cookies inside `src/` or extension manifests.
 - **Build & release artifacts**: Compiled installers (`*.exe`) and portable bundles (`*.zip`) are distributed via GitHub Releases rather than tracked in Git history. Verify `SHA-256` checksums on downloaded binaries before running.
 
+## Checking Linux and macOS downloads
+
+Use the same release author and manifest checks as for Windows. Run `sha256sum MusicKioku_amd64.deb` on Linux or `shasum -a 256 MusicKioku-macos-arm64.dmg` on macOS, substituting your filename. Compare the entire digest against its exact entry before installing. Stop on mismatch. Ad-hoc signing does not establish a verified Apple developer identity. These builds lack notarization. Keep Gatekeeper enabled.
+
 ## Checking Windows downloads
 
 Open the [official MusicKioku release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in `Akai-Sin/MusicKioku`. Check the **Latest** label and the release author `Akai-Sin`. GitHub Actions may upload the files on the author’s behalf.

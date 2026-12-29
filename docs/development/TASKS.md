@@ -2,13 +2,15 @@
 
 ## Open and pending
 
-No publication pending. Manual Windows playback and repeatable provider latency measurements remain open. See [manual checks](../operations/TESTING.md#manual-windows-checks).
+No publication pending. Physical Linux, macOS and Windows playback, sign-in, audio switching and repeatable provider latency measurements remain open. See [manual checks](../operations/TESTING.md#manual-windows-checks).
 
 ## On request
 
 During authorized dependency and GTK3 backport maintenance, record audit revision, warnings, source comparison and platform results under [security](../architecture/SECURITY.md).
 
 ## Completed
+
+- [PR #33](https://github.com/Akai-Sin/MusicKioku/pull/33) merged at `72388963e09e62afe84d0ca355b273767d7ef82a`. [CI #133](https://github.com/Akai-Sin/MusicKioku/actions/runs/52443717601) passed after the [preview fixes](PROGRESS.md#release-24) in CI #131–132. [Release #24](https://github.com/Akai-Sin/MusicKioku/actions/runs/52444509738) published eight native packages and preserved both Windows binaries. See [checksums](PROGRESS.md#release-24). Apple notarization remains unavailable.
 
 - [PR #32](https://github.com/Akai-Sin/MusicKioku/pull/32) replaced the seven preview images at `074d55fa58859a2c02ff0f4e4321292c11fd545b`. [CI #129](https://github.com/Akai-Sin/MusicKioku/actions/runs/52147954977) passed documentation checks and all three platform jobs. Both READMEs retain the same layout and captions.
 
@@ -26,7 +28,7 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 - [Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) shipped `0a777a441498b00608d53913180bd7838e00572a` after [CI #108](https://github.com/Akai-Sin/MusicKioku/actions/runs/51978477752). Verified the author, stable tag and all four [downloads](PROGRESS.md#release-22).
 
-- [PR #25](https://github.com/Akai-Sin/MusicKioku/pull/25) merged at `005ef6ce2715287f0dd616fb35685eed60550ad1`. [CI #107](https://github.com/Akai-Sin/MusicKioku/actions/runs/51977875965) passed on all platforms. See [preview checks and limitations](PROGRESS.md#default-extension-verification).
+- [PR #25](https://github.com/Akai-Sin/MusicKioku/pull/25) merged at `005ef6ce2715287f0dd616fb35685eed60550ad1`. [CI #107](https://github.com/Akai-Sin/MusicKioku/actions/runs/51977875965) passed on all platforms. See [preview checks and limitations](../STATUS.md#default-extension-verification).
 
 - [Documentation checks and CI integration · PR #24 · CI #103](../STATUS.md#documentation-and-ci-checkpoints)
 - [Release #21](../STATUS.md#release-21) and [completed task index](../STATUS.md#completed-tasks-through-release-21)
