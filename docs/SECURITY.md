@@ -9,7 +9,7 @@
 
 ## Checking Linux and macOS downloads
 
-Use the same release author and manifest checks as for Windows. Run `sha256sum MusicKioku_amd64.deb` on Linux or `shasum -a 256 MusicKioku-macos-arm64.dmg` on macOS, substituting your filename. Compare the entire digest against its exact entry before installing. Stop on mismatch. Ad-hoc signing does not establish a verified Apple developer identity. These builds lack notarization. Keep Gatekeeper enabled.
+Use the same release author and manifest checks as for Windows. Run `sha256sum MusicKioku_amd64.deb` on Linux or `shasum -a 256 MusicKioku-macOS.dmg` on macOS, substituting your filename. Compare the entire digest against its exact entry before installing. Stop on mismatch. Ad-hoc signing does not establish a verified Apple developer identity. These builds lack notarization. Keep Gatekeeper enabled.
 
 ## Checking Windows downloads
 

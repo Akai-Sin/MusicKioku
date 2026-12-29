@@ -2,7 +2,7 @@
 
 ## Linux and macOS
 
-Use [the native matrix](../../.github/workflows/unix.yml) for dependencies, compiler settings and extension checkout. On Ubuntu 24.04 x64 or ARM64, install the listed development libraries, Xvfb and libxkbcommon-x11-0. On macOS Intel or Apple Silicon use Xcode command line tools. Run `cargo build --release --locked`, then `bash scripts/package-linux.sh --ext-dir "$PWD/_exts/extensions"` or `bash scripts/package-macos.sh --ext-dir "$PWD/_exts/extensions"`. CI passes an internal package version based on the workflow run number. For a clean CI checkout run `bash scripts/verify-native.sh` with GITHUB_SHA set to the checkout commit. See [native checks](TESTING.md#release-verification).
+Use [the native matrix](../../.github/workflows/unix.yml) for dependencies, compiler settings and extension checkout. On Ubuntu 24.04 x64 or ARM64, install the listed development libraries, Xvfb and libxkbcommon-x11-0. On macOS Intel or Apple Silicon use Xcode command line tools. Run `cargo build --release --locked`, then `bash scripts/package-linux.sh --ext-dir "$PWD/_exts/extensions"` on Linux. For the Mac release, collect both native executables at the same commit and run `lipo -create slices/musickioku-arm64 slices/musickioku-x86_64 -output slices/universal`. Run `bash scripts/package-macos.sh --arch universal --bin slices/universal --ext-dir "$PWD/_exts/extensions"` before testing the resulting DMG on each processor family. CI passes an internal package version based on the workflow run number. For a clean CI checkout run `bash scripts/verify-native.sh` with GITHUB_SHA set to the checkout commit. See [native checks](TESTING.md#release-verification).
 
 ## Windows x64 build
 
@@ -22,7 +22,7 @@ The local command omits starter extensions. For a bundled build, use the `vtungo
 
 Run [the staging helper](../../xtask/src/bundle.rs) through the platform scripts with Cargo and stable Rust. It checks [baseline hashes and versions](../../scripts/default-extensions.json) for Lossless FLAC 1.1.1 and Aura Eclipse · Nuvola 6.0.9. Each directory must contain exactly `manifest.json` and `main.js`. Use the pinned Windows CRLF checkout or Unix LF checkout. Unix conversion is in memory for comparison only. Stage into empty directories. A mismatch stops packaging.
 
-Check the installer tests, the x64 PE header and all three packages in `dist/`. The [release workflow](../../.github/workflows/release.yml) stages those packages in `release-assets/` and generates two more files. `SHA256SUMS.txt` initially lists the three Windows job outputs. Assembly adds the eight native packages. `BUILD.txt` records the desktop and extension revisions and stays in the Actions artifact. Record both revisions and the digests of all twelve public files. See [release checks](RELEASE.md) before distribution.
+Check the installer tests, the x64 PE header and all three packages in `dist/`. The [release workflow](../../.github/workflows/release.yml) stages those packages in `release-assets/` and generates two more files. `SHA256SUMS.txt` initially lists the three Windows job outputs. Assembly adds the five native packages. `BUILD.txt` records the desktop and extension revisions and stays in the Actions artifact. Record both revisions and the digests of all nine public files. See [release checks](RELEASE.md) before distribution.
 
 ## Rust maintenance tools
 

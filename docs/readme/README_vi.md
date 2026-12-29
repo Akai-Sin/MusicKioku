@@ -166,7 +166,7 @@ Tải gói tương ứng với hệ điều hành tại **[MusicKioku](https://g
 
 **Linux** (đã kiểm tra trên Ubuntu 24.04) — chạy `sudo apt install ./MusicKioku_amd64.deb` trên x64 hoặc thay tên tệp bằng `MusicKioku_arm64.deb` trên ARM64. Với bản portable, giải nén gói tar.gz tương ứng `x86_64` hoặc `aarch64`, cài các thư viện trong README.txt rồi chạy `./musickioku` trong thư mục vừa giải nén.
 
-**macOS** — chọn `arm64` cho Apple Silicon hoặc `x86_64` cho Intel. Mở DMG hoặc giải nén ZIP rồi kéo MusicKioku.app vào Applications. Ứng dụng dùng chữ ký cục bộ và chưa được Apple công chứng. Gatekeeper có thể chặn khi mở. [Kiểm tra tệp tải về](../SECURITY.md#checking-linux-and-macos-downloads).
+**macOS** — dùng chung `MusicKioku-macOS.dmg` cho Apple Silicon và Intel. Mở tệp DMG rồi kéo MusicKioku.app vào Applications. Ứng dụng dùng chữ ký cục bộ và chưa được Apple công chứng. Gatekeeper có thể chặn khi mở. [Kiểm tra tệp tải về](../SECURITY.md#checking-linux-and-macos-downloads).
 
 ---
 

@@ -169,7 +169,7 @@ Download the package for your platform from **[MusicKioku](https://github.com/Ak
 
 **Linux** (tested on Ubuntu 24.04) — install with `sudo apt install ./MusicKioku_amd64.deb` on x64 or use `MusicKioku_arm64.deb` on ARM64. For portable use, extract the matching `x86_64` or `aarch64` tar.gz, install the dependencies in README.txt and run `./musickioku` from the extracted folder.
 
-**macOS** — choose `arm64` for Apple Silicon or `x86_64` for Intel. Open the DMG or extract the app ZIP, then copy MusicKioku.app to Applications. The app has an ad-hoc signature without Apple notarization. Gatekeeper may block launch. [Verify your download](docs/SECURITY.md#checking-linux-and-macos-downloads).
+**macOS** — open `MusicKioku-macOS.dmg` on either Apple Silicon or Intel and drag MusicKioku.app to Applications. The app has an ad-hoc signature without Apple notarization. Gatekeeper may block launch. [Verify your download](docs/SECURITY.md#checking-linux-and-macos-downloads).
 
 ---
 

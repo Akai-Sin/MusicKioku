@@ -2,14 +2,34 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `72388963e09e62afe84d0ca355b273767d7ef82a`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/72388963e09e62afe84d0ca355b273767d7ef82a...main).
-- **Release** [Release #24](#release-24) is public under Akai-Sin.
-- **CI** [CI #133](https://github.com/Akai-Sin/MusicKioku/actions/runs/52443717601) passed documentation and all three desktop platform jobs. Main skips PR previews.
-- **Completed** [PR #33](https://github.com/Akai-Sin/MusicKioku/pull/33) added native Linux and macOS packaging and launch tests.
-- **Review** The release, build, test and download guides reflect the native matrix. Windows binaries are unchanged.
+- **Main SHA** verified before this record: `483745e40073592f906cb76722865e8f0da5e87c`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/483745e40073592f906cb76722865e8f0da5e87c...main).
+- **Release** [Release #25](#release-25) is public under Akai-Sin.
+- **CI** [CI #136](https://github.com/Akai-Sin/MusicKioku/actions/runs/52457837539) passed documentation and all three platform jobs. Main skips PR previews.
+- **Completed** [PR #34](https://github.com/Akai-Sin/MusicKioku/pull/34) replaced four Mac packages with a single Universal DMG.
+- **Review** Build, CI, test, release and installation guides agree on one shared Mac image and nine files.
 - **Missing checks** Physical playback, account flows and repeatable provider latency measurements.
 - **Blockers** macOS builds are ad-hoc signed. Gatekeeper may block launch without notarization.
 - **Next action** See [tasks](TASKS.md) for manual checks.
+
+## Release 25
+
+[CI #135](https://github.com/Akai-Sin/MusicKioku/actions/runs/52455779076) passed at `986e47a5e12c6fbefe95cac383b5fae9740e3ee3`. Apple Silicon and Intel runners verified the same DMG, copied the signed app and rendered frames in both preview and release.
+
+[Release #25](https://github.com/Akai-Sin/MusicKioku/actions/runs/52458633205) updated [Latest](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) on 29 December 2026. Tag and source `483745e40073592f906cb76722865e8f0da5e87c`, extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`. Release ID `494790812` retained Akai-Sin and both Windows asset IDs. All nine public digests matched. Downloads now groups seven packages into four rows.
+
+[Actions archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/52458633205/artifacts/18118474621) SHA-256 `188f434ea3ed928b23f277b529b3f7cf658a7bc454f2d02206b8d571d1203818`.
+
+| Public file | SHA-256 |
+| --- | --- |
+| `MusicKioku-macOS.dmg` | `f625ca98c5003b4067a8bc96f93ccd751dcbcdd0081e65131e42e9d5335b7aab` |
+| `MusicKioku-Portable-linux-aarch64.tar.gz` | `e4e97235909f1bdb1dfba1d8c73775f6daa4b85c32f8c56705d1605d9793b224` |
+| `MusicKioku-Portable-linux-x86_64.tar.gz` | `696bb44f0292b283e2b1a36abe53468953b90021620cbccf51cd962f110dc473` |
+| `MusicKioku-Portable.zip` | `185cd2fc184c96c76c1620fa022ec0f96917e95dcf169d6bc445c552ed14d8cd` |
+| `MusicKioku-Setup.exe` | `36eeb7489cee7c6c8ba6a0fdd50c41c97465542d7db40f21684b7213ebf7cff0` |
+| `MusicKioku-Source.zip` | `268d6077e63723e3abbc40d13cf858d323ebb98a824bd29ff260540cfe209148` |
+| `MusicKioku_amd64.deb` | `7a9a7809de9de05a5560254b3a0605c1d82628ecf68c0028f642e8d1876a2ead` |
+| `MusicKioku_arm64.deb` | `f01abd385dd4b347b48b9e55a84289c0468a6b90cd0a05f448f5c5e709be74ab` |
+| `SHA256SUMS.txt` | `2599992ab323a7456809d93d2287ee6e23dc3e87abe8643f86da60a6df3a4f69` |
 
 ## Release 24
 
@@ -36,32 +56,15 @@
 
 ## Release 23
 
-[CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879) passed on the build revision. [CI #118](https://github.com/Akai-Sin/MusicKioku/actions/runs/52049141343) passed on the release record `0a0974ee9b5b7c18e218ab98ff5fcb02f4ea9564`.
-
-[Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) in place on 27 December 2026 UTC. Latest release ID `494790812` retained author `Akai-Sin` (199075679) and its public description. The stable tag, source and BUILD.txt match `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b`. Bundle `c349ad06f6fbdfb402e5714dcc324d4505924387`. Windows passed 961 tests with 48 ignored. All four installer tests passed. The Rust publisher verified all four assets.
-
-[Actions archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909/artifacts/17951740864) SHA-256 `c94403b1ceea923bb535f86a97c28aada625385e0d43568ac5556e4595d9dca1`. Independent checks covered the x64 executables, ZIP CRCs, 1,181 source files after line-ending normalization, nine installer files against Portable and both extension versions with four file digests. Each public download matched the build byte for byte.
-
-| Public file | SHA-256 |
-| --- | --- |
-| `MusicKioku-Portable.zip` | `185cd2fc184c96c76c1620fa022ec0f96917e95dcf169d6bc445c552ed14d8cd` |
-| `MusicKioku-Setup.exe` | `36eeb7489cee7c6c8ba6a0fdd50c41c97465542d7db40f21684b7213ebf7cff0` |
-| `MusicKioku-Source.zip` | `e7d2fdb9b312550991efc926a58f78315cb68fba03fe614d778d501dee33f5d7` |
-| `SHA256SUMS.txt` | `4c9bc6a0442fffa2e7b15744e37a5e8a3e1519125337e46c0b0b98a4c940f103` |
+[Archived checkpoint](../STATUS.md#release-23)
 
 ## Full Buffer verification
 
-[PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) delivered Full Buffer, cover-aware search selection and five J-pop screenshots. [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed on all three platforms at `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`.
-
-[CI #115](https://github.com/Akai-Sin/MusicKioku/actions/runs/52038660522) passed all five jobs at `c26d18f3f08ec30a474468b29fbae386ad394df1`. Windows passed 961 tests, Ubuntu 960 and macOS 954 with 48 ignored each. All four installer tests passed. The local socket test lacked permission and passed on Ubuntu CI. The paused 42.2 MiB regression covers both buffers and seeking without downloading again. Linux UI checks used cached artwork without playback.
-
-[PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) merged at `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed after the Rust tooling migration.
+[Archived checkpoint](../STATUS.md#full-buffer-verification)
 
 ## Rust tooling verification
 
-[CI #110](https://github.com/Akai-Sin/MusicKioku/actions/runs/51986363743) tested `c79998c61d6e5d85be3ec73d78d22c17fc626e49`. Windows passed 952 application tests, Ubuntu 951 and macOS 945. Each reported zero failures and 48 ignored. All three passed 12 Rust tool tests. The [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/51986363743/artifacts/17929051823) passed four installer tests. Independent verification matched 1,181 source files, nine embedded files against Portable and four extension files against baseline. Bundle revision `c349ad06f6fbdfb402e5714dcc324d4505924387`. Preview installer SHA-256 `5683f60267554e4a2f9b1db722c3c3edf5be8ded82ea3086c910c2eca2d30e18`.
-
-Local checks included 17 negative cases, Linux tar and deb staging with a placeholder executable and read-only verification of Release #22. Publisher tests used a simulated remote. No release was dispatched.
+[Archived checkpoint](../STATUS.md#rust-tooling-verification)
 
 ## Release 22
 
