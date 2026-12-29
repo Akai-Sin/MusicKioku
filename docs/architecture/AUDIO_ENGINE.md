@@ -20,3 +20,9 @@ Sequential HTTP 200 uses a single response through `stream_200_into_shared` and 
 ## Queue lifetime
 
 `plan_prefetch` tracks the generation and ticket. Changing the next entry cancels the old prefetched buffer. A warm source reference for another candidate does not authorize a second audio download. Apply the same [per-track budget](#transfer-policy) to the single preload. Check the transition from speculative to active playback separately from a cold start.
+
+## AutoMix
+
+[Playback transitions](../../src/audio.rs) use complementary sine and cosine gains for an equal-power blend above the bass band. A 140 Hz low-pass filter separates the low end so the outgoing bass fades before the incoming bass rises. The `automix_ramp_applies_equal_power_and_bass_swap` test checks both bands.
+
+When a transition is waiting and a non-feed track starts at the beginning, AutoMix can skip quiet leading audio using a −46 dB threshold. The scan stays within the buffered head after reserving a safety margin. Bit-Perfect playback bypasses AutoMix.

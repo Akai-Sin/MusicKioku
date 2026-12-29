@@ -3,8 +3,8 @@
   <h1>MusicKioku</h1>
   <p><strong>Status</strong> · Officially released, in active development</p>
   <hr>
-  <p><strong>Native YouTube Music &amp; Spotify desktop client with Bit-Perfect audio, AutoMix &amp; Lossless FLAC extensions.</strong></p>
-  <p>Built in Rust with <code>egui</code> and <code>rodio</code>. No Electron, hardware-matched audio output, smart queue mixes, and native Git-repo extension support.</p>
+  <p><strong>Play YouTube Music and Spotify on Windows, Linux and macOS.</strong></p>
+  <p>Built in Rust with Bit-Perfect playback, AutoMix and extension-based FLAC streaming.</p>
 
   <p>
     <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/Release-MusicKioku-2563eb?style=flat-square" alt="Latest Release"></a>
@@ -36,88 +36,26 @@
 
 ## 📑 Table of Contents
 
-- [🌟 Feature Overview](#feature-overview)
-- [✨ Features](#features)
+- [🌟 About](#about)
 - [📸 Showcase](#showcase)
-- [📥 Installation](#installation)
-- [🪟 Windows profiles and updates](#windows-profiles-and-updates)
-- [🔧 Building from Source](#building-from-source)
+- [✨ Features](#features)
+- [📥 Downloads](#downloads)
+- [💻 System Requirements](#system-requirements)
+- [🚀 Getting Started](#getting-started)
+- [📦 Installation](#installation)
+- [🧩 Extensions](#extensions)
+- [❓ FAQ](#faq)
 - [🔒 Privacy &amp; Security](#privacy--security)
+- [🔧 Building from Source](#building-from-source)
+- [📚 Documentation](#documentation)
 - [🤝 Contributing &amp; Translating](#contributing--translating)
 - [📜 License &amp; Acknowledgements](#license--acknowledgements)
 
 ---
 
-## 🌟 Feature Overview
+## 🌟 About
 
-| Capability | Description |
-| --- | --- |
-| 🦀 Native Rust UI & Audio (`egui` + `rodio`) | Native desktop application, no Electron |
-| 📺 YouTube Music Feed, Library, Uploads & Radio | Native integration |
-| 🎵 **Dual-Platform Workspace (`YouTube \| Spotify`)** | Native **Spotify Home, Library, Search, Likes, Playlists & Radio** |
-| 📻 **Spotify Next-Track Recommendations** | Automatic **Spotify Radio / Mix continuation** from Search & Home |
-| 🔀 **In-Queue Mix Modes** | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
-| 🎧 **Bit-Perfect Audio Mode** | Full **DSP bypass + hardware sample-rate matching** telemetry |
-| 🎚️ **Spotify-Style AutoMix & Crossfade** | **AutoMix** (BPM onset estimate, `-46 dB` intro skip, cosine equal-power & **140 Hz DJ bass-swap**) + linear Crossfade |
-| 💿 **Lossless FLAC Stream & Download Bridge** | Multi-source lossless resolution, container-verified **`.flac` downloads** & live stream switching |
-| 🔎 **Song Info Stream Inspector** | Live **codec, bit depth, sample rate, routing mode, buffer progress & Bit-Perfect/AutoMix specs** |
-| 🧩 **Extension Repo Store** | Import community extensions via **GitHub / GitLab / Codeberg** URLs + source priority routing |
-| ⚡ **Adaptive Next-Track Preloading** | Full next-track preloading when feasible, playback priority & advance extension source resolution |
-
----
-
-## ✨ Features
-
-### 🎵 1. Dual-Platform Music Workspace (YouTube Music + Spotify)
-- **Sidebar header.** The expanded sidebar keeps the optically centered pixel cat and MusicKioku name above the YouTube and Spotify buttons. Select the cat or name to return to the active service’s home page.
-- **Instant Workspace Switcher (`YouTube | Spotify`):** Dedicated home feed, library, search results, heart/like state, and playlists for each platform—search and interactions stay strictly scoped to the active service.
-- **Native Spotify Integration:** Browse Spotify Home recommendations, manage your Library and Liked Songs, view Artist Top Tracks & Related Artists, create Spotify playlists directly in-app, and display your signed-in Spotify avatar badge.
-- **Spotify-Style Autoplay & Radio:** Playing a single track from Spotify Search or Spotify Home automatically populates **Up Next** with similar recommended tracks via Spotify Radio / Pathfinder instead of trapping the queue inside search results.
-
-### 🔀 2. Interactive Queue Mix Modes (`Up Next`)
-Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **Spotify**:
-- **Similar** · **AI Mix** · **Artist** · **Album**
-- **Mood Presets:** `Chill`, `Energy`, `Focus`, `Late Night`, `Melancholic`, `Workout`, `Romance`, `Party`
-- **Genre Presets:** `Pop`, `V-Pop`, `Ballad`, `Indie`, `R&B`, `Hip-Hop`, `EDM`, `Lo-Fi`, `Rock`, `Jazz`
-- **One-Click Remix:** Refresh upcoming recommendations at any time using your active mix mode.
-
-### 🎧 3. Audiophile Playback: Bit-Perfect, AutoMix & Crossfade
-- **Bit-Perfect Mode (`Settings › Sound`):**
-  - Bypasses EQ, reverb, stereo crossfeed/balance, limiter, volume normalization, software volume scaling, and pause fades bit-for-bit.
-  - Dynamically matches the output device's supported `(channels, sample_rate)` (e.g. `44.1 kHz`, `48 kHz`, Hi-Res DAC rates via WASAPI/CPAL) and recreates the mixer on sample-rate changes without resampling.
-  - Displays live status (`Hardware rate matched` or `Shared rate + DSP bypass`) inside Sound settings and **Song Info**.
-- **Spotify-Style AutoMix (`Settings › Playback`):**
-  - Estimates tempo via tail onset flux analysis, trims quiet intros (`-46 dB` threshold), blends tracks with an equal-power sine/cosine curve, and performs a **140 Hz dual-band DJ bass-swap** crossover so overlapping low frequencies never clash.
-- **Linear Crossfade (`1–12 s`):** Preserved for classic smooth linear fades on end-of-track or skip (`Handoff`).
-
-### 💿 4. Lossless FLAC Routing, Downloads & Stream Inspector
-- **Live Song Info Dialog:** Inspect active **Codec / Format** (`FLAC`, `Opus`, `AAC`, bit depth, kHz, channels), **Routing Mode & Buffer Mode**, real-time **download buffer bar**, **CDN host**, **resolve latency**, and active **Bit-Perfect / AutoMix** telemetry.
-- **Mid-Playback Stream Switching:** Switch active lossless sources without restarting your session.
-- **True `.flac` Downloads:** Saves resolved lossless audio as verified `.flac` containers with cover art, metadata tags, and synced `.lrc` lyrics embedded (no accidental `.m4a` wrapping when lossless audio is active).
-- **Full Buffer** keeps up to 256 MiB per track across formats. Downloads continue while paused. Up to 6 workers handle independent ranges or segments. A sequential HTTP 200 transfer uses one response. Seeking within retained data avoids another download.
-- **Adaptive Next-Track Preloading:** With queue preloading enabled, MusicKioku downloads the next track in the background when sufficient playback buffer is available, using the same per-track retention limit. It resolves the following track's extension source in advance. Obsolete preloads are invalidated when the queue or source changes.
-- **Next Track Buffer:** Song Info displays the upcoming track's buffer progress and size when available.
-- **Multi-Source Lyrics Priority:** Multi-provider lyric fallback (synced karaoke, romanization, translation).
-
-- **Extension Resolution.** MusicKioku checks eligible sources before fetching extra metadata and shares identical catalog lookups that are already in progress. Strict FLAC downloads never fall back to lossy audio. See [source selection](docs/architecture/EXTENSIONS.md#source-selection).
-
-### 🧩 5. Extension Repo Store & Security Hygiene
-
-New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nuvola** second, both enabled. Reorder them in **Settings → Extensions → Priority & extensions**. Smart Priority can adjust which source is tried first. The built-in Store lists only these two extensions. You can still install other extensions manually or from custom repositories.
-
-- **Direct Git Import:** Add third-party adapters using **GitHub / GitLab / Codeberg** repository URLs, adjust source priority order, and complete optional WebView2 verifications cleanly.
-- **Local Vault Storage:** Account sessions (`SAPISID` / Spotify `sp_dc`) use Windows Credential Manager or the OS keyring. On Unix-like systems, an owner-only local file may be used if the keyring is unavailable. Extension settings remain in local `storage.json`.
-
-<details>
-<summary><b>🎨 Additional Features</b></summary>
-
-- **30 Built-in Themes:** Adapted from Better Lyrics community presets (Apple Music, Material 3, Spicy, Spinning Record, reCover, Fluent, Classic, custom `theme.conf` / Windows 11 Mica & Acrylic).
-- **Karaoke Lyrics:** Word-by-word timing, multi-provider fallback, romanization, and translations.
-- **Listen Together:** Listen in sync with up to 16 people per room.
-- **Desktop integration.** Use Discord Rich Presence, Last.fm and ListenBrainz scrobbling, system media controls, global hotkeys, the tray and the mini player. Toggle music videos or skip segments with SponsorBlock.
-- **Personalization.** Choose from 10 app icons and 21 interface languages.
-
-</details>
+Keep your YouTube Music and Spotify libraries separate while using the same player, queue controls and audio settings. Switch services from the sidebar, choose a mix, then open **Song Info** to see what reaches your output device.
 
 ---
 
@@ -158,77 +96,144 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 
 ---
 
+## ✨ Features
+
+| Feature | What you can do |
+| --- | --- |
+| 🎵 **YouTube Music & Spotify** | Search, play radio and manage playlists in the active service. Access your uploads on YouTube Music and liked songs on Spotify. |
+| 🎧 **Bit-Perfect** | Bypass audio effects and software volume. Sample-rate matching depends on the device and OS. Check the actual output in Song Info. |
+| 💿 **Lossless FLAC & Hi-Res** | Stream or download FLAC when a source offers it. Check the codec, bit depth and sample rate, or switch sources during playback. |
+| 🔀 **[AutoMix](docs/architecture/AUDIO_ENGINE.md#automix) & queue** | Blend tracks with AutoMix or set a 1–12 second crossfade. Build Up Next by artist, album, mood or genre. |
+| ⚡ **Full Buffer & preloading** | Preload the next track while the current one plays. Cache up to 256 MiB per track in RAM, keep downloading while paused and seek within cached audio. |
+| 🎤 **Lyrics** | Follow synchronized lyrics word by word, with romanization and translations when available. |
+| 🎨 **Personalization** | Choose from 30 themes and 10 app icons, or customize your theme with `theme.conf`. |
+| 🖥️ **Desktop controls** | Use global shortcuts, media keys and the mini player. Connect Discord, Last.fm or ListenBrainz. |
+| 👥 **Listen Together** | Listen in sync with up to 16 people per room. |
+
+<details>
+<summary>🌐 21 interface languages and regional variants</summary>
+
+English · Español · Deutsch · 日本語 · Français · Português (Brasil) · Português (Portugal) · Русский · Italiano · Nederlands · Polski · Українська · Türkçe · العربية · हिन्दी · Bahasa Indonesia · Tiếng Việt · ไทย · 한국어 · 简体中文 · 繁體中文
+
+</details>
+
+<details>
+<summary>⚡ How buffering works</summary>
+
+Playback starts with one second of decoded audio, or less for shorter tracks. MusicKioku targets a ten-second reserve before prioritizing background work. Larger seekable tracks use a moving window.
+
+- **Full Buffer** keeps up to 256 MiB per track across formats. Downloads continue while paused. Up to 6 workers handle independent ranges or segments. A sequential HTTP 200 transfer uses one response. Seeking within retained data avoids another download.
+
+See the [audio engine](docs/architecture/AUDIO_ENGINE.md#transfer-policy).
+
+</details>
+
+---
+
+## 📥 Downloads
+
+Choose your processor and package. Use **Install** for a regular installation or **Portable** to keep your profile beside the executable.
+
+| Platform | Processor | Install | Portable |
+| --- | --- | --- | --- |
+| Windows | x64 | [Exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | [Zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) |
+| Linux | x64 | [Deb](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_amd64.deb) | [Tar.gz](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable-linux-x86_64.tar.gz) |
+| Linux | ARM64 | [Deb](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_arm64.deb) | [Tar.gz](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable-linux-aarch64.tar.gz) |
+| macOS | Apple Silicon & Intel | [Universal Dmg](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-macOS.dmg) | — |
+
+[Source code](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) · [SHA-256 checksums](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt)
+
+[Latest release by Akai-Sin](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) · [Installation and updates](#installation)
+
+---
+
+## 💻 System Requirements
+
+- **Windows x64** · WebView2 Runtime for embedded sign-in.
+- **Linux x64 or ARM64** · Packages target Ubuntu 24.04. Portable builds also require system libraries including GTK 3, WebKitGTK 4.1 and ALSA. See the included `README.txt`.
+- **macOS** · One Universal DMG for Apple Silicon and Intel. The build targets macOS 12.0.
+
+Package checks include launch tests on Linux and macOS runners. Sign-in, playback and device switching on physical hardware still need [manual verification](docs/development/PROGRESS.md).
+
+---
+
+## 🚀 Getting Started
+
+1. [Install MusicKioku](#installation). New profiles start at **100% volume**. Lower your device volume before playing.
+2. Select **YouTube Music** or **Spotify** in the sidebar and sign in to access your library.
+3. Open **Settings → Extensions** to review the enabled sources. Search for a track, play it and open **Song Info** to check the active source and buffer.
+
+---
+
 ## Installation
 
-📥 Download the package for your platform from **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Check that the release shows `Akai-Sin` as the author and carries the **Latest** label.
+📦 Verify the package against `SHA256SUMS.txt` from the same release before opening it. If the values differ, stop. See instructions for [Windows](docs/SECURITY.md#checking-windows-downloads) or [Linux and macOS](docs/SECURITY.md#checking-linux-and-macos-downloads).
 
-- 🪟 **Windows Installer (`MusicKioku-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\MusicKioku\data`.
-- 📦 **Windows Portable (`MusicKioku-Portable.zip`):** Extract anywhere and run `MusicKioku.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
-- 🗂️ **Source Code (`MusicKioku-Source.zip`):** Source snapshot at build time. Later documentation changes appear on `main`.
-- 🛡️ **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for all packages and the source ZIP.
+- 🪟 **Windows x64** · Run `MusicKioku-Setup.exe` for a per-user install, or extract `MusicKioku-Portable.zip` and run `MusicKioku.exe`.
+- 🐧 **Linux** · Run `sudo apt install ./MusicKioku_amd64.deb` on x64 or `sudo apt install ./MusicKioku_arm64.deb` on ARM64.
+- 📦 **Linux portable** · Extract `MusicKioku-Portable-linux-x86_64.tar.gz` (x64) or `MusicKioku-Portable-linux-aarch64.tar.gz` (ARM64). Follow `README.txt` and run `./musickioku`.
+- 🍎 **macOS** · Open `MusicKioku-macOS.dmg` on Apple Silicon or Intel and drag MusicKioku.app to Applications. The app is ad-hoc signed and has no Apple notarization. Gatekeeper may block launch.
 
-🐧 **Linux** (tested on Ubuntu 24.04) — install with `sudo apt install ./MusicKioku_amd64.deb` on x64 or use `MusicKioku_arm64.deb` on ARM64. For portable use, extract `MusicKioku-Portable-linux-x86_64.tar.gz` for x64 or `MusicKioku-Portable-linux-aarch64.tar.gz` for ARM64, install the dependencies in README.txt and run `./musickioku` from the extracted folder.
+**Manual updates.** Close MusicKioku and [back up your profile](docs/operations/ENVIRONMENT.md#profile-location-and-backup) before replacing files. Windows installs under `%LOCALAPPDATA%\MusicKioku` and keeps profiles in `%APPDATA%\MusicKioku\data`. Preserve the local `data` folder for portable builds.
 
-🍎 **macOS** — open `MusicKioku-macOS.dmg` on either Apple Silicon or Intel and drag MusicKioku.app to Applications. The app has an ad-hoc signature without Apple notarization. Gatekeeper may block launch. [Verify your download](docs/SECURITY.md#checking-linux-and-macos-downloads).
-
----
-
-## 🪟 Windows profiles and updates
-
-Pixel Midnight Memory is the default app icon. Upgrades preserve your choice in **Settings → App icon**. The sidebar and the icons embedded in the application and installer files keep the pixel cat.
-
-The installer uses `%LOCALAPPDATA%\MusicKioku` for the default installation and `%APPDATA%\MusicKioku\data` for the installed profile. Setup attempts to correct the spelling of existing lowercase default folders in place. Portable profiles keep their local `data` folder.
-
-New profiles start at 100% volume. Upgrades keep the saved level. All extensions send notices to the extension log without showing pop-ups, including messages during playback and background checks. Interactive sign-in windows can still open when requested.
-
-Back up your profile and close MusicKioku before updating manually. [Check the installer’s SHA-256](docs/SECURITY.md#checking-windows-downloads) against its entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the installer. See the [verification record](docs/development/PROGRESS.md) and [release archive](docs/STATUS.md).
+`MusicKioku-Source.zip` contains the source at build time. Later documentation edits appear on `main`.
 
 ---
 
-## 🔧 Building from Source
+## 🧩 Extensions
 
-Use a Git checkout with the [Windows GNU toolchain and MSYS2 UCRT64](docs/operations/ENVIRONMENT.md). Run these commands from the repository root.
+New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nuvola** second, both enabled. The built-in store lists these two third-party extensions.
 
-Run `cargo xtask check-docs` to check documentation and `cargo test --locked --manifest-path xtask/Cargo.toml` to test the [Rust maintenance tools](docs/operations/BUILD.md#rust-maintenance-tools).
+- [Lossless FLAC](https://github.com/vtungo7/ytm-rs-extensions/tree/c349ad06f6fbdfb402e5714dcc324d4505924387/extensions/audio.lossless.flac) by **Lossless Audio** looks for lossless streams and downloads, including Hi-Res when available.
+- [Aura Eclipse · Nuvola](https://github.com/vtungo7/ytm-rs-extensions/tree/c349ad06f6fbdfb402e5714dcc324d4505924387/extensions/aura.eclipse.tigro) by **kekkox88** coordinates multiple sources, including FLAC and lower-bandwidth playback options.
 
-```powershell
-$env:MSYS_BIN = "C:\msys64\ucrt64\bin"
-$env:PATH = "$env:MSYS_BIN;$env:PATH"
-cargo test --locked
-if ($LASTEXITCODE) { throw "Tests failed" }
-cargo fetch --locked --manifest-path installer_win/Cargo.toml
-if ($LASTEXITCODE) { throw "Installer dependencies unavailable" }
-.\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN
-```
+Reorder sources under **Settings → Extensions → Priority & extensions**. Smart Priority may try another source first. You can also install trusted extensions manually or from custom Git repositories.
 
-The [packaging script](scripts/package-win.ps1) writes the installer, portable ZIP and source ZIP to `dist/`. The source archive uses Git HEAD. For a build with starter extensions, follow the [bundling instructions](docs/operations/BUILD.md).
+---
 
-Optional Last.fm support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` at compile time.
+## ❓ FAQ
+
+**Why does a track play in AAC or Opus?** A source may have no FLAC match. Playback can fall back according to your settings. A FLAC download never substitutes a lossy file.
+
+**Why does Song Info show “Shared rate + DSP bypass”?** Effects are bypassed, but the output rate has not matched the track. Check your device’s supported sample rates.
+
+**Why is the next track still loading?** With preloading enabled, the player fills the current track’s reserve first. Changing the queue or source can discard an obsolete preload.
 
 ---
 
 ## 🔒 Privacy & Security
 
-- **No telemetry, analytics, or bundled personal accounts.**
-- Sign-in cookies (Google / Spotify `sp_dc`) use the OS credential store (Windows Credential Manager / Keychain / Keyring); Unix-like systems can fall back to an unencrypted owner-only file (permissions `0600`).
-- Personal runtime folders (`data/`, `webview*`, `storage.json`, `*.log`) and release binaries are excluded by [`.gitignore`](.gitignore).
-- Read more in [`PRIVACY.md`](docs/legal/PRIVACY.md) and [`SECURITY.md`](docs/SECURITY.md).
+MusicKioku includes no analytics or telemetry. Sign-in sessions use the operating system’s credential store when available. On Unix-like systems, the fallback can be an unencrypted file readable only by its owner. Keep profiles, logs and extension settings private.
+
+[Privacy policy](docs/legal/PRIVACY.md) · [Security and reporting](docs/SECURITY.md)
+
+---
+
+## 🔧 Building from Source
+
+Use stable Rust and the checked-in lockfiles. Follow the [environment guide](docs/operations/ENVIRONMENT.md) and select your build instructions.
+
+- [Windows x64](docs/operations/BUILD.md#windows-x64-build) · GNU Rust toolchain and MSYS2 UCRT64.
+- [Linux and macOS](docs/operations/BUILD.md#linux-and-macos) · Ubuntu development libraries or Xcode command line tools.
+
+Optional Last.fm integration reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` at compile time. Keep both private.
+
+---
+
+## 📚 Documentation
+
+[Playback and controls](docs/product/BEHAVIOR.md) · [Audio engine](docs/architecture/AUDIO_ENGINE.md) · [Source selection](docs/architecture/EXTENSIONS.md#source-selection) · [Known issues](docs/development/KNOWN_ISSUES.md) · [Changelog](docs/development/CHANGELOG.md)
 
 ---
 
 ## 🤝 Contributing & Translating
 
-Start with the [desktop documentation map](AGENTS.md), [development workflow](docs/agent/WORKFLOW.md) or [release history](docs/development/CHANGELOG.md).
-
-- See [`CONTRIBUTING.md`](docs/CONTRIBUTING.md) for PR rules, local checks (`cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`), and coding style.
-- See [`TRANSLATING.md`](docs/development/TRANSLATING.md) for adding or updating Fluent translations in [`locales/`](locales/).
+For code changes, start with the [contribution guide](docs/CONTRIBUTING.md) and [tests](docs/operations/TESTING.md). To improve an interface language, follow the [translation guide](docs/development/TRANSLATING.md).
 
 ---
 
 ## 📜 License & Acknowledgements
 
-Licensed under **[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE)**.
+MusicKioku is licensed under [GPL-3.0-only](LICENSE). See [NOTICE.md](docs/legal/NOTICE.md) for upstream projects and credits.
 
-- **Copyright and attribution:** See [`NOTICE.md`](docs/legal/NOTICE.md).
-- **Core Stack:** [egui / eframe](https://github.com/emilk/egui), [rodio](https://github.com/RustAudio/rodio), [Symphonia](https://github.com/pdeljanov/Symphonia), [rquickjs](https://github.com/DelSkayn/rquickjs), [wry](https://github.com/tauri-apps/wry), [yt-dlp/ejs](https://github.com/yt-dlp/ejs), [SongRec](https://github.com/marin-m/SongRec), and Better Lyrics themes & providers.
-- **License Disclaimer:** This software is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify.
+MusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify.
