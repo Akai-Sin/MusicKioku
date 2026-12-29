@@ -70,12 +70,13 @@ For [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27), trace `TrackDecode
 
 ## Documentation checks
 
-Run `cargo xtask check-docs` at the repository root. The [checker](../../xtask/src/docs.rs) reads both root guides and Markdown under `docs/` and `.agents/skills/`. It checks headings, fences, local links, image paths, the 4/7/8/6 routing inventory and required progress fields. Check the [PR handoff](../agent/WORKFLOW.md#pr-handoff) separately.
+Run `cargo xtask check-docs` at the repository root. The [checker](../../xtask/src/docs.rs) reads both root guides and Markdown under `docs/` and `.agents/skills/`. It checks headings, fences, local links, image paths, the 4/7/8/6 routing inventory and required progress fields. Run `cargo test --locked --manifest-path xtask/Cargo.toml` for label capitalization, CPU mapping, republishing and negative cases. Compare the actual GitHub release separately because offline checks validate the template. Check the [PR handoff](../agent/WORKFLOW.md#pr-handoff) separately.
 
 The [consistency checks](../../xtask/src/docs/consistency.rs) compare selected current claims. Use the following evidence when resolving a diagnostic.
 
 | Area | Compare |
 | --- | --- |
+| [Desktop distribution](../../xtask/src/docs/consistency/distribution.rs) | Match the release guide to generated Downloads, the verified asset list to both installation guides and the download count to requirements. Compare the native runner matrix with the environment table and the locked installer fetch in BUILD with both workflows. |
 | [Transfer policy](../architecture/AUDIO_ENGINE.md#transfer-policy) | Per-track and combined limits, both README languages, format scope, pause, preload and oversize behavior. Check block sizes, workers, reserve, retention and batching against [stream constants](../../src/stream.rs). |
 | [Bundled extensions](../architecture/EXTENSIONS.md#bundled-pair) | Default order and enablement across product guidance and both READMEs. Compare [build versions](BUILD.md) with the [pinned pair](../../scripts/default-extensions.json). |
 | [Search selection](../architecture/UI_UX.md#search-selection) | Top search field, cover color and missing-art fallback against [expected behavior](../product/BEHAVIOR.md). |

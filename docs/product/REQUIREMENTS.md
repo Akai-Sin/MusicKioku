@@ -11,8 +11,8 @@ MusicKioku brings YouTube Music and Spotify into a native desktop player. The [f
 | Search | Keep selected text legible as artwork changes without restyling the field or other inputs. | [Selection](../architecture/UI_UX.md#search-selection) |
 | Bundled sources | Offer only Lossless FLAC and Aura Eclipse · Nuvola by default, enabled in that order. Preserve user priorities and custom installation. | [Bundled pair](../architecture/EXTENSIONS.md#bundled-pair) |
 | Lossless | Keep strict FLAC downloads lossless even when playback permits a lossy fallback. | [Extensions](../architecture/EXTENSIONS.md) |
-| Installation | Preserve existing profiles and user settings through Windows upgrades. Portable data stays local. | [Behavior](BEHAVIOR.md) |
-| Distribution | Keep the stable `MusicKioku` tag, four version-free downloads and `Akai-Sin` as the release author. | [Release checks](../operations/RELEASE.md) |
+| Installation | Preserve existing profiles and user settings through Windows upgrades. Keep Windows and Linux portable data local. Offer Linux x64 and ARM64 DEB and tar.gz packages and a single macOS Universal DMG for Intel and Apple Silicon. | [Behavior](BEHAVIOR.md) |
+| Distribution | Keep the stable `MusicKioku` tag, 9 version-free downloads (seven application packages, source and checksums) and `Akai-Sin` as the release author. | [Release checks](../operations/RELEASE.md) |
 | Privacy | Keep credentials, personal data and extension state out of source archives and reports. | [Security](../architecture/SECURITY.md) |
 
 Run the relevant [checks](../operations/TESTING.md) on the affected platforms. The [roadmap](ROADMAP.md) separates delivered behavior from future work.

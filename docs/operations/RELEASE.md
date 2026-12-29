@@ -32,9 +32,20 @@ Compare the icon resources in both Windows executables with the [default ICO](..
 
 ## Public description
 
-Keep the introduction and the Features, Downloads, Installation and License sections on first publication, updates and retries. Omit the “What’s new” section and comparison links. Group packages into four platform and processor rows with source and checksum links below. Check that all nine downloads work and the attribution link points to [NOTICE.md](../legal/NOTICE.md). Keep build references in [progress](../development/PROGRESS.md).
+Keep the introduction and the Features, Downloads, Installation and License sections on first publication, updates and retries. Omit the “What’s new” section and comparison links. Use the [Downloads table](#downloads) verbatim, including the labels Exe, Zip, Deb, Tar.gz and Universal Dmg. The four rows cover seven application packages. Keep the source and checksum links below the table. Check that all nine downloads work and the attribution link points to [NOTICE.md](../legal/NOTICE.md). Keep build references in [progress](../development/PROGRESS.md).
 
 The publisher retires the four #24 Mac assets only after verifying the new tag, notes and public digests. It checks the old IDs and hashes before removal and rejects unexpected files. Verify that the final set contains one `MusicKioku-macOS.dmg` and no architecture-specific Mac downloads.
+
+## Downloads
+
+| Platform | Processor | Install | Portable |
+| --- | --- | --- | --- |
+| Windows | x64 | [Exe](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe) | [Zip](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable.zip) |
+| Linux | x64 | [Deb](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_amd64.deb) | [Tar.gz](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable-linux-x86_64.tar.gz) |
+| Linux | ARM64 | [Deb](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_arm64.deb) | [Tar.gz](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Portable-linux-aarch64.tar.gz) |
+| macOS | Apple Silicon & Intel | [Universal Dmg](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-macOS.dmg) | — |
+
+[Source code](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Source.zip) · [SHA-256 checksums](https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/SHA256SUMS.txt)
 
 ## Recovery and rollback
 

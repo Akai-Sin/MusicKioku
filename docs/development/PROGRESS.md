@@ -2,14 +2,20 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `483745e40073592f906cb76722865e8f0da5e87c`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/483745e40073592f906cb76722865e8f0da5e87c...main).
-- **Release** [Release #25](#release-25) is public under Akai-Sin.
-- **CI** [CI #136](https://github.com/Akai-Sin/MusicKioku/actions/runs/52457837539) passed documentation and all three platform jobs. Main skips PR previews.
-- **Completed** [PR #34](https://github.com/Akai-Sin/MusicKioku/pull/34) replaced four Mac packages with a single Universal DMG.
-- **Review** Build, CI, test, release and installation guides agree on one shared Mac image and nine files.
+- **Main SHA** verified before this record: `1864ac3e647b1bee906ce43018eca00ad6bb75b7`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/1864ac3e647b1bee906ce43018eca00ad6bb75b7...main).
+- **Release** [Release #25](#release-25) remains public under Akai-Sin. No new binaries were published.
+- **CI** [CI #139](https://github.com/Akai-Sin/MusicKioku/actions/runs/52469815202) passed on all three platforms. Main skips PR previews.
+- **Completed** [PR #35](https://github.com/Akai-Sin/MusicKioku/pull/35) aligned generated download labels with the public release and locked Windows installer dependencies.
+- **Review** [Distribution checks](../operations/TESTING.md#documentation-checks) now cover release links, filenames, native targets and installer fetches. The release guide, product pages, both installation guides and CI instructions agree. The existing release verification procedure still applies. Playback and extension behavior did not change.
 - **Missing checks** Physical playback, account flows and repeatable provider latency measurements.
 - **Blockers** macOS builds are ad-hoc signed. Gatekeeper may block launch without notarization.
 - **Next action** See [tasks](TASKS.md) for manual checks.
+
+## Distribution verification
+
+[CI #138](https://github.com/Akai-Sin/MusicKioku/actions/runs/52463348726) tested `8f4b4a8c1529da5fddf6d1aa6e2b28e4c41e578b`. Ubuntu passed 960 application tests, Windows 961 and macOS 954. Each skipped 48 and passed all 21 tool tests. Four installer tests passed. The pending Downloads section warning is resolved by this documentation update.
+
+[Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/52463348726/artifacts/18123690473) used extensions `c349ad06f6fbdfb402e5714dcc324d4505924387`. Verified archive, x64 PE, payload and checksums. Setup SHA-256 `bbd0845768b1d1b8d89611bc6a4dc6831d6e14537c4a1635a2048535b5bb76a8`. No physical installation test.
 
 ## Release 25
 

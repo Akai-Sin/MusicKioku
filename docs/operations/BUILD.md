@@ -18,6 +18,8 @@ if ($LASTEXITCODE) { throw "Installer dependencies unavailable" }
 .\scripts\package-win.ps1 -MsysBin $env:MSYS_BIN
 ```
 
+Run the installer fetch with `--locked` in local builds, CI previews and release builds. Installer tests and compilation use `--locked --offline`. A missing cached crate requires another locked fetch. Review a stale lockfile before changing it.
+
 The local command omits starter extensions. For a bundled build, use the `vtungo7/ytm-rs-extensions` checkout at the exact revision in [release.yml](../../.github/workflows/release.yml) under `_exts`. Compare `git -C _exts rev-parse HEAD` with the pin and add `-ExtensionsDir "_exts\extensions"` to the packaging command.
 
 Run [the staging helper](../../xtask/src/bundle.rs) through the platform scripts with Cargo and stable Rust. It checks [baseline hashes and versions](../../scripts/default-extensions.json) for Lossless FLAC 1.1.1 and Aura Eclipse · Nuvola 6.0.9. Each directory must contain exactly `manifest.json` and `main.js`. Use the pinned Windows CRLF checkout or Unix LF checkout. Unix conversion is in memory for comparison only. Stage into empty directories. A mismatch stops packaging.

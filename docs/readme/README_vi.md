@@ -164,7 +164,7 @@ Tải gói tương ứng với hệ điều hành tại **[MusicKioku](https://g
 - **Mã nguồn (`MusicKioku-Source.zip`):** Mã nguồn tại thời điểm đóng gói. Các cập nhật tài liệu sau đó nằm trên `main`.
 - **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Mã SHA-256 của tất cả gói ứng dụng và mã nguồn.
 
-**Linux** (đã kiểm tra trên Ubuntu 24.04) — chạy `sudo apt install ./MusicKioku_amd64.deb` trên x64 hoặc thay tên tệp bằng `MusicKioku_arm64.deb` trên ARM64. Với bản portable, giải nén gói tar.gz tương ứng `x86_64` hoặc `aarch64`, cài các thư viện trong README.txt rồi chạy `./musickioku` trong thư mục vừa giải nén.
+**Linux** (đã kiểm tra trên Ubuntu 24.04) — chạy `sudo apt install ./MusicKioku_amd64.deb` trên x64 hoặc thay tên tệp bằng `MusicKioku_arm64.deb` trên ARM64. Với bản portable, giải nén `MusicKioku-Portable-linux-x86_64.tar.gz` cho x64 hoặc `MusicKioku-Portable-linux-aarch64.tar.gz` cho ARM64, cài các thư viện trong README.txt rồi chạy `./musickioku` trong thư mục vừa giải nén.
 
 **macOS** — dùng chung `MusicKioku-macOS.dmg` cho Apple Silicon và Intel. Mở tệp DMG rồi kéo MusicKioku.app vào Applications. Ứng dụng dùng chữ ký cục bộ và chưa được Apple công chứng. Gatekeeper có thể chặn khi mở. [Kiểm tra tệp tải về](../SECURITY.md#checking-linux-and-macos-downloads).
 

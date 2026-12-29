@@ -5,8 +5,23 @@ Use a Git checkout at the intended revision. Run commands from the repository ro
 | Target | Setup |
 | --- | --- |
 | Windows x64 packages | Rust `stable-x86_64-pc-windows-gnu`, PowerShell, MSYS2 UCRT64 with `mingw-w64-ucrt-x86_64-gcc` and `mingw-w64-ucrt-x86_64-pkg-config`. Put the UCRT64 bin directory first on PATH. |
-| Ubuntu 22.04 | Install `libasound2-dev libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev libdbus-1-dev` and use stable Rust for offline publisher tests. |
-| macOS | Match the stable Rust toolchain and runner in [CI](../../.github/workflows/ci.yml). |
+| Ubuntu 22.04 (application tests) | Install `libasound2-dev libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev libdbus-1-dev` and use stable Rust for offline publisher tests. |
+| macOS (application tests) | Match the stable Rust toolchain and runner in [CI](../../.github/workflows/ci.yml). |
+
+## Native release runners
+
+[Package builds](../../.github/workflows/unix.yml) use the following native targets. Both Mac runners test the same signed Universal disk image after assembly.
+
+| Platform | Architecture | Runner | Output |
+| --- | --- | --- | --- |
+| linux | `x86_64` | `ubuntu-24.04` | amd64 DEB and x86_64 portable archive |
+| linux | `aarch64` | `ubuntu-24.04-arm` | arm64 DEB and aarch64 portable archive |
+| macos | `arm64` | `macos-15` | Apple Silicon executable for the shared DMG |
+| macos | `x86_64` | `macos-15-intel` | Intel executable for the shared DMG |
+
+On Ubuntu 24.04 use the development libraries above plus `xvfb xauth libgl1-mesa-dri libxkbcommon-x11-0` for the X11 launch check. Install `dpkg-deb` via the dpkg package. On macOS use Xcode command line tools and the system utilities lipo, codesign, ditto, iconutil and hdiutil. Set `MACOSX_DEPLOYMENT_TARGET=12.0` for both slices. Native jobs use thin LTO and eight codegen units. See [build instructions](BUILD.md#linux-and-macos).
+
+## Checkout checks
 
 Check `git status --short`, `git rev-parse HEAD`, `rustc -Vv` and `cargo -V`. On Windows confirm the GNU host and check `Get-Command gcc`. Optional Last.fm credentials are described in [README](../../README.md#building-from-source). Keep their values private. Continue with [tests](TESTING.md) or [packaging](BUILD.md).
 

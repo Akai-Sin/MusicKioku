@@ -167,7 +167,7 @@ Download the package for your platform from **[MusicKioku](https://github.com/Ak
 - **Source Code (`MusicKioku-Source.zip`):** Source snapshot at build time. Later documentation changes appear on `main`.
 - **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for all packages and the source ZIP.
 
-**Linux** (tested on Ubuntu 24.04) — install with `sudo apt install ./MusicKioku_amd64.deb` on x64 or use `MusicKioku_arm64.deb` on ARM64. For portable use, extract the matching `x86_64` or `aarch64` tar.gz, install the dependencies in README.txt and run `./musickioku` from the extracted folder.
+**Linux** (tested on Ubuntu 24.04) — install with `sudo apt install ./MusicKioku_amd64.deb` on x64 or use `MusicKioku_arm64.deb` on ARM64. For portable use, extract `MusicKioku-Portable-linux-x86_64.tar.gz` for x64 or `MusicKioku-Portable-linux-aarch64.tar.gz` for ARM64, install the dependencies in README.txt and run `./musickioku` from the extracted folder.
 
 **macOS** — open `MusicKioku-macOS.dmg` on either Apple Silicon or Intel and drag MusicKioku.app to Applications. The app has an ad-hoc signature without Apple notarization. Gatekeeper may block launch. [Verify your download](docs/SECURITY.md#checking-linux-and-macos-downloads).
 

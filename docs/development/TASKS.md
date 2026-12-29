@@ -10,6 +10,8 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 ## Completed
 
+- [PR #35](https://github.com/Akai-Sin/MusicKioku/pull/35) merged at `1864ac3e647b1bee906ce43018eca00ad6bb75b7`. [CI #139](https://github.com/Akai-Sin/MusicKioku/actions/runs/52469815202) passed. [Preview and distribution verification](PROGRESS.md#distribution-verification) covers the locked installer, download labels and documentation checks. Release #25 unchanged.
+
 - [PR #34](https://github.com/Akai-Sin/MusicKioku/pull/34) merged at `483745e40073592f906cb76722865e8f0da5e87c`. [CI #136](https://github.com/Akai-Sin/MusicKioku/actions/runs/52457837539) passed. [Release #25](https://github.com/Akai-Sin/MusicKioku/actions/runs/52458633205) verified the Universal DMG on Intel and Apple Silicon and retired four Mac packages. See [checksums](PROGRESS.md#release-25). Physical playback and Apple notarization remain open.
 
 - [PR #33](https://github.com/Akai-Sin/MusicKioku/pull/33) merged at `72388963e09e62afe84d0ca355b273767d7ef82a`. [CI #133](https://github.com/Akai-Sin/MusicKioku/actions/runs/52443717601) passed after the [preview fixes](PROGRESS.md#release-24) in CI #131–132. [Release #24](https://github.com/Akai-Sin/MusicKioku/actions/runs/52444509738) published eight native packages and preserved both Windows binaries. See [checksums](PROGRESS.md#release-24). Apple notarization remains unavailable.

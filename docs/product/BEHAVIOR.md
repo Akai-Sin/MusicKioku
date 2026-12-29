@@ -5,6 +5,8 @@
 | First launch with a new profile | Volume starts at 100%. |
 | Upgrade with a saved volume | The saved value wins, including a muted or low level. |
 | Windows setup | The default install directory is `%LOCALAPPDATA%\MusicKioku`. The installed profile uses `%APPDATA%\MusicKioku\data`. Setup attempts to correct lowercase default folder names in place. |
+| Linux installation | Use the DEB for the matching CPU or extract the matching portable tar.gz and install runtime libraries as described in README.txt. |
+| macOS installation | Copy MusicKioku.app from the same Universal DMG on Intel or Apple Silicon. See [Gatekeeper limitations](../development/KNOWN_ISSUES.md). |
 | Switch services | The expanded header stays the same: the mascot is painted three logical points above its original layout position to align optically with the wordmark. Clicking the unchanged cat or MusicKioku hit target opens the selected service’s home. |
 | Change the app icon | The window and tray use the selected icon. The sidebar and embedded Windows executable icons retain Pixel Midnight Memory. |
 | Portable launch | The application keeps its local `data` folder. |
