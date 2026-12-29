@@ -34,54 +34,54 @@
 
 ---
 
-## Table of Contents
+## 📑 Table of Contents
 
-- [Feature Overview](#feature-overview)
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Installation](#installation)
-- [Windows profiles and updates](#windows-profiles-and-updates)
-- [Building from Source](#building-from-source)
-- [Privacy &amp; Security](#privacy--security)
-- [Contributing &amp; Translating](#contributing--translating)
-- [License &amp; Acknowledgements](#license--acknowledgements)
+- [🌟 Feature Overview](#feature-overview)
+- [✨ Features](#features)
+- [📸 Screenshots](#screenshots)
+- [📥 Installation](#installation)
+- [🪟 Windows profiles and updates](#windows-profiles-and-updates)
+- [🔧 Building from Source](#building-from-source)
+- [🔒 Privacy &amp; Security](#privacy--security)
+- [🤝 Contributing &amp; Translating](#contributing--translating)
+- [📜 License &amp; Acknowledgements](#license--acknowledgements)
 
 ---
 
-## Feature Overview
+## 🌟 Feature Overview
 
 | Capability | Description |
 | --- | --- |
-| Native Rust UI & Audio (`egui` + `rodio`) | Native desktop application, no Electron |
-| YouTube Music Feed, Library, Uploads & Radio | Native integration |
-| **Dual-Platform Workspace (`YouTube \| Spotify`)** | Native **Spotify Home, Library, Search, Likes, Playlists & Radio** |
-| **Spotify Next-Track Recommendations** | Automatic **Spotify Radio / Mix continuation** from Search & Home |
-| **In-Queue Mix Modes** | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
-| **Bit-Perfect Audio Mode** | Full **DSP bypass + hardware sample-rate matching** telemetry |
-| **Spotify-Style AutoMix & Crossfade** | **AutoMix** (BPM onset estimate, `-46 dB` intro skip, cosine equal-power & **140 Hz DJ bass-swap**) + linear Crossfade |
-| **Lossless FLAC Stream & Download Bridge** | Multi-source lossless resolution, container-verified **`.flac` downloads** & live stream switching |
-| **Song Info Stream Inspector** | Live **codec, bit depth, sample rate, routing mode, buffer progress & Bit-Perfect/AutoMix specs** |
-| **Extension Repo Store** | Import community extensions via **GitHub / GitLab / Codeberg** URLs + source priority routing |
-| **Adaptive Next-Track Preloading** | Full next-track preloading when feasible, playback priority & advance extension source resolution |
+| 🦀 Native Rust UI & Audio (`egui` + `rodio`) | Native desktop application, no Electron |
+| 📺 YouTube Music Feed, Library, Uploads & Radio | Native integration |
+| 🎵 **Dual-Platform Workspace (`YouTube \| Spotify`)** | Native **Spotify Home, Library, Search, Likes, Playlists & Radio** |
+| 📻 **Spotify Next-Track Recommendations** | Automatic **Spotify Radio / Mix continuation** from Search & Home |
+| 🔀 **In-Queue Mix Modes** | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
+| 🎧 **Bit-Perfect Audio Mode** | Full **DSP bypass + hardware sample-rate matching** telemetry |
+| 🎚️ **Spotify-Style AutoMix & Crossfade** | **AutoMix** (BPM onset estimate, `-46 dB` intro skip, cosine equal-power & **140 Hz DJ bass-swap**) + linear Crossfade |
+| 💿 **Lossless FLAC Stream & Download Bridge** | Multi-source lossless resolution, container-verified **`.flac` downloads** & live stream switching |
+| 🔎 **Song Info Stream Inspector** | Live **codec, bit depth, sample rate, routing mode, buffer progress & Bit-Perfect/AutoMix specs** |
+| 🧩 **Extension Repo Store** | Import community extensions via **GitHub / GitLab / Codeberg** URLs + source priority routing |
+| ⚡ **Adaptive Next-Track Preloading** | Full next-track preloading when feasible, playback priority & advance extension source resolution |
 
 ---
 
-## Features
+## ✨ Features
 
-### 1. Dual-Platform Music Workspace (YouTube Music + Spotify)
+### 🎵 1. Dual-Platform Music Workspace (YouTube Music + Spotify)
 - **Sidebar header.** The expanded sidebar keeps the optically centered pixel cat and MusicKioku name above the YouTube and Spotify buttons. Select the cat or name to return to the active service’s home page.
 - **Instant Workspace Switcher (`YouTube | Spotify`):** Dedicated home feed, library, search results, heart/like state, and playlists for each platform—search and interactions stay strictly scoped to the active service.
 - **Native Spotify Integration:** Browse Spotify Home recommendations, manage your Library and Liked Songs, view Artist Top Tracks & Related Artists, create Spotify playlists directly in-app, and display your signed-in Spotify avatar badge.
 - **Spotify-Style Autoplay & Radio:** Playing a single track from Spotify Search or Spotify Home automatically populates **Up Next** with similar recommended tracks via Spotify Radio / Pathfinder instead of trapping the queue inside search results.
 
-### 2. Interactive Queue Mix Modes (`Up Next`)
+### 🔀 2. Interactive Queue Mix Modes (`Up Next`)
 Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **Spotify**:
 - **Similar** · **AI Mix** · **Artist** · **Album**
 - **Mood Presets:** `Chill`, `Energy`, `Focus`, `Late Night`, `Melancholic`, `Workout`, `Romance`, `Party`
 - **Genre Presets:** `Pop`, `V-Pop`, `Ballad`, `Indie`, `R&B`, `Hip-Hop`, `EDM`, `Lo-Fi`, `Rock`, `Jazz`
 - **One-Click Remix:** Refresh upcoming recommendations at any time using your active mix mode.
 
-### 3. Audiophile Playback: Bit-Perfect, AutoMix & Crossfade
+### 🎧 3. Audiophile Playback: Bit-Perfect, AutoMix & Crossfade
 - **Bit-Perfect Mode (`Settings › Sound`):**
   - Bypasses EQ, reverb, stereo crossfeed/balance, limiter, volume normalization, software volume scaling, and pause fades bit-for-bit.
   - Dynamically matches the output device's supported `(channels, sample_rate)` (e.g. `44.1 kHz`, `48 kHz`, Hi-Res DAC rates via WASAPI/CPAL) and recreates the mixer on sample-rate changes without resampling.
@@ -90,7 +90,7 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
   - Estimates tempo via tail onset flux analysis, trims quiet intros (`-46 dB` threshold), blends tracks with an equal-power sine/cosine curve, and performs a **140 Hz dual-band DJ bass-swap** crossover so overlapping low frequencies never clash.
 - **Linear Crossfade (`1–12 s`):** Preserved for classic smooth linear fades on end-of-track or skip (`Handoff`).
 
-### 4. Lossless FLAC Routing, Downloads & Stream Inspector
+### 💿 4. Lossless FLAC Routing, Downloads & Stream Inspector
 - **Live Song Info Dialog:** Inspect active **Codec / Format** (`FLAC`, `Opus`, `AAC`, bit depth, kHz, channels), **Routing Mode & Buffer Mode**, real-time **download buffer bar**, **CDN host**, **resolve latency**, and active **Bit-Perfect / AutoMix** telemetry.
 - **Mid-Playback Stream Switching:** Switch active lossless sources without restarting your session.
 - **True `.flac` Downloads:** Saves resolved lossless audio as verified `.flac` containers with cover art, metadata tags, and synced `.lrc` lyrics embedded (no accidental `.m4a` wrapping when lossless audio is active).
@@ -101,7 +101,7 @@ Switch how **Up Next** mixes tracks on the fly for both **YouTube Music** and **
 
 - **Extension Resolution.** MusicKioku checks eligible sources before fetching extra metadata and shares identical catalog lookups that are already in progress. Strict FLAC downloads never fall back to lossy audio. See [source selection](docs/architecture/EXTENSIONS.md#source-selection).
 
-### 5. Extension Repo Store & Security Hygiene
+### 🧩 5. Extension Repo Store & Security Hygiene
 
 New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nuvola** second, both enabled. Reorder them in **Settings → Extensions → Priority & extensions**. Smart Priority can adjust which source is tried first. The built-in Store lists only these two extensions. You can still install other extensions manually or from custom repositories.
 
@@ -109,7 +109,7 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 - **Local Vault Storage:** Account sessions (`SAPISID` / Spotify `sp_dc`) use Windows Credential Manager or the OS keyring. On Unix-like systems, an owner-only local file may be used if the keyring is unavailable. Extension settings remain in local `storage.json`.
 
 <details>
-<summary><b>Additional Features</b></summary>
+<summary><b>🎨 Additional Features</b></summary>
 
 - **30 Built-in Themes:** Adapted from Better Lyrics community presets (Apple Music, Material 3, Spicy, Spinning Record, reCover, Fluent, Classic, custom `theme.conf` / Windows 11 Mica & Acrylic).
 - **Karaoke Lyrics:** Word-by-word timing, multi-provider fallback, romanization, and translations.
@@ -121,37 +121,37 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 
 ---
 
-## Screenshots
+## 📸 Screenshots
 
 <table>
   <tr>
     <td align="center" width="50%">
       <a href="docs/screenshots/youtube-music-home.png"><img src="docs/screenshots/youtube-music-home.png" alt="YouTube Music Home" width="100%"></a><br>
-      <strong>YouTube Music Home</strong>
+      <strong>📺 YouTube Music Home</strong>
     </td>
     <td align="center" width="50%">
       <a href="docs/screenshots/queue-mix-modes.png"><img src="docs/screenshots/queue-mix-modes.png" alt="Up Next &amp; Mix Modes" width="100%"></a><br>
-      <strong>Up Next &amp; Mix Modes</strong>
+      <strong>🔀 Up Next &amp; Mix Modes</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <a href="docs/screenshots/sound-bit-perfect.png"><img src="docs/screenshots/sound-bit-perfect.png" alt="Bit-Perfect Audio Settings" width="100%"></a><br>
-      <strong>Bit-Perfect Audio Settings</strong>
+      <strong>🎧 Bit-Perfect Audio Settings</strong>
     </td>
     <td align="center" width="50%">
       <a href="docs/screenshots/song-info-stream.png"><img src="docs/screenshots/song-info-stream.png" alt="Song Info · Lossless FLAC" width="100%"></a><br>
-      <strong>Song Info · Lossless FLAC</strong>
+      <strong>💿 Song Info · Lossless FLAC</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <a href="docs/screenshots/j-pop-playlist.png"><img src="docs/screenshots/j-pop-playlist.png" alt="J-Pop Playlist" width="100%"></a><br>
-      <strong>J-Pop Playlist</strong>
+      <strong>🎶 J-Pop Playlist</strong>
     </td>
     <td align="center" width="50%">
       <a href="docs/screenshots/extension-store-pair.png"><img src="docs/screenshots/extension-store-pair.png" alt="Extension Store" width="100%"></a><br>
-      <strong>Extension Store</strong>
+      <strong>🧩 Extension Store</strong>
     </td>
   </tr>
 </table>
@@ -160,20 +160,20 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 
 ## Installation
 
-Download the package for your platform from **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Check that the release shows `Akai-Sin` as the author and carries the **Latest** label.
+📥 Download the package for your platform from **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Check that the release shows `Akai-Sin` as the author and carries the **Latest** label.
 
-- **Windows Installer (`MusicKioku-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\MusicKioku\data`.
-- **Windows Portable (`MusicKioku-Portable.zip`):** Extract anywhere and run `MusicKioku.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
-- **Source Code (`MusicKioku-Source.zip`):** Source snapshot at build time. Later documentation changes appear on `main`.
-- **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for all packages and the source ZIP.
+- 🪟 **Windows Installer (`MusicKioku-Setup.exe`):** Per-user install without admin rights, adds Start Menu & optional Desktop shortcuts, registers cleanly in Windows Apps & Features (`--silent`, `--uninstall` supported), and stores runtime data under `%APPDATA%\MusicKioku\data`.
+- 📦 **Windows Portable (`MusicKioku-Portable.zip`):** Extract anywhere and run `MusicKioku.exe`; uses `portable.txt` to store settings and caches inside its own local `data/` folder.
+- 🗂️ **Source Code (`MusicKioku-Source.zip`):** Source snapshot at build time. Later documentation changes appear on `main`.
+- 🛡️ **Integrity Checks (`SHA256SUMS.txt`):** SHA-256 checksums for all packages and the source ZIP.
 
-**Linux** (tested on Ubuntu 24.04) — install with `sudo apt install ./MusicKioku_amd64.deb` on x64 or use `MusicKioku_arm64.deb` on ARM64. For portable use, extract `MusicKioku-Portable-linux-x86_64.tar.gz` for x64 or `MusicKioku-Portable-linux-aarch64.tar.gz` for ARM64, install the dependencies in README.txt and run `./musickioku` from the extracted folder.
+🐧 **Linux** (tested on Ubuntu 24.04) — install with `sudo apt install ./MusicKioku_amd64.deb` on x64 or use `MusicKioku_arm64.deb` on ARM64. For portable use, extract `MusicKioku-Portable-linux-x86_64.tar.gz` for x64 or `MusicKioku-Portable-linux-aarch64.tar.gz` for ARM64, install the dependencies in README.txt and run `./musickioku` from the extracted folder.
 
-**macOS** — open `MusicKioku-macOS.dmg` on either Apple Silicon or Intel and drag MusicKioku.app to Applications. The app has an ad-hoc signature without Apple notarization. Gatekeeper may block launch. [Verify your download](docs/SECURITY.md#checking-linux-and-macos-downloads).
+🍎 **macOS** — open `MusicKioku-macOS.dmg` on either Apple Silicon or Intel and drag MusicKioku.app to Applications. The app has an ad-hoc signature without Apple notarization. Gatekeeper may block launch. [Verify your download](docs/SECURITY.md#checking-linux-and-macos-downloads).
 
 ---
 
-## Windows profiles and updates
+## 🪟 Windows profiles and updates
 
 Pixel Midnight Memory is the default app icon. Upgrades preserve your choice in **Settings → App icon**. The sidebar and the icons embedded in the application and installer files keep the pixel cat.
 
@@ -185,7 +185,7 @@ Back up your profile and close MusicKioku before updating manually. [Check the i
 
 ---
 
-## Building from Source
+## 🔧 Building from Source
 
 Use a Git checkout with the [Windows GNU toolchain and MSYS2 UCRT64](docs/operations/ENVIRONMENT.md). Run these commands from the repository root.
 
@@ -207,7 +207,7 @@ Optional Last.fm support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` 
 
 ---
 
-## Privacy & Security
+## 🔒 Privacy & Security
 
 - **No telemetry, analytics, or bundled personal accounts.**
 - Sign-in cookies (Google / Spotify `sp_dc`) use the OS credential store (Windows Credential Manager / Keychain / Keyring); Unix-like systems can fall back to an unencrypted owner-only file (permissions `0600`).
@@ -216,7 +216,7 @@ Optional Last.fm support reads `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` 
 
 ---
 
-## Contributing & Translating
+## 🤝 Contributing & Translating
 
 Start with the [desktop documentation map](AGENTS.md), [development workflow](docs/agent/WORKFLOW.md) or [release history](docs/development/CHANGELOG.md).
 
@@ -225,7 +225,7 @@ Start with the [desktop documentation map](AGENTS.md), [development workflow](do
 
 ---
 
-## License & Acknowledgements
+## 📜 License & Acknowledgements
 
 Licensed under **[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE)**.
 

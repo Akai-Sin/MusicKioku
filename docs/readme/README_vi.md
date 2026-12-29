@@ -34,53 +34,53 @@
 
 ---
 
-## Mục lục
+## 📑 Mục lục
 
-- [Tổng quan tính năng](#tổng-quan-tính-năng)
-- [Tính năng nổi bật](#tính-năng-nổi-bật)
-- [Ảnh chụp màn hình](#ảnh-chụp-màn-hình)
-- [Cài đặt](#cài-đặt)
-- [Cài đặt và cập nhật trên Windows](#cài-đặt-và-cập-nhật-trên-windows)
-- [Tự biên dịch từ mã nguồn](#tự-biên-dịch-từ-mã-nguồn)
-- [Bảo mật &amp; Quyền riêng tư](#bảo-mật--quyền-riêng-tư)
-- [Đóng góp và dịch thuật](#đóng-góp-và-dịch-thuật)
-- [Giấy phép &amp; Ghi nhận](#giấy-phép--ghi-nhận)
+- [🌟 Tổng quan tính năng](#tổng-quan-tính-năng)
+- [✨ Tính năng nổi bật](#tính-năng-nổi-bật)
+- [📸 Ảnh chụp màn hình](#ảnh-chụp-màn-hình)
+- [📥 Cài đặt](#cài-đặt)
+- [🪟 Cài đặt và cập nhật trên Windows](#cài-đặt-và-cập-nhật-trên-windows)
+- [🔧 Tự biên dịch từ mã nguồn](#tự-biên-dịch-từ-mã-nguồn)
+- [🔒 Bảo mật &amp; Quyền riêng tư](#bảo-mật--quyền-riêng-tư)
+- [🤝 Đóng góp và dịch thuật](#đóng-góp-và-dịch-thuật)
+- [📜 Giấy phép &amp; Ghi nhận](#giấy-phép--ghi-nhận)
 
 ---
 
-## Tổng quan tính năng
+## 🌟 Tổng quan tính năng
 
 | Tính năng | Mô tả |
 | --- | --- |
-| Giao diện & Audio Engine bằng Rust (`egui` + `rodio`) | Ứng dụng desktop native, không dùng Electron |
-| YouTube Music Feed, Thư viện, Uploads & Radio | Tích hợp trực tiếp |
-| **Không gian đa nền tảng (`YouTube \| Spotify`)** | **Spotify Home, Thư viện, Tìm kiếm tách riêng, Thả tim & Tạo Playlist thật** |
-| **Đề xuất bài tiếp theo bên Spotify** | Tự động nạp **Spotify Radio / Mix** vào hàng chờ khi chọn bài ở Search/Home |
-| **Chế độ Mix trong Hàng chờ (Up Next)** | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
-| **Chế độ Bit-Perfect Audio** | **Bypass toàn bộ DSP + khớp sample-rate phần cứng** kèm hiển thị thông số trực tiếp |
-| **Spotify-style AutoMix & Crossfade** | **AutoMix** (ước lượng BPM, cắt lặng `-46 dB`, equal-power sine/cosine & **DJ bass-swap 140 Hz**) + Crossfade 1–12s |
-| **Tải & Phát Lossless FLAC đa nguồn** | Định tuyến nguồn lossless đa luồng, tải file **`.flac` chuẩn container** & đổi luồng khi đang phát |
-| **Kiểm tra thông số luồng (Song Info)** | Hiển thị **Codec, bit depth, kHz, routing mode, thanh tiến độ buffer & trạng thái Bit-Perfect/AutoMix** |
-| **Kho Extension từ Git Repo** | Thêm extension trực tiếp từ link **GitHub / GitLab / Codeberg** & sắp xếp độ ưu tiên nguồn |
-| **Tải trước thích ứng bài kế tiếp** | Tải trước toàn bộ khi điều kiện cho phép, ưu tiên bài đang phát và tìm trước nguồn Extension |
+| 🦀 Giao diện & Audio Engine bằng Rust (`egui` + `rodio`) | Ứng dụng desktop native, không dùng Electron |
+| 📺 YouTube Music Feed, Thư viện, Uploads & Radio | Tích hợp trực tiếp |
+| 🎵 **Không gian đa nền tảng (`YouTube \| Spotify`)** | **Spotify Home, Thư viện, Tìm kiếm tách riêng, Thả tim & Tạo Playlist thật** |
+| 📻 **Đề xuất bài tiếp theo bên Spotify** | Tự động nạp **Spotify Radio / Mix** vào hàng chờ khi chọn bài ở Search/Home |
+| 🔀 **Chế độ Mix trong Hàng chờ (Up Next)** | **Similar · AI Mix · Artist · Album · Mood · Genre · Remix** |
+| 🎧 **Chế độ Bit-Perfect Audio** | **Bypass toàn bộ DSP + khớp sample-rate phần cứng** kèm hiển thị thông số trực tiếp |
+| 🎚️ **Spotify-style AutoMix & Crossfade** | **AutoMix** (ước lượng BPM, cắt lặng `-46 dB`, equal-power sine/cosine & **DJ bass-swap 140 Hz**) + Crossfade 1–12s |
+| 💿 **Tải & Phát Lossless FLAC đa nguồn** | Định tuyến nguồn lossless đa luồng, tải file **`.flac` chuẩn container** & đổi luồng khi đang phát |
+| 🔎 **Kiểm tra thông số luồng (Song Info)** | Hiển thị **Codec, bit depth, kHz, routing mode, thanh tiến độ buffer & trạng thái Bit-Perfect/AutoMix** |
+| 🧩 **Kho Extension từ Git Repo** | Thêm extension trực tiếp từ link **GitHub / GitLab / Codeberg** & sắp xếp độ ưu tiên nguồn |
+| ⚡ **Tải trước thích ứng bài kế tiếp** | Tải trước toàn bộ khi điều kiện cho phép, ưu tiên bài đang phát và tìm trước nguồn Extension |
 
 ---
 
-## Tính năng nổi bật
+## ✨ Tính năng nổi bật
 
-### 1. Trải nghiệm đa nền tảng: YouTube Music & Spotify tách biệt
+### 🎵 1. Trải nghiệm đa nền tảng: YouTube Music & Spotify tách biệt
 - **Tiêu đề thanh bên.** Khi mở rộng thanh bên, mèo pixel được căn giữa theo thị giác với tên MusicKioku phía trên hai nút YouTube và Spotify. Nhấn vào mèo hoặc tên ứng dụng để về trang chủ của dịch vụ đang chọn.
 - **Chuyển nhanh giữa 2 nền tảng (`YouTube | Spotify`):** Khi đứng ở tab YouTube Music, tìm kiếm và thao tác thuộc về YouTube Music; khi chuyển sang Spotify, Trang chủ, Thư viện, Tìm kiếm, nút Thả tim (Liked Songs) và Tạo Playlist đều đồng bộ trực tiếp với tài khoản Spotify của bạn (hỗ trợ hiển thị avatar tài khoản).
 - **Cơ chế Next bài / Đề xuất chuẩn Spotify:** Chọn một bài hát đơn lẻ ở trang Tìm kiếm hoặc Trang chủ Spotify sẽ phát ngay bài đó và tự động nạp các bài tương tự vào **Tiếp theo (Up Next)** thay vì nhét các kết quả search còn lại vào hàng chờ; chọn phát Album/Playlist vẫn giữ danh sách kèm nối Autoplay khi hết list.
 
-### 2. Chế độ Mix bài ngay trong Hàng chờ (Up Next)
+### 🔀 2. Chế độ Mix bài ngay trong Hàng chờ (Up Next)
 Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **YouTube Music**:
 - **Tương tự (Similar)** · **AI Mix** · **Theo nghệ sĩ (Artist)** · **Theo album (Album)**
 - **Theo Tâm trạng (Mood):** `Chill`, `Energy`, `Focus`, `Late Night`, `Melancholic`, `Workout`, `Romance`, `Party`
 - **Theo Thể loại (Genre):** `Pop`, `V-Pop`, `Ballad`, `Indie`, `R&B`, `Hip-Hop`, `EDM`, `Lo-Fi`, `Rock`, `Jazz`
 - **Làm mới (Remix):** Tạo lại loạt đề xuất mới dựa trên mode đang chọn.
 
-### 3. Âm thanh Audiophile: Bit-Perfect · AutoMix · Crossfade
+### 🎧 3. Âm thanh Audiophile: Bit-Perfect · AutoMix · Crossfade
 - **Bit-Perfect (`Cài đặt › Âm thanh`):**
   - Bỏ qua hoàn toàn EQ, Reverb, Stereo Crossfeed/Balance, Limiter, chuẩn hóa âm lượng, volume phần mềm và fade khi tạm dừng.
   - Tự động dò cấu hình phần cứng hỗ trợ để khớp `(channels, sample_rate)` (44.1 kHz / 48 kHz / Hi-Res nếu DAC hỗ trợ) và tạo lại mixer khi đổi tần số lấy mẫu.
@@ -89,7 +89,7 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
   - Phân tích outro và ước lượng nhịp BPM bằng energy/onset flux, tự tính độ dài chuyển bài động, cắt khoảng lặng đầu bài (`-46 dB`), hòa trộn equal-power sine/cosine và **cắt dải trầm bass-swap tại 140 Hz** để hai bài hòa mượt như DJ mà không bị ù bass.
 - **Crossfade tuyến tính (`1–12 giây`):** Tùy chỉnh linh hoạt khi hết bài hoặc khi bấm Next.
 
-### 4. Lossless FLAC, Đổi luồng tức thì & Kiểm tra thông số
+### 💿 4. Lossless FLAC, Đổi luồng tức thì & Kiểm tra thông số
 - **Thông tin bài hát (Song Info):** Xem rõ Codec (`FLAC`, `Opus`, `AAC`), bit depth, tần số kHz, chế độ định tuyến, host CDN, thời gian phân giải, tiến độ đệm buffer và trạng thái Bit-Perfect / AutoMix; cho phép đổi luồng phát ngay cả khi nhạc đang chạy.
 - **Tải nhạc FLAC chuẩn:** Khi tải từ nguồn lossless, lưu ra đúng file `.flac` kèm ảnh bìa, metadata và lời bài hát LRC nhúng sẵn.
 - **Full Buffer** giữ tối đa 256 MiB mỗi bài cho mọi định dạng. Ứng dụng tiếp tục tải khi tạm dừng và dùng tối đa 6 luồng cho các đoạn có thể tải độc lập. Khi tải tuần tự qua HTTP 200, ứng dụng chỉ dùng một phản hồi. Khi tua trong phần đã lưu, ứng dụng dùng lại dữ liệu trong RAM.
@@ -98,7 +98,7 @@ Tùy biến hàng chờ chỉ bằng một cú bấm cho cả **Spotify** và **
 
 - **Tìm nguồn phát qua tiện ích (Extension Resolution).** Các yêu cầu tra cứu giống nhau chạy đồng thời dùng chung một kết quả. MusicKioku kiểm tra nguồn đủ điều kiện trước khi tra cứu thêm thông tin. Khi tải FLAC, ứng dụng không tự chuyển sang định dạng nén mất dữ liệu. [Cơ chế chọn nguồn](../architecture/EXTENSIONS.md#source-selection).
 
-### 5. Kho Extension & Bảo mật dữ liệu
+### 🧩 5. Kho Extension & Bảo mật dữ liệu
 
 Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và **Aura Eclipse · Nuvola** đứng thứ hai. Cả hai đều bật. Bạn có thể đổi thứ tự trong **Settings → Extensions → Priority & extensions**. Smart Priority có thể điều chỉnh nguồn được thử trước. Kho mặc định chỉ hiện hai tiện ích này. Bạn vẫn có thể cài thêm thủ công hoặc từ kho tùy chỉnh.
 
@@ -106,7 +106,7 @@ Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và
 - **An toàn dữ liệu cá nhân:** Cookie Google & `sp_dc` Spotify được lưu trong **Windows Credential Manager / System Keyring**. Trên hệ Unix, ứng dụng có thể dùng tệp cục bộ chỉ chủ sở hữu có quyền truy cập khi Keyring không khả dụng. Dữ liệu runtime được lưu cục bộ và các thư mục dữ liệu được loại trừ bởi `.gitignore`.
 
 <details>
-<summary><b>Tính năng bổ sung</b></summary>
+<summary><b>🎨 Tính năng bổ sung</b></summary>
 
 - **30 chủ đề giao diện.** Chọn các mẫu từ cộng đồng Better Lyrics hoặc tùy chỉnh qua `theme.conf`.
 - **Lời bài hát karaoke.** Đồng bộ theo từng từ, tìm lời từ nhiều nguồn, xem phiên âm và bản dịch.
@@ -118,37 +118,37 @@ Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và
 
 ---
 
-## Ảnh chụp màn hình
+## 📸 Ảnh chụp màn hình
 
 <table>
   <tr>
     <td align="center" width="50%">
       <a href="../screenshots/youtube-music-home.png"><img src="../screenshots/youtube-music-home.png" alt="Trang chủ YouTube Music" width="100%"></a><br>
-      <strong>Trang chủ YouTube Music</strong>
+      <strong>📺 Trang chủ YouTube Music</strong>
     </td>
     <td align="center" width="50%">
       <a href="../screenshots/queue-mix-modes.png"><img src="../screenshots/queue-mix-modes.png" alt="Hàng chờ và chế độ mix" width="100%"></a><br>
-      <strong>Hàng chờ và chế độ mix</strong>
+      <strong>🔀 Hàng chờ và chế độ mix</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <a href="../screenshots/sound-bit-perfect.png"><img src="../screenshots/sound-bit-perfect.png" alt="Cài đặt âm thanh Bit-Perfect" width="100%"></a><br>
-      <strong>Cài đặt âm thanh Bit-Perfect</strong>
+      <strong>🎧 Cài đặt âm thanh Bit-Perfect</strong>
     </td>
     <td align="center" width="50%">
       <a href="../screenshots/song-info-stream.png"><img src="../screenshots/song-info-stream.png" alt="Thông tin bài hát · Lossless FLAC" width="100%"></a><br>
-      <strong>Thông tin bài hát · Lossless FLAC</strong>
+      <strong>💿 Thông tin bài hát · Lossless FLAC</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <a href="../screenshots/j-pop-playlist.png"><img src="../screenshots/j-pop-playlist.png" alt="Danh sách phát J-Pop" width="100%"></a><br>
-      <strong>Danh sách phát J-Pop</strong>
+      <strong>🎶 Danh sách phát J-Pop</strong>
     </td>
     <td align="center" width="50%">
       <a href="../screenshots/extension-store-pair.png"><img src="../screenshots/extension-store-pair.png" alt="Kho tiện ích" width="100%"></a><br>
-      <strong>Kho tiện ích</strong>
+      <strong>🧩 Kho tiện ích</strong>
     </td>
   </tr>
 </table>
@@ -157,20 +157,20 @@ Khi cài mới bản có sẵn tiện ích, **Lossless FLAC** đứng đầu và
 
 ## Cài đặt
 
-Tải gói tương ứng với hệ điều hành tại **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Kiểm tra tên người phát hành `Akai-Sin` và nhãn **Latest** trước khi tải.
+📥 Tải gói tương ứng với hệ điều hành tại **[MusicKioku](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku)**. Kiểm tra tên người phát hành `Akai-Sin` và nhãn **Latest** trước khi tải.
 
-- **Bộ cài Windows (`MusicKioku-Setup.exe`):** Cài cho người dùng hiện tại mà không cần quyền quản trị. Bộ cài tạo lối tắt trong Start Menu và có tùy chọn tạo lối tắt trên màn hình nền. Hỗ trợ `--silent` và `--uninstall`. Dữ liệu nằm tại `%APPDATA%\MusicKioku\data`.
-- **Bản Portable Windows (`MusicKioku-Portable.zip`):** Giải nén và chạy `MusicKioku.exe`. Tệp `portable.txt` cho phép ứng dụng lưu cài đặt và bộ nhớ đệm trong thư mục `data/` bên cạnh tệp EXE.
-- **Mã nguồn (`MusicKioku-Source.zip`):** Mã nguồn tại thời điểm đóng gói. Các cập nhật tài liệu sau đó nằm trên `main`.
-- **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Mã SHA-256 của tất cả gói ứng dụng và mã nguồn.
+- 🪟 **Bộ cài Windows (`MusicKioku-Setup.exe`):** Cài cho người dùng hiện tại mà không cần quyền quản trị. Bộ cài tạo lối tắt trong Start Menu và có tùy chọn tạo lối tắt trên màn hình nền. Hỗ trợ `--silent` và `--uninstall`. Dữ liệu nằm tại `%APPDATA%\MusicKioku\data`.
+- 📦 **Bản Portable Windows (`MusicKioku-Portable.zip`):** Giải nén và chạy `MusicKioku.exe`. Tệp `portable.txt` cho phép ứng dụng lưu cài đặt và bộ nhớ đệm trong thư mục `data/` bên cạnh tệp EXE.
+- 🗂️ **Mã nguồn (`MusicKioku-Source.zip`):** Mã nguồn tại thời điểm đóng gói. Các cập nhật tài liệu sau đó nằm trên `main`.
+- 🛡️ **Kiểm tra tính toàn vẹn (`SHA256SUMS.txt`):** Mã SHA-256 của tất cả gói ứng dụng và mã nguồn.
 
-**Linux** (đã kiểm tra trên Ubuntu 24.04) — chạy `sudo apt install ./MusicKioku_amd64.deb` trên x64 hoặc thay tên tệp bằng `MusicKioku_arm64.deb` trên ARM64. Với bản portable, giải nén `MusicKioku-Portable-linux-x86_64.tar.gz` cho x64 hoặc `MusicKioku-Portable-linux-aarch64.tar.gz` cho ARM64, cài các thư viện trong README.txt rồi chạy `./musickioku` trong thư mục vừa giải nén.
+🐧 **Linux** (đã kiểm tra trên Ubuntu 24.04) — chạy `sudo apt install ./MusicKioku_amd64.deb` trên x64 hoặc thay tên tệp bằng `MusicKioku_arm64.deb` trên ARM64. Với bản portable, giải nén `MusicKioku-Portable-linux-x86_64.tar.gz` cho x64 hoặc `MusicKioku-Portable-linux-aarch64.tar.gz` cho ARM64, cài các thư viện trong README.txt rồi chạy `./musickioku` trong thư mục vừa giải nén.
 
-**macOS** — dùng chung `MusicKioku-macOS.dmg` cho Apple Silicon và Intel. Mở tệp DMG rồi kéo MusicKioku.app vào Applications. Ứng dụng dùng chữ ký cục bộ và chưa được Apple công chứng. Gatekeeper có thể chặn khi mở. [Kiểm tra tệp tải về](../SECURITY.md#checking-linux-and-macos-downloads).
+🍎 **macOS** — dùng chung `MusicKioku-macOS.dmg` cho Apple Silicon và Intel. Mở tệp DMG rồi kéo MusicKioku.app vào Applications. Ứng dụng dùng chữ ký cục bộ và chưa được Apple công chứng. Gatekeeper có thể chặn khi mở. [Kiểm tra tệp tải về](../SECURITY.md#checking-linux-and-macos-downloads).
 
 ---
 
-## Cài đặt và cập nhật trên Windows
+## 🪟 Cài đặt và cập nhật trên Windows
 
 Pixel Midnight Memory là biểu tượng mặc định. Nếu bạn đã chọn biểu tượng khác trong **Cài đặt → Biểu tượng ứng dụng**, lựa chọn đó vẫn được giữ khi nâng cấp. Tiêu đề thanh bên và biểu tượng nhúng trong các tệp EXE vẫn dùng hình mèo pixel.
 
@@ -182,7 +182,7 @@ Trước khi cập nhật thủ công, hãy sao lưu hồ sơ và đóng MusicKi
 
 ---
 
-## Tự biên dịch từ mã nguồn
+## 🔧 Tự biên dịch từ mã nguồn
 
 Dùng bản sao kho Git với [Rust GNU và MSYS2 UCRT64 trên Windows](../operations/ENVIRONMENT.md). Chạy các lệnh sau từ thư mục gốc của kho.
 
@@ -204,7 +204,7 @@ Nếu bật hỗ trợ Last.fm, quá trình biên dịch sẽ đọc hai biến 
 
 ---
 
-## Bảo mật & Quyền riêng tư
+## 🔒 Bảo mật & Quyền riêng tư
 
 - Ứng dụng không thu thập số liệu sử dụng và không đóng gói tài khoản cá nhân.
 - Phiên đăng nhập Google và Spotify dùng kho thông tin xác thực của hệ điều hành. Trên hệ Unix, nếu kho này không khả dụng, ứng dụng có thể lưu phiên trong tệp không mã hóa mà chỉ chủ sở hữu có quyền đọc và ghi (`0600`).
@@ -213,7 +213,7 @@ Nếu bật hỗ trợ Last.fm, quá trình biên dịch sẽ đọc hai biến 
 
 ---
 
-## Đóng góp và dịch thuật
+## 🤝 Đóng góp và dịch thuật
 
 Xem [bản đồ tài liệu](../../AGENTS.md), [quy trình phát triển](../agent/WORKFLOW.md) và [lịch sử phát hành](../development/CHANGELOG.md).
 
@@ -222,7 +222,7 @@ Xem [bản đồ tài liệu](../../AGENTS.md), [quy trình phát triển](../ag
 
 ---
 
-## Giấy phép & Ghi nhận
+## 📜 Giấy phép & Ghi nhận
 
 - Phát hành theo giấy phép **[GNU General Public License v3.0 (`GPL-3.0-only`)](../../LICENSE)**.
 - Thông tin bản quyền và ghi nhận đóng góp: xem [`NOTICE.md`](../legal/NOTICE.md).
