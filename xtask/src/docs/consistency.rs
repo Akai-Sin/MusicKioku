@@ -1,5 +1,6 @@
 //! Validate current claims independently of link validity. Historical release
 //! notes and measurements are evidence for their own revisions only.
+mod distribution;
 use super::*;
 use std::collections::BTreeMap;
 
@@ -454,7 +455,26 @@ pub(super) fn check(
             "Snapshot diff unavailable. Review the full architecture matrix. Checking all current claims."
         );
     }
+    let unix = fs::read_to_string(root.join(".github/workflows/unix.yml"))?;
     for (path, result) in [
+        (
+            "xtask/src/docs/consistency/distribution.rs",
+            distribution::check(pages, &unix),
+        ),
+        (
+            "docs/operations/BUILD.md",
+            distribution::locked_fetch(&fs::read_to_string(root.join(build))?),
+        ),
+        (
+            ".github/workflows/ci.yml",
+            distribution::locked_fetch(&fs::read_to_string(root.join(".github/workflows/ci.yml"))?),
+        ),
+        (
+            ".github/workflows/release.yml",
+            distribution::locked_fetch(&fs::read_to_string(
+                root.join(".github/workflows/release.yml"),
+            )?),
+        ),
         (
             "src/stream.rs",
             stream(policy, &fs::read_to_string(root.join("src/stream.rs"))?),
