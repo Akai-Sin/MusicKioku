@@ -110,17 +110,22 @@ PLIST
 # Ad-hoc signature required on Apple Silicon macOS so binaries are allowed to launch cleanly.
 codesign --force --deep --sign - "$APP_DIR"
 
-ZIP_OUT="$DIST_DIR/MusicKioku-macos-${ARCH}.app.zip"
-rm -f "$ZIP_OUT"
-ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "$ZIP_OUT"
-echo "Created $ZIP_OUT"
+if [[ $ARCH == universal ]]; then
+  lipo "$APP_DIR/Contents/MacOS/musickioku" -verify_arch arm64 x86_64
+  DMG_OUT="$DIST_DIR/MusicKioku-macOS.dmg"
+else
+  DMG_OUT="$DIST_DIR/MusicKioku-macos-${ARCH}.dmg"
+  ZIP_OUT="$DIST_DIR/MusicKioku-macos-${ARCH}.app.zip"
+  rm -f "$ZIP_OUT"
+  ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "$ZIP_OUT"
+  echo "Created $ZIP_OUT"
+fi
 
 DMG_STAGE="$STAGE/dmg_root"
 mkdir -p "$DMG_STAGE"
 cp -R "$APP_DIR" "$DMG_STAGE/"
 ln -s /Applications "$DMG_STAGE/Applications"
 
-DMG_OUT="$DIST_DIR/MusicKioku-macos-${ARCH}.dmg"
 rm -f "$DMG_OUT"
 hdiutil create -volname "MusicKioku" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT" >/dev/null
 rm -rf "$STAGE"

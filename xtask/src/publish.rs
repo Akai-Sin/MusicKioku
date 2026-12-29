@@ -16,6 +16,7 @@ trait Remote {
     fn revision(&self, r: &str) -> Result<String>;
     fn release(&self) -> Result<Value>;
     fn upload(&mut self, path: &Path) -> Result<()>;
+    fn remove_legacy(&mut self, id: u64) -> Result<()>;
     fn move_tag(&mut self, old: &str, sha: &str) -> Result<()>;
     fn finalize(&mut self, sha: &str, notes: &str) -> Result<()>;
 }
@@ -58,6 +59,18 @@ impl Remote for Github {
                 REPO,
                 path.to_str().context("invalid asset path")?,
                 "--clobber",
+            ],
+        )?;
+        Ok(())
+    }
+    fn remove_legacy(&mut self, id: u64) -> Result<()> {
+        run(
+            "gh",
+            &[
+                "api",
+                "--method",
+                "DELETE",
+                &format!("repos/{REPO}/releases/assets/{id}"),
             ],
         )?;
         Ok(())
@@ -113,63 +126,70 @@ fn release_notes(previous: &str) -> String {
             tail.push('\n');
         }
     }
-    if tail.is_empty() {
-        tail = format!(
-            r#"## Features
-- Native YouTube Music and Spotify integration.
-- Bit-Perfect audio where supported and lossless streaming via supported extensions.
-- One-track preloading, synchronized lyrics, themes and desktop media controls.
-
-## Downloads
-| File | Description |
-| --- | --- |
-| [MusicKioku-Setup.exe]({root}/releases/download/{TAG}/MusicKioku-Setup.exe) | Windows x64 installer |
-| [MusicKioku-Portable.zip]({root}/releases/download/{TAG}/MusicKioku-Portable.zip) | Windows x64 portable application |
-| [MusicKioku-Source.zip]({root}/releases/download/{TAG}/MusicKioku-Source.zip) | Source code |
-| [SHA256SUMS.txt]({root}/releases/download/{TAG}/SHA256SUMS.txt) | SHA-256 checksums |
-
-## Installation
-Run the installer or extract the portable ZIP and launch MusicKioku.exe. Back up existing application data before updating.
-
-## License
-[GPL-3.0-only]({root}/blob/main/LICENSE). See [NOTICE.md]({root}/blob/main/docs/legal/NOTICE.md) for upstream acknowledgements.
-
-MusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify."#
-        );
-    }
-    let mut rows = String::new();
-    for name in &ASSETS[3..ASSETS.len() - 1] {
-        if !tail.contains(&format!("[{name}]")) {
-            let platform = if name.contains("macos") {
-                "macOS"
-            } else {
-                "Linux"
-            };
-            let arch = if name.contains("arm64") || name.contains("aarch64") {
-                "ARM64"
-            } else {
-                "x64"
-            };
-            rows.push_str(&format!(
-                "| [{name}]({root}/releases/download/{TAG}/{name}) | {platform} {arch} |\n"
-            ));
-        }
-    }
-    tail = tail.replacen(
-        "| [MusicKioku-Source.zip]",
-        &format!("{rows}| [MusicKioku-Source.zip]"),
-        1,
-    );
-    if !tail.contains("**Linux**") {
-        tail = tail.replacen("## Installation\n", "## Installation\n- **Linux** (Ubuntu 24.04) — install the matching .deb with apt or extract the tar.gz and follow README.txt.\n- **macOS** — choose arm64 for Apple Silicon or x86_64 for Intel. Copy MusicKioku.app from the disk image or ZIP into Applications. Ad-hoc signed only, without Apple notarization. Gatekeeper may block launch.\n", 1);
-    }
-    let tail = tail.replace("Prebuilt packages target Windows x64. ", "");
-    let tail = tail.trim_end().replace(
+    let features = tail.split("## Downloads").next().unwrap_or_default().trim();
+    let features = if features.is_empty() {
+        "## Features\n- Native YouTube Music and Spotify integration.\n- Bit-Perfect audio where supported and lossless streaming via supported extensions."
+    } else {
+        features
+    };
+    let license = tail.split_once("## License").map(|(_,v)| v.trim().to_owned()).unwrap_or_else(||format!("[GPL-3.0-only]({root}/blob/main/LICENSE). See [NOTICE.md]({root}/blob/main/docs/legal/NOTICE.md) for upstream acknowledgements.\n\nMusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify."));
+    let license = license.replace(
         &format!("({root}/blob/main/NOTICE.md)"),
         &format!("({root}/blob/main/docs/legal/NOTICE.md)"),
     );
-    format!("{intro}\n\n{tail}")
+    let url = format!("{root}/releases/download/{TAG}");
+    format!(
+        r#"{intro}
+
+{features}
+
+## Downloads
+
+| Platform | Processor | Install | Portable |
+| --- | --- | --- | --- |
+| Windows | x64 | [EXE]({url}/MusicKioku-Setup.exe) | [ZIP]({url}/MusicKioku-Portable.zip) |
+| Linux | x64 | [DEB]({url}/MusicKioku_amd64.deb) | [TAR.GZ]({url}/MusicKioku-Portable-linux-x86_64.tar.gz) |
+| Linux | ARM64 | [DEB]({url}/MusicKioku_arm64.deb) | [TAR.GZ]({url}/MusicKioku-Portable-linux-aarch64.tar.gz) |
+| macOS | Apple Silicon & Intel | [Universal DMG]({url}/MusicKioku-macOS.dmg) | — |
+
+[Source code]({url}/MusicKioku-Source.zip) · [SHA-256 checksums]({url}/SHA256SUMS.txt)
+
+## Installation
+
+- **Windows** — run the installer or extract the ZIP and launch `MusicKioku.exe`. The installer uses `%LOCALAPPDATA%\MusicKioku` and stores profiles in `%APPDATA%\MusicKioku\data`. Portable profiles live in `data` beside the executable.
+- **Linux** (Ubuntu 24.04) — install the matching DEB with apt or extract the tar.gz and follow README.txt.
+- **macOS** — open the Universal DMG and drag MusicKioku into Applications. Ad-hoc signed without Apple notarization. Gatekeeper may block launch.
+
+Updates are manual. Back up your data before switching or reinstalling.
+
+## License
+{license}"#
+    )
 }
+
+// Only the four known Release 24 assets may be retired, by immutable asset ID.
+const LEGACY: &[(u64, &str, &str)] = &[
+    (
+        962729193,
+        "MusicKioku-macos-arm64.app.zip",
+        "sha256:7f2b3918110e2ba65af234c747aef1fe97597db602dff1695fc25c69df37519b",
+    ),
+    (
+        962729854,
+        "MusicKioku-macos-arm64.dmg",
+        "sha256:75839e2d825fe128aa9b75f987edddf1c3187e2090913900c3df687088711c8c",
+    ),
+    (
+        962730062,
+        "MusicKioku-macos-x86_64.app.zip",
+        "sha256:8136c66fff67214d12765162ab41e84afeeb7fbf8a8c699be2f1576dc576d1d5",
+    ),
+    (
+        962731097,
+        "MusicKioku-macos-x86_64.dmg",
+        "sha256:7b340cacec9de6bd37fb5290a34aac6dce0600d343791860bb72a8843aa0817d",
+    ),
+];
 
 fn owner(remote: &impl Remote) -> Result<Value> {
     let r = remote.release()?;
@@ -187,6 +207,13 @@ fn assets(r: &Value) -> Result<Hashes> {
     let mut out = Hashes::new();
     for asset in r["assets"].as_array().context("missing assets")? {
         let name = asset["name"].as_str().context("missing asset name")?;
+        if let Some(&(id, _, hash)) = LEGACY.iter().find(|(_, n, _)| *n == name) {
+            ensure!(
+                asset["id"] == id && asset["digest"] == hash,
+                "unrecognized legacy asset"
+            );
+            continue;
+        }
         ensure!(
             ASSETS.contains(&name)
                 && out
@@ -239,6 +266,21 @@ fn publish(remote: &mut impl Remote, dir: &Path, sha: &str, expected: &Hashes) -
             && assets(&result)? == *expected
             && remote.revision(TAG_REF)? == sha,
         "final verification failed"
+    );
+    // Leave old downloads available until the new DMG, tag and notes are live.
+    for asset in result["assets"].as_array().context("missing assets")? {
+        if let Some(&(id, _, _)) = LEGACY.iter().find(|(_, n, _)| asset["name"] == *n) {
+            remote.remove_legacy(id)?;
+        }
+    }
+    let cleaned = owner(remote)?;
+    ensure!(
+        cleaned["id"] == r["id"]
+            && assets(&cleaned)? == *expected
+            && cleaned["assets"]
+                .as_array()
+                .is_some_and(|items| items.len() == ASSETS.len()),
+        "release cleanup failed"
     );
     println!(
         "Verified published {TAG}: {sha}, all {} assets match",

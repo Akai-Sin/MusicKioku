@@ -43,10 +43,79 @@ jobs:
           test "$(git -C _exts rev-parse HEAD)" = c349ad06f6fbdfb402e5714dcc324d4505924387
           test "$(uname -m)" = "${{ matrix.arch }}"
           cargo build --locked --release
-          bash scripts/package-${{ matrix.platform }}.sh --ext-dir "$PWD/_exts/extensions" --version "1.0.$GITHUB_RUN_NUMBER"
+      - if: runner.os == 'macOS'
+        run: |
+          mkdir verified
+          cp target/release/musickioku verified/musickioku-${{ matrix.arch }}
+      - if: runner.os == 'Linux'
+        run: |
+          bash scripts/package-linux.sh --ext-dir "$PWD/_exts/extensions" --version "1.0.$GITHUB_RUN_NUMBER"
           bash scripts/verify-native.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: MusicKioku-${{ matrix.platform }}-${{ matrix.arch }}
+          name: ${{ matrix.platform == 'macos' && 'slice' || 'MusicKioku-linux' }}-${{ matrix.arch }}
           path: verified/*
           if-no-files-found: error
+
+  universal:
+    needs: package
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: vtungo7/ytm-rs-extensions
+          ref: c349ad06f6fbdfb402e5714dcc324d4505924387
+          path: _exts
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slice-*
+          merge-multiple: true
+          path: slices
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Combine both executables before signing
+        run: |
+          lipo -create slices/musickioku-arm64 slices/musickioku-x86_64 -output slices/universal
+          bash scripts/package-macos.sh --arch universal --bin slices/universal --ext-dir "$PWD/_exts/extensions" --version "1.0.$GITHUB_RUN_NUMBER"
+          cd dist
+          shasum -a 256 MusicKioku-macOS.dmg > macos-universal.sha256
+          echo "$GITHUB_SHA" > macos-universal.revision
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicKioku-macos-universal
+          path: |
+            dist/MusicKioku-macOS.dmg
+            dist/macos-universal.*
+          if-no-files-found: error
+
+  verify-universal:
+    needs: universal
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, arch: arm64}
+          - {runner: macos-15-intel, arch: x86_64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: vtungo7/ytm-rs-extensions
+          ref: c349ad06f6fbdfb402e5714dcc324d4505924387
+          path: _exts
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: MusicKioku-macos-universal
+          path: dist
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          (cd dist && shasum -a 256 -c macos-universal.sha256)
+          bash scripts/verify-native.sh

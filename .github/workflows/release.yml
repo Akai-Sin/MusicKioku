@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       reuse_windows:
-        description: Keep verified Windows binaries from build 23 for the initial Linux and macOS release
+        description: Keep verified Windows binaries from build 23 for the Universal DMG transition
         type: boolean
         default: false
       publish:
@@ -98,7 +98,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          old=b1cb9be01f50bb139c7704c2fc96e51a1b0b046b
+          old=72388963e09e62afe84d0ca355b273767d7ef82a
           test "$(git rev-parse 'refs/tags/MusicKioku^{commit}')" = "$old"
           git diff --exit-code "$old" HEAD -- src assets vendor Cargo.toml Cargo.lock build.rs .cargo installer_win scripts/package-win.ps1 scripts/default-extensions.json xtask/src/bundle.rs
           cd release-assets
@@ -107,13 +107,13 @@ jobs:
           echo '185cd2fc184c96c76c1620fa022ec0f96917e95dcf169d6bc445c552ed14d8cd  MusicKioku-Portable.zip' >> SHA256SUMS.txt
           git -C .. archive --format=zip --prefix=MusicKioku/ HEAD > MusicKioku-Source.zip
           sha256sum MusicKioku-Source.zip >> SHA256SUMS.txt
-          printf '%s\n' "MusicKioku commit: $GITHUB_SHA" 'Bundled extensions commit: c349ad06f6fbdfb402e5714dcc324d4505924387' "Windows x64 release build from $old" > BUILD.txt
+          printf '%s\n' "MusicKioku commit: $GITHUB_SHA" 'Bundled extensions commit: c349ad06f6fbdfb402e5714dcc324d4505924387' "Windows x64 release build from b1cb9be01f50bb139c7704c2fc96e51a1b0b046b" > BUILD.txt
       - uses: dtolnay/rust-toolchain@stable
       - name: Verify full release before granting publish access
         run: |
           cd release-assets
           sed -i 's/\r$//' SHA256SUMS.txt
-          for lane in linux-x86_64 linux-aarch64 macos-arm64 macos-x86_64; do
+          for lane in linux-x86_64 linux-aarch64 macos-universal; do
             test "$(cat "$lane.revision")" = "$GITHUB_SHA"
             cat "$lane.sha256" >> SHA256SUMS.txt
             rm "$lane.sha256" "$lane.revision"

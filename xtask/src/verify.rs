@@ -9,7 +9,7 @@ use std::{
 use zip::ZipArchive;
 
 const CHECKSUMS: &str = "SHA256SUMS.txt";
-pub const ASSETS: [&str; 12] = [
+pub const ASSETS: [&str; 9] = [
     "MusicKioku-Setup.exe",
     "MusicKioku-Portable.zip",
     "MusicKioku-Source.zip",
@@ -17,10 +17,7 @@ pub const ASSETS: [&str; 12] = [
     "MusicKioku_arm64.deb",
     "MusicKioku-Portable-linux-x86_64.tar.gz",
     "MusicKioku-Portable-linux-aarch64.tar.gz",
-    "MusicKioku-macos-arm64.app.zip",
-    "MusicKioku-macos-arm64.dmg",
-    "MusicKioku-macos-x86_64.app.zip",
-    "MusicKioku-macos-x86_64.dmg",
+    "MusicKioku-macOS.dmg",
     CHECKSUMS,
 ];
 pub type Hashes = BTreeMap<String, String>;
