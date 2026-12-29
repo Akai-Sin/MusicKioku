@@ -23,7 +23,7 @@
   <p>
     <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku"><img src="https://img.shields.io/badge/GET_STARTED-Download-2563eb?style=for-the-badge" alt="Get Started"></a>
     <a href="#features"><img src="https://img.shields.io/badge/FEATURES-Explore-16a34a?style=for-the-badge" alt="Features"></a>
-    <a href="#screenshots"><img src="https://img.shields.io/badge/SCREENSHOTS-Gallery-7c3aed?style=for-the-badge" alt="Screenshots"></a>
+    <a href="#showcase"><img src="https://img.shields.io/badge/SHOWCASE-Gallery-7c3aed?style=for-the-badge" alt="Showcase"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/BUILD-From_Source-ea580c?style=for-the-badge" alt="Build from Source"></a>
   </p>
 </div>
@@ -38,7 +38,7 @@
 
 - [🌟 Feature Overview](#feature-overview)
 - [✨ Features](#features)
-- [📸 Screenshots](#screenshots)
+- [📸 Showcase](#showcase)
 - [📥 Installation](#installation)
 - [🪟 Windows profiles and updates](#windows-profiles-and-updates)
 - [🔧 Building from Source](#building-from-source)
@@ -121,7 +121,7 @@ New bundled profiles start with **Lossless FLAC** first and **Aura Eclipse · Nu
 
 ---
 
-## 📸 Screenshots
+## 📸 Showcase
 
 <table>
   <tr>
