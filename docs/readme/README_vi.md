@@ -29,6 +29,10 @@
 </div>
 
 <p align="center">
+  <img src="../images/kioku-chan.png" alt="Kioku-chan đeo tai nghe tím giữa những cánh hoa anh đào" width="280">
+</p>
+
+<p align="center">
   <img src="../screenshots/j-pop-playlist.png" alt="Danh sách phát J-Pop" width="100%">
 </p>
 

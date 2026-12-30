@@ -29,6 +29,10 @@
 </div>
 
 <p align="center">
+  <img src="docs/images/kioku-chan.png" alt="Kioku-chan wearing lavender headphones among cherry blossom petals" width="280">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/j-pop-playlist.png" alt="J-Pop Playlist" width="100%">
 </p>
 

@@ -23,7 +23,7 @@ Only the top search field tints its selection using the current cover accent and
 
 ## README screenshots
 
-The [English](../../README.md#showcase) and [Vietnamese](../readme/README_vi.md#ảnh-chụp-màn-hình) READMEs use seven original 1200 × 780 PNGs captured by the owner. The J-Pop playlist leads both pages. The gallery pairs Home with the queue, sound settings with Song Info, and the JANE DOE screenshot (captioned **Lyrics**) with the Extension Store. Keep the same order in both languages.
+The [English](../../README.md#showcase) and [Vietnamese](../readme/README_vi.md#ảnh-chụp-màn-hình) READMEs use seven original 1200 × 780 PNGs captured by the owner. Center [Kioku-chan](../images/kioku-chan.png) at 280 px above the first screenshot, the J-Pop playlist, in both languages. The gallery pairs Home with the queue, sound settings with Song Info, and the JANE DOE screenshot (captioned **Lyrics**) with the Extension Store. Keep the same order in both languages.
 
 [Song Info](../screenshots/song-info-stream.png) shows Uru’s 「君の幸せを」 through Lossless FLAC at 24-bit/48 kHz. Both buffers show 100% (207/207 for the current track and 191/191 for the next). These values describe one session. The [previous local FLAC test](../STATUS.md#2026-12-24--sidebar-mascot-alignment-refinement-and-native-readme-captures) used a different source.
 
