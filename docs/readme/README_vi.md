@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="../screenshots/jane-doe.png" alt="JANE DOE với lời bài hát tiếng Nhật và phiên âm" width="100%">
+  <img src="../screenshots/j-pop-playlist.png" alt="Danh sách phát J-Pop" width="100%">
 </p>
 
 ---
@@ -84,8 +84,8 @@ MusicKioku giữ riêng thư viện YouTube Music và Spotify, còn trình phát
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="../screenshots/j-pop-playlist.png"><img src="../screenshots/j-pop-playlist.png" alt="Danh sách phát J-Pop" width="100%"></a><br>
-      <strong>🎶 Danh sách phát J-Pop</strong>
+      <a href="../screenshots/jane-doe.png"><img src="../screenshots/jane-doe.png" alt="JANE DOE với lời bài hát tiếng Nhật và phiên âm" width="100%"></a><br>
+      <strong>🎶 Lyrics</strong>
     </td>
     <td align="center" width="50%">
       <a href="../screenshots/extension-store-pair.png"><img src="../screenshots/extension-store-pair.png" alt="Kho tiện ích" width="100%"></a><br>

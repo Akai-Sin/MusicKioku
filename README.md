@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/jane-doe.png" alt="JANE DOE with synchronized Japanese lyrics and romanization" width="100%">
+  <img src="docs/screenshots/j-pop-playlist.png" alt="J-Pop Playlist" width="100%">
 </p>
 
 ---
@@ -84,8 +84,8 @@ Keep your YouTube Music and Spotify libraries separate while using the same play
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/screenshots/j-pop-playlist.png"><img src="docs/screenshots/j-pop-playlist.png" alt="J-Pop Playlist" width="100%"></a><br>
-      <strong>🎶 J-Pop Playlist</strong>
+      <a href="docs/screenshots/jane-doe.png"><img src="docs/screenshots/jane-doe.png" alt="JANE DOE with synchronized Japanese lyrics and romanization" width="100%"></a><br>
+      <strong>🎶 Lyrics</strong>
     </td>
     <td align="center" width="50%">
       <a href="docs/screenshots/extension-store-pair.png"><img src="docs/screenshots/extension-store-pair.png" alt="Extension Store" width="100%"></a><br>
