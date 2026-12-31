@@ -4,7 +4,7 @@
 
 No publication pending. Physical Linux, macOS and Windows playback, sign-in, audio switching and repeatable provider latency measurements remain open. See [manual checks](../operations/TESTING.md#manual-windows-checks).
 
-Verify the [local gallery](../operations/TESTING.md#readme-capture-verification) in a browser at desktop and mobile widths. Check the four tabs, image fit and offline loading from a full checkout.
+The owner confirmed normal display. Verify the [local gallery](../operations/TESTING.md#readme-capture-verification) in a browser at desktop and mobile widths. Check the four tabs, image fit and offline loading from a full checkout.
 
 ## On request
 
@@ -12,13 +12,15 @@ During authorized dependency and GTK3 backport maintenance, record audit revisio
 
 ## Completed
 
+- [Release #26](PROGRESS.md#release-26) passed all ten jobs after the Intel runner retry. Verified the stable tag, author, nine asset digests and source gallery. Removed the merged branches for PRs #37 and #38.
+
 - [PR #38](https://github.com/Akai-Sin/MusicKioku/pull/38) merged at `47072267e40a8892f51dcec0a85e9f2ddac772f0`. [CI #153](https://github.com/Akai-Sin/MusicKioku/actions/runs/52924955711) tested `686d2b6d048e6b179924db4481b8a26cca24442e`. [CI #154](https://github.com/Akai-Sin/MusicKioku/actions/runs/52925755808) passed after merge. [Local gallery checks](../operations/TESTING.md#readme-capture-verification) cover seven PNGs and four tabs.
 
 - [PR #37](https://github.com/Akai-Sin/MusicKioku/pull/37) merged at `e21df52e99b07e22d82e7ae59251b0c31537cd2a`. [CI #151](https://github.com/Akai-Sin/MusicKioku/actions/runs/52924261154) tested `7dedac11b022aeb74095141369c0aefc013d3fd6`. [CI #152](https://github.com/Akai-Sin/MusicKioku/actions/runs/52924936817) passed after merge, including the offline publisher tests. No release was dispatched.
 
-- [PR #36](https://github.com/Akai-Sin/MusicKioku/pull/36) merged at `6b6245b2aeeecf8184b780b46a72ac7a2cbf2524`. [CI #148](https://github.com/Akai-Sin/MusicKioku/actions/runs/52879898986) tested `0381159d612ab6488c83d412535f915564ea4b52`. [CI #149](https://github.com/Akai-Sin/MusicKioku/actions/runs/52880685913) passed after merge on all three platforms. PR #38 superseded those URLs. Release #25 remains unchanged.
+- [PR #36](https://github.com/Akai-Sin/MusicKioku/pull/36) merged at `6b6245b2aeeecf8184b780b46a72ac7a2cbf2524`. [CI #148](https://github.com/Akai-Sin/MusicKioku/actions/runs/52879898986) tested `0381159d612ab6488c83d412535f915564ea4b52`. [CI #149](https://github.com/Akai-Sin/MusicKioku/actions/runs/52880685913) passed after merge on all three platforms. PR #38 superseded those URLs. Release #25 was unchanged at that point.
 
-- [PR #35](https://github.com/Akai-Sin/MusicKioku/pull/35) merged at `1864ac3e647b1bee906ce43018eca00ad6bb75b7`. [CI #139](https://github.com/Akai-Sin/MusicKioku/actions/runs/52469815202) passed. [Preview and distribution verification](PROGRESS.md#distribution-verification) covers the locked installer, download labels and documentation checks. Release #25 unchanged.
+- [PR #35](https://github.com/Akai-Sin/MusicKioku/pull/35) merged at `1864ac3e647b1bee906ce43018eca00ad6bb75b7`. [CI #139](https://github.com/Akai-Sin/MusicKioku/actions/runs/52469815202) passed. [Preview and distribution verification](PROGRESS.md#distribution-verification) covers the locked installer, download labels and documentation checks. That merge left Release #25 unchanged.
 
 - [PR #34](https://github.com/Akai-Sin/MusicKioku/pull/34) merged at `483745e40073592f906cb76722865e8f0da5e87c`. [CI #136](https://github.com/Akai-Sin/MusicKioku/actions/runs/52457837539) passed. [Release #25](https://github.com/Akai-Sin/MusicKioku/actions/runs/52458633205) verified the Universal DMG on Intel and Apple Silicon and retired four Mac packages. See [checksums](PROGRESS.md#release-25). Physical playback and Apple notarization remain open.
 

@@ -10,6 +10,7 @@ The player supports [Full Buffer across formats](../architecture/AUDIO_ENGINE.md
 - [Release #19](../development/PROGRESS.md#release-19) applied the approved PNG across the desktop app, installer, web assets and README previews.
 - [Release #24](../development/PROGRESS.md#release-24) introduced Linux x64 and ARM64 packages and separate Mac downloads.
 - [Release #25](../development/PROGRESS.md#release-25) combined Intel and Apple Silicon into one Universal DMG. Linux keeps both DEB and portable options. Physical playback checks and Apple notarization remain [open](../development/TASKS.md).
+- [Release #26](../development/PROGRESS.md#release-26) shipped the local gallery with the same seven screenshots as both READMEs.
 
 After build #19, [both README galleries](../architecture/UI_UX.md#readme-screenshots) received native captures. The same Windows build was reissued under `Akai-Sin`. The [publisher](../operations/RELEASE.md#release-author) now checks that account on every update.
 

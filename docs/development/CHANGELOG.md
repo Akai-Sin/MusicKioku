@@ -1,9 +1,10 @@
 # MusicKioku desktop release history
 
-Release numbers identify the original GitHub Actions builds. Reissuing the same files under a different author does not create another build number. The [public downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) reuse the `MusicKioku` tag. For commit IDs and SHA-256 checksums, see [Release #25](PROGRESS.md#release-25) and the [earlier release archive](../STATUS.md).
+Release numbers identify the original GitHub Actions builds. Reissuing the same files under a different author does not create another build number. The [public downloads](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) reuse the `MusicKioku` tag. For commit IDs and SHA-256 checksums, see [Release #26](PROGRESS.md#release-26), [Release #25](PROGRESS.md#release-25) and the [earlier release archive](../STATUS.md).
 
 | Publication | Verified scope |
 | --- | --- |
+| [Release #26](https://github.com/Akai-Sin/MusicKioku/actions/runs/52929267437) | Rebuilt all desktop packages. The source ZIP now includes the seven current README screenshots for the local gallery and removes 30 obsolete previews. |
 | [Release #25](https://github.com/Akai-Sin/MusicKioku/actions/runs/52458633205) | One Universal DMG for Apple Silicon and Intel. Four download rows retain both Linux formats per architecture and both Windows packages. |
 | [Release #24](https://github.com/Akai-Sin/MusicKioku/actions/runs/52444509738) | Linux x64 and ARM64 deb and portable archives, plus macOS Intel and Apple Silicon DMG and app ZIP. Ad-hoc signed without notarization. Windows binaries retained from #23. |
 | [Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) | Full Buffer retains up to 256 MiB per track across formats and continues while paused. Six workers handle independent ranges or segments. The search selection follows cover colors. Five J-pop screenshots were refreshed and Rust tools handle verification and publication. [Checksums](PROGRESS.md#release-23). |

@@ -2,11 +2,11 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `47072267e40a8892f51dcec0a85e9f2ddac772f0`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/47072267e40a8892f51dcec0a85e9f2ddac772f0...main).
-- **Release** [Release #25](#release-25) remains public under Akai-Sin. No new binaries were published.
-- **CI** [CI #154](https://github.com/Akai-Sin/MusicKioku/actions/runs/52925755808) passed on Windows, Linux and macOS. [Earlier runs](TASKS.md#completed) cover both PRs and the publisher merge.
+- **Main SHA** verified before this record: `a25f05623c2e0fb8841f57427d6f94e6921266c4`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/a25f05623c2e0fb8841f57427d6f94e6921266c4...main).
+- **Release** [Release #26](#release-26) is public under Akai-Sin. The stable tag and source archive match the revision above.
+- **CI** [CI #155](https://github.com/Akai-Sin/MusicKioku/actions/runs/52926524999) passed the documentation check. [Release #26](https://github.com/Akai-Sin/MusicKioku/actions/runs/52929267437) built and verified packages for Windows, Linux and macOS.
 - **Completed** [PR #37](https://github.com/Akai-Sin/MusicKioku/pull/37) aligned the [release template](../operations/RELEASE.md#public-description) with the public notes. [PR #38](https://github.com/Akai-Sin/MusicKioku/pull/38) replaced the legacy site's archived preview URLs with all seven local README images.
-- **Review** The template preserves custom Features and License text. The nine download URLs still match Release #25. [Preview checks](../operations/TESTING.md#readme-capture-verification) cover local files and gallery controls. No app, audio, extension, packaging or workflow changes.
+- **Review** Both READMEs and the public notes link to the same nine assets. The source archive contains the [seven current screenshots](../operations/TESTING.md#readme-capture-verification).
 - **Missing checks** Browser layout at desktop and mobile widths. Physical playback, account flows and repeatable provider latency measurements.
 - **Blockers** macOS builds are ad-hoc signed. Gatekeeper may block launch without notarization.
 - **Next action** See [tasks](TASKS.md) for manual checks.
@@ -16,6 +16,26 @@
 [CI #138](https://github.com/Akai-Sin/MusicKioku/actions/runs/52463348726) tested `8f4b4a8c1529da5fddf6d1aa6e2b28e4c41e578b`. Ubuntu passed 960 application tests, Windows 961 and macOS 954. Each skipped 48 and passed all 21 tool tests. Four installer tests passed. The documentation follow-up to PR #35 resolved the Downloads warning.
 
 [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/52463348726/artifacts/18123690473) used extensions `c349ad06f6fbdfb402e5714dcc324d4505924387`. Verified archive, x64 PE, payload and checksums. Setup SHA-256 `bbd0845768b1d1b8d89611bc6a4dc6831d6e14537c4a1635a2048535b5bb76a8`. No physical installation test.
+
+## Release 26
+
+[Release #26](https://github.com/Akai-Sin/MusicKioku/actions/runs/52929267437) updated the [stable release](https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku) on 31 December 2026. Release ID `494790812` retained author Akai-Sin. The build used [`a25f05623c2e0fb8841f57427d6f94e6921266c4`](https://github.com/Akai-Sin/MusicKioku/commit/a25f05623c2e0fb8841f57427d6f94e6921266c4) and extension revision `c349ad06f6fbdfb402e5714dcc324d4505924387`. All nine public assets were replaced, including both Windows packages.
+
+All ten jobs passed after a retry for a DNS failure on the Intel macOS runner. Windows passed 961 application tests and four installer tests, with 48 application tests ignored. Both Linux architectures passed package checks. Apple Silicon and Intel runners verified the same Universal DMG.
+
+The [Actions archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/52929267437/artifacts/18316926631) has SHA-256 `ace3c49163a18bc2534269d7a390e9cc05b4b90895050115c85e313cbcc68366`. All nine public digests matched the build. The source ZIP contained 1,165 files. None matched the 30 retired preview images by content. The local gallery uses the seven README screenshots and has no remaining `img/app/` references.
+
+| Public file | SHA-256 |
+| --- | --- |
+| `MusicKioku-macOS.dmg` | `36b1b70acff5f1eff1f89986c032a59329c091193f4809a64f8cfa0d592424cb` |
+| `MusicKioku-Portable-linux-aarch64.tar.gz` | `5ad24364a5e21418d800e6f9414981b20f18da4b90769a56565db9fc32b40f51` |
+| `MusicKioku-Portable-linux-x86_64.tar.gz` | `2335dd67f94cdefdfae9b634622e5f5dc63a77d7c9b979001deb94dba120d366` |
+| `MusicKioku-Portable.zip` | `a7dbab85d8d469ad009c4f278164145a5fb8369da52c84f2a71308ef0fd46dac` |
+| `MusicKioku-Setup.exe` | `acc6c15d358359509fbce5ff1b12820baa3eb5603aa6a0a24fc64f94cb492212` |
+| `MusicKioku-Source.zip` | `3352027423e78c50c847a47bfb5cd93e2c30f78e1dbda557ee027e1a0eac028f` |
+| `MusicKioku_amd64.deb` | `dc0cbc6338a3af2cae4e7ba60f138e2ce6e5e62be54fd8829f542bf01cb5237a` |
+| `MusicKioku_arm64.deb` | `0d97f983d44b81cc1db2fb7787e84eff3012f4953d2e1aee6e6907b6520b1a11` |
+| `SHA256SUMS.txt` | `78847367e1b3703032c7df59624e8e84888efb3b497d91d34d33b8d8e8e54955` |
 
 ## Release 25
 
