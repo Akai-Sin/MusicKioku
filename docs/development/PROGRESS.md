@@ -2,18 +2,18 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `6b6245b2aeeecf8184b780b46a72ac7a2cbf2524`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/6b6245b2aeeecf8184b780b46a72ac7a2cbf2524...main).
+- **Main SHA** verified before this record: `47072267e40a8892f51dcec0a85e9f2ddac772f0`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/47072267e40a8892f51dcec0a85e9f2ddac772f0...main).
 - **Release** [Release #25](#release-25) remains public under Akai-Sin. No new binaries were published.
-- **CI** [CI #149](https://github.com/Akai-Sin/MusicKioku/actions/runs/52880685913) passed on Windows, Linux and macOS. Documentation checks covered 39 documents and 602 local references with zero errors.
-- **Completed** [PR #36](https://github.com/Akai-Sin/MusicKioku/pull/36) pinned 48 references to 28 archived previews. Two obsolete documentation screenshots were also removed. Both READMEs show Kioku-chan above the J-Pop playlist and JANE DOE under Lyrics.
-- **Review** [Image checks](../operations/TESTING.md#readme-capture-verification) cover the galleries and archived assets. The AutoMix explanation and gallery order affect documentation only. Playback, extensions and installer dependencies are unchanged. Both guides link all nine release assets.
-- **Missing checks** Physical playback, account flows and repeatable provider latency measurements.
+- **CI** [CI #154](https://github.com/Akai-Sin/MusicKioku/actions/runs/52925755808) passed on Windows, Linux and macOS. [Earlier runs](TASKS.md#completed) cover both PRs and the publisher merge.
+- **Completed** [PR #37](https://github.com/Akai-Sin/MusicKioku/pull/37) aligned the [release template](../operations/RELEASE.md#public-description) with the public notes. [PR #38](https://github.com/Akai-Sin/MusicKioku/pull/38) replaced the legacy site's archived preview URLs with all seven local README images.
+- **Review** The template preserves custom Features and License text. The nine download URLs still match Release #25. [Preview checks](../operations/TESTING.md#readme-capture-verification) cover local files and gallery controls. No app, audio, extension, packaging or workflow changes.
+- **Missing checks** Browser layout at desktop and mobile widths. Physical playback, account flows and repeatable provider latency measurements.
 - **Blockers** macOS builds are ad-hoc signed. Gatekeeper may block launch without notarization.
 - **Next action** See [tasks](TASKS.md) for manual checks.
 
 ## Distribution verification
 
-[CI #138](https://github.com/Akai-Sin/MusicKioku/actions/runs/52463348726) tested `8f4b4a8c1529da5fddf6d1aa6e2b28e4c41e578b`. Ubuntu passed 960 application tests, Windows 961 and macOS 954. Each skipped 48 and passed all 21 tool tests. Four installer tests passed. The pending Downloads section warning is resolved by this documentation update.
+[CI #138](https://github.com/Akai-Sin/MusicKioku/actions/runs/52463348726) tested `8f4b4a8c1529da5fddf6d1aa6e2b28e4c41e578b`. Ubuntu passed 960 application tests, Windows 961 and macOS 954. Each skipped 48 and passed all 21 tool tests. Four installer tests passed. The documentation follow-up to PR #35 resolved the Downloads warning.
 
 [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/52463348726/artifacts/18123690473) used extensions `c349ad06f6fbdfb402e5714dcc324d4505924387`. Verified archive, x64 PE, payload and checksums. Setup SHA-256 `bbd0845768b1d1b8d89611bc6a4dc6831d6e14537c4a1635a2048535b5bb76a8`. No physical installation test.
 

@@ -1,6 +1,6 @@
 # MusicKioku development status
 
-> Historical archive. See [Release #22](#release-22) for the extension update. Jump to [Release #21](#release-21) or the [completed task index](#completed-tasks-through-release-21). Continue in [current progress](development/PROGRESS.md) and [tasks](development/TASKS.md). Instructions and next steps below describe their original checkpoints.
+> Historical archive. See [completed tasks for releases #22 and #23](#completed-tasks-for-releases-22-and-23). Jump to [Release #21](#release-21) or the [completed task index](#completed-tasks-through-release-21). Continue in [current progress](development/PROGRESS.md) and [tasks](development/TASKS.md). Instructions and next steps below describe their original checkpoints.
 
 ## Desktop maintenance
 
@@ -523,3 +523,15 @@ The [Actions archive](https://github.com/Akai-Sin/MusicKioku/actions/runs/519792
 [CI #110](https://github.com/Akai-Sin/MusicKioku/actions/runs/51986363743) tested `c79998c61d6e5d85be3ec73d78d22c17fc626e49`. Windows passed 952 application tests, Ubuntu 951 and macOS 945. Each reported zero failures and 48 ignored. All three passed 12 Rust tool tests. The [Windows preview](https://github.com/Akai-Sin/MusicKioku/actions/runs/51986363743/artifacts/17929051823) passed four installer tests. Independent verification matched 1,181 source files, nine embedded files against Portable and four extension files against baseline. Bundle revision `c349ad06f6fbdfb402e5714dcc324d4505924387`. Preview installer SHA-256 `5683f60267554e4a2f9b1db722c3c3edf5be8ded82ea3086c910c2eca2d30e18`.
 
 Local checks included 17 negative cases, Linux tar and deb staging with a placeholder executable and read-only verification of Release #22. Publisher tests used a simulated remote. No release was dispatched.
+
+## Completed tasks for releases 22 and 23
+
+- [Release #23](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044306909) published `b1cb9be01f50bb139c7704c2fc96e51a1b0b046b` after [CI #117](https://github.com/Akai-Sin/MusicKioku/actions/runs/52044122879). Verified author, stable tag and all four [downloads](#release-23).
+
+- [PR #27](https://github.com/Akai-Sin/MusicKioku/pull/27) merged Full Buffer, search selection and five screenshots at `7463c0c4b07a34d4d4b37e11bb8d03c026c625d5`. [CI #116](https://github.com/Akai-Sin/MusicKioku/actions/runs/52043541799) passed on all three platforms. See [verification](#full-buffer-verification).
+
+- [PR #26](https://github.com/Akai-Sin/MusicKioku/pull/26) merged at `f07de6a12724bbce35d1d7a28ef6d90246836fe8`. [CI #111](https://github.com/Akai-Sin/MusicKioku/actions/runs/51992915532) passed on all three platforms. See [Rust tooling verification](#rust-tooling-verification) for the preview and remaining checks. The tooling first shipped in Release #23.
+
+- [Release #22](https://github.com/Akai-Sin/MusicKioku/actions/runs/51979238097) shipped `0a777a441498b00608d53913180bd7838e00572a` after [CI #108](https://github.com/Akai-Sin/MusicKioku/actions/runs/51978477752). Verified the author, stable tag and all four [downloads](#release-22).
+
+- [PR #25](https://github.com/Akai-Sin/MusicKioku/pull/25) merged at `005ef6ce2715287f0dd616fb35685eed60550ad1`. [CI #107](https://github.com/Akai-Sin/MusicKioku/actions/runs/51977875965) passed on all platforms. See [preview checks and limitations](#default-extension-verification).
