@@ -2,11 +2,11 @@
 
 ## Current State / Next Action
 
-- **Main SHA** verified before this record: `1864ac3e647b1bee906ce43018eca00ad6bb75b7`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/1864ac3e647b1bee906ce43018eca00ad6bb75b7...main).
+- **Main SHA** verified before this record: `6b6245b2aeeecf8184b780b46a72ac7a2cbf2524`. [Compare with live main](https://github.com/Akai-Sin/MusicKioku/compare/6b6245b2aeeecf8184b780b46a72ac7a2cbf2524...main).
 - **Release** [Release #25](#release-25) remains public under Akai-Sin. No new binaries were published.
-- **CI** [CI #139](https://github.com/Akai-Sin/MusicKioku/actions/runs/52469815202) passed on all three platforms. Main skips PR previews.
-- **Completed** [PR #35](https://github.com/Akai-Sin/MusicKioku/pull/35) aligned generated download labels with the public release and locked Windows installer dependencies.
-- **Review** [Distribution checks](../operations/TESTING.md#documentation-checks) now cover release links, filenames, native targets and installer fetches. The release guide, product pages, both installation guides and CI instructions agree. The existing release verification procedure still applies. Playback and extension behavior did not change.
+- **CI** [CI #149](https://github.com/Akai-Sin/MusicKioku/actions/runs/52880685913) passed on Windows, Linux and macOS. Documentation checks covered 39 documents and 602 local references with zero errors.
+- **Completed** [PR #36](https://github.com/Akai-Sin/MusicKioku/pull/36) pinned 48 references to 28 archived previews. Two obsolete documentation screenshots were also removed. Both READMEs show Kioku-chan above the J-Pop playlist and JANE DOE under Lyrics.
+- **Review** [Image checks](../operations/TESTING.md#readme-capture-verification) cover the galleries and archived assets. The AutoMix explanation and gallery order affect documentation only. Playback, extensions and installer dependencies are unchanged. Both guides link all nine release assets.
 - **Missing checks** Physical playback, account flows and repeatable provider latency measurements.
 - **Blockers** macOS builds are ad-hoc signed. Gatekeeper may block launch without notarization.
 - **Next action** See [tasks](TASKS.md) for manual checks.
