@@ -178,6 +178,15 @@ fn keeps_public_sections_and_repairs_notice() {
         )));
     }
     assert!(!fresh.contains("/compare/") && !fresh.contains("/commits/"));
+    assert!(fresh.starts_with("🎶 MusicKioku"));
+    for prefix in [
+        "- 🎵 ", "- 🎧 ", "- 💿 ", "- 🔀 ", "- 🎨 ", "- 🧩 ", "📦 ", "- 🪟 ", "- 🐧 ",
+        "- 🍎 ", "💡 ", "⚖️ ",
+    ] {
+        let count = fresh.lines().filter(|line| line.starts_with(prefix)).count();
+        assert_eq!(count, 1, "expected one line starting with {prefix}");
+    }
+    assert_eq!(release_notes(&fresh), fresh);
     let custom = fresh.replace("## Features", "## Features\n- custom");
     for heading in ["## What's new", "## What’s New"] {
         for pos in ["## Features", "## Installation", ""] {
@@ -221,6 +230,8 @@ fn retires_only_pinned_assets_after_verified_publication() {
 fn downloads_keep_format_and_cpu_mapping_on_republication() {
     let old = "## Features\n- Keep me\n\n## Downloads\n\n| File | Description |\n\n## License\nGPL";
     let notes = release_notes(old);
+    assert!(notes.contains("## Features\n- Keep me"));
+    assert!(notes.ends_with("## License\nGPL"));
     let base = format!("https://github.com/{REPO}/releases/download/{TAG}/");
     let downloads = notes
         .split_once("## Downloads\n\n")
@@ -239,7 +250,7 @@ fn downloads_keep_format_and_cpu_mapping_on_republication() {
 | Linux | ARM64 | [Deb](MusicKioku_arm64.deb) | [Tar.gz](MusicKioku-Portable-linux-aarch64.tar.gz) |
 | macOS | Apple Silicon & Intel | [Universal Dmg](MusicKioku-macOS.dmg) | — |
 
-[Source code](MusicKioku-Source.zip) · [SHA-256 checksums](SHA256SUMS.txt)"#
+📦 [Source code](MusicKioku-Source.zip) · 🛡️ [SHA-256 checksums](SHA256SUMS.txt)"#
     );
     assert_eq!(release_notes(&notes), notes);
 }

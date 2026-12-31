@@ -111,7 +111,7 @@ impl Remote for Github {
 }
 
 pub(crate) fn release_notes(previous: &str) -> String {
-    let intro = "MusicKioku is a lightweight, native YouTube Music and Spotify desktop client built in Rust, focused on high-quality audio, smooth playback, and extensibility.";
+    let intro = "🎶 MusicKioku is a lightweight, native YouTube Music and Spotify desktop client built in Rust, focused on high-quality audio, smooth playback, and extensibility.";
     let root = format!("https://github.com/{REPO}");
     let text = previous.replace("\r\n", "\n");
     let change = Regex::new(r"(?i)^##[ \t]+what['’]s[ \t]+new[ \t]*$").unwrap();
@@ -128,11 +128,28 @@ pub(crate) fn release_notes(previous: &str) -> String {
     }
     let features = tail.split("## Downloads").next().unwrap_or_default().trim();
     let features = if features.is_empty() {
-        "## Features\n- Native YouTube Music and Spotify integration.\n- Bit-Perfect audio where supported and lossless streaming via supported extensions."
+        r#"## Features
+- 🎵 Native YouTube Music and Spotify integration.
+- 🎧 Bit-Perfect audio with DSP bypass and hardware sample-rate matching where supported.
+- 💿 Lossless FLAC streaming and downloads via supported extensions.
+- 🔀 AutoMix, crossfade, adaptive next-track preloading, and real-time audio information.
+- 🎨 Synchronized lyrics, customizable themes, and ten selectable application icons.
+- 🧩 Git-based extension support and desktop media controls."#
     } else {
         features
     };
-    let license = tail.split_once("## License").map(|(_,v)| v.trim().to_owned()).unwrap_or_else(||format!("[GPL-3.0-only]({root}/blob/main/LICENSE). See [NOTICE.md]({root}/blob/main/docs/legal/NOTICE.md) for upstream acknowledgements.\n\nMusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify."));
+    let license = tail
+        .split_once("## License")
+        .map(|(_, text)| text.trim())
+        .filter(|text| !text.is_empty())
+        .map(str::to_owned)
+        .unwrap_or_else(|| {
+            format!(
+                r#"⚖️ Licensed under [GPL-3.0-only]({root}/blob/main/LICENSE). See [NOTICE.md]({root}/blob/main/docs/legal/NOTICE.md) for upstream copyright and acknowledgements.
+
+MusicKioku is an unofficial third-party client and is not affiliated with YouTube, Google, or Spotify."#
+            )
+        });
     let license = license.replace(
         &format!("({root}/blob/main/NOTICE.md)"),
         &format!("({root}/blob/main/docs/legal/NOTICE.md)"),
@@ -152,15 +169,15 @@ pub(crate) fn release_notes(previous: &str) -> String {
 | Linux | ARM64 | [Deb]({url}/MusicKioku_arm64.deb) | [Tar.gz]({url}/MusicKioku-Portable-linux-aarch64.tar.gz) |
 | macOS | Apple Silicon & Intel | [Universal Dmg]({url}/MusicKioku-macOS.dmg) | — |
 
-[Source code]({url}/MusicKioku-Source.zip) · [SHA-256 checksums]({url}/SHA256SUMS.txt)
+📦 [Source code]({url}/MusicKioku-Source.zip) · 🛡️ [SHA-256 checksums]({url}/SHA256SUMS.txt)
 
 ## Installation
 
-- **Windows** — run the installer or extract the ZIP and launch `MusicKioku.exe`. The installer uses `%LOCALAPPDATA%\MusicKioku` and stores profiles in `%APPDATA%\MusicKioku\data`. Portable profiles live in `data` beside the executable.
-- **Linux** (Ubuntu 24.04) — install the matching DEB with apt or extract the tar.gz and follow README.txt.
-- **macOS** — open the Universal DMG and drag MusicKioku into Applications. Ad-hoc signed without Apple notarization. Gatekeeper may block launch.
+- 🪟 **Windows** — run the installer or extract the ZIP and launch `MusicKioku.exe`. The installer uses `%LOCALAPPDATA%\MusicKioku` and stores profiles in `%APPDATA%\MusicKioku\data`. Portable profiles live in `data` beside the executable.
+- 🐧 **Linux** (Ubuntu 24.04) — install the matching DEB with apt or extract the tar.gz and follow README.txt.
+- 🍎 **macOS** — open the Universal DMG and drag MusicKioku into Applications. Ad-hoc signed without Apple notarization. Gatekeeper may block launch.
 
-Updates are manual. Back up your data before switching or reinstalling.
+💡 Updates are manual. Back up your data before switching or reinstalling.
 
 ## License
 {license}"#
