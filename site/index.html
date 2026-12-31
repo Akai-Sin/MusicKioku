@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap&text=%E3%81%82%E3%81%84%E3%81%8B%E3%81%8F%E3%81%95%E3%81%96%E3%81%99%E3%81%9A%E3%81%9E%E3%81%9F%E3%81%AB%E3%81%AE%E3%81%AF%E3%81%BF%E3%82%84%E3%82%86%E3%82%89%E3%82%8A%E3%82%8B%E3%82%8F%E3%82%93%E5%87%BA%E5%8C%82%E5%BC%A5%E6%96%87%E7%94%9F%E7%A9%BA%E8%A6%8B%E9%99%90%E9%9B%B2A">
 <link rel="stylesheet" href="vendor/lenis.css?v=__V__">
 <link rel="stylesheet" href="styles.css?v=__V__">
-<link rel="preload" as="image" href="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/now-playing-1600.webp" imagesrcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/now-playing-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/now-playing-1600.webp 1600w" imagesizes="(max-width: 1100px) 100vw, 1100px">
+<link rel="preload" as="image" href="../docs/screenshots/j-pop-playlist.png">
 
 <script type="application/ld+json">
 {
@@ -59,9 +59,9 @@
       "isAccessibleForFree": true,
       "image": "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/site/og.png",
       "screenshot": [
-        "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/now-playing-1600.webp",
-        "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/jp-1600.webp",
-        "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/spinning-record-1600.webp"
+        "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/j-pop-playlist.png",
+        "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/jane-doe.png",
+        "https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/queue-mix-modes.png"
       ],
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "author": { "@type": "Person", "name": "grapedjuice", "url": "https://github.com/grapedjuice" },
@@ -158,7 +158,7 @@
     <div class="scrollframe__stage">
       <figure class="device" data-device>
         <div class="device__bar" aria-hidden="true"><i></i><i></i><i></i><span>MusicKioku</span></div>
-        <img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/now-playing-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/now-playing-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/now-playing-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="881" alt="MusicKioku now playing BIRDS OF A FEATHER by Billie Eilish, with word-by-word synced lyrics over an animated album-art background" fetchpriority="high">
+        <img src="../docs/screenshots/j-pop-playlist.png" width="1200" height="780" alt="J-Pop playlist in MusicKioku" fetchpriority="high">
       </figure>
     </div>
   </div>
@@ -217,8 +217,8 @@
   </div>
 
   <div class="rows">
-    <article class="row">
-      <div class="row__copy">
+    <div class="row">
+      <article class="row__copy">
         <p class="eyebrow">Listen together</p>
         <h3>Same song, same second, different rooms.</h3>
         <p>Start a jam and share the code or the link. Friends who open it land straight in MusicKioku and hear what you're playing at the same moment, each streaming it on their own.</p>
@@ -227,14 +227,8 @@
           <li><b>You set the rules.</b> Let guests add songs, control playback, both or neither.</li>
           <li><b>Guest picks play next,</b> marked with who added them.</li>
         </ul>
-      </div>
-      <figure class="row__shot">
-        <img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/jam-770.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/jam-385.webp 385w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/jam-770.webp 770w" sizes="(max-width: 900px) 92vw, 620px" width="770" height="459" loading="lazy" alt="The Listen together page in MusicKioku: host a jam with your name, or join one with a code">
-      </figure>
-    </article>
-
-    <article class="row row--flip">
-      <div class="row__copy">
+      </article>
+      <article class="row__copy">
         <p class="eyebrow">Transfer from Spotify</p>
         <h3>Bring your Spotify library with you.</h3>
         <p>Pick a playlist or your Liked Songs, or paste any public playlist link, and keep listening while MusicKioku finds every song on YouTube Music.</p>
@@ -243,11 +237,8 @@
           <li><b>Liked Songs go to Liked Music</b> in the same order as on Spotify.</li>
           <li><b>Picks up where it left off</b> if a transfer gets interrupted.</li>
         </ul>
-      </div>
-      <figure class="row__shot">
-        <img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/transfer-1105.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/transfer-553.webp 553w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/transfer-1105.webp 1105w" sizes="(max-width: 900px) 92vw, 620px" width="1105" height="612" loading="lazy" alt="The Transfer from Spotify page in MusicKioku with a public playlist link pasted in, Today&apos;s Top Hits picked, and the new YouTube Music playlist named after it">
-      </figure>
-    </article>
+      </article>
+    </div>
 
     <article class="row">
       <div class="row__copy">
@@ -260,7 +251,7 @@
         </ul>
       </div>
       <figure class="row__shot">
-        <img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/jp-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/jp-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/jp-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 620px" width="1600" height="900" loading="lazy" alt="Now playing アイドル (Idol) by YOASOBI, with Japanese lyrics filling word by word, romaji in a pill and an English translation under each line">
+        <img src="../docs/screenshots/jane-doe.png" width="1200" height="780" alt="JANE DOE with Japanese lyrics and romanization" loading="lazy">
       </figure>
     </article>
 
@@ -275,9 +266,24 @@
         </ul>
       </div>
       <figure class="row__shot">
-        <img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/home-tall-1440.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/home-tall-720.webp 720w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/home-tall-1440.webp 1440w" sizes="(max-width: 900px) 92vw, 620px" width="1440" height="960" loading="lazy" alt="MusicKioku home page with mood filters, song mixes and playlists">
+        <img src="../docs/screenshots/youtube-music-home.png" width="1200" height="780" alt="YouTube Music home and recommendations" loading="lazy">
       </figure>
     </article>
+  </div>
+
+  <div class="showcase" data-showcase>
+    <div class="showcase__tabs" role="tablist" aria-label="MusicKioku screenshots">
+      <button role="tab" aria-selected="true" data-shot="queue-mix-modes">Up Next</button>
+      <button role="tab" aria-selected="false" data-shot="sound-bit-perfect">Bit-Perfect</button>
+      <button role="tab" aria-selected="false" data-shot="song-info-stream">Song Info</button>
+      <button role="tab" aria-selected="false" data-shot="extension-store-pair">Extensions</button>
+    </div>
+    <div class="showcase__frame">
+      <img data-shot-img="queue-mix-modes" class="is-on" src="../docs/screenshots/queue-mix-modes.png" width="1200" height="780" alt="Up Next queue and mix modes" loading="lazy">
+      <img data-shot-img="sound-bit-perfect" src="../docs/screenshots/sound-bit-perfect.png" width="1200" height="780" alt="Bit-Perfect audio settings" loading="lazy">
+      <img data-shot-img="song-info-stream" src="../docs/screenshots/song-info-stream.png" width="1200" height="780" alt="Song Info with Lossless FLAC stream and buffer details" loading="lazy">
+      <img data-shot-img="extension-store-pair" src="../docs/screenshots/extension-store-pair.png" width="1200" height="780" alt="Extension Store with Lossless FLAC and Aura Eclipse · Nuvola" loading="lazy">
+    </div>
   </div>
 </section>
 
@@ -493,30 +499,6 @@
     </div>
   </div>
 
-  <div class="showcase" data-showcase>
-    <div class="showcase__tabs" role="tablist" aria-label="Theme screenshots">
-      <button role="tab" aria-selected="true" data-shot="spinning-record">Spinning Record</button>
-      <button role="tab" aria-selected="false" data-shot="recover">reCover</button>
-      <button role="tab" aria-selected="false" data-shot="apple-music-v3">Apple Music Refine</button>
-      <button role="tab" aria-selected="false" data-shot="burn">Burn</button>
-      <button role="tab" aria-selected="false" data-shot="expressive">Expressive</button>
-      <button role="tab" aria-selected="false" data-shot="spotlight">Spotlight</button>
-      <button role="tab" aria-selected="false" data-shot="colorful-vocals">Colorful Vocals</button>
-      <button role="tab" aria-selected="false" data-shot="apple-music">Apple Music</button>
-      <button role="tab" aria-selected="false" data-shot="material3">Material 3</button>
-    </div>
-    <div class="showcase__frame">
-      <img data-shot-img="spinning-record" class="is-on" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/spinning-record-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/spinning-record-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/spinning-record-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Spinning Record theme: Pink Pony Club by Chappell Roan, the cover turning as a vinyl disc beside the lyrics">
-      <img data-shot-img="recover" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/recover-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/recover-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/recover-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="reCover theme: Abracadabra by Lady Gaga, the cover filling the left side and fading into the lyrics">
-      <img data-shot-img="apple-music-v3" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/apple-music-v3-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/apple-music-v3-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/apple-music-v3-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Apple Music Refine theme: Saturn by SZA with large lyrics over a warped backdrop">
-      <img data-shot-img="burn" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/burn-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/burn-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/burn-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Burn theme: Sports car by Tate McRae, white lyrics over a darkened cover with sung words burning out">
-      <img data-shot-img="expressive" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/expressive-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/expressive-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/expressive-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Expressive theme: NOKIA by Drake, with lyrics alternating sides">
-      <img data-shot-img="spotlight" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/spotlight-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/spotlight-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/spotlight-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Spotlight theme: we can't be friends by Ariana Grande, past lines blurring away while the current line stays sharp">
-      <img data-shot-img="colorful-vocals" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/colorful-vocals-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/colorful-vocals-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/colorful-vocals-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Colorful Vocals theme: APT. by ROSÉ and Bruno Mars, each singer's lines tinted their own colour">
-      <img data-shot-img="apple-music" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/apple-music-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/apple-music-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/apple-music-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Apple Music theme: Espresso by Sabrina Carpenter, large lyrics over a backdrop drawn from the cover">
-      <img data-shot-img="material3" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/material3-1600.webp" srcset="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/material3-800.webp 800w, https://raw.githubusercontent.com/Akai-Sin/MusicKioku/024f998038bcec643c34765b0239859fab846a67/site/img/app/material3-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1100px" width="1600" height="900" loading="lazy" alt="Material 3 theme: Good Luck, Babe! by Chappell Roan, the cover on a tinted backdrop beside the lyrics">
-    </div>
-  </div>
 </section>
 
 <!-- ============ ENGINE ============ -->
